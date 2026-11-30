@@ -4093,11 +4093,19 @@ function appendBotMessage(data) {
         // [2026-07-31] periodInfo 전달 — 표 제목 옆 '· 2026년 6월' 형태로 실제 조회 기간 표시
         const fromHistory = !!data.fromHistory;
         // [2026-09-17] 제조원가 현황집계 전용 '넓게 보기' 토글 버튼 게이팅
+        // [2026-11-30 확장] 수익성분석도 동일 UX 로 '넓게 보기' 지원 (사용자 요구).
         //   - AreaTabs.snapshot() 로 현재 area 조회 (없으면 data.area 폴백)
-        //   - area === 'manufacturing-cost' 인 경우에만 헤더 우측에 '넓게 보기' 버튼 노출
-        //   - profitability(수익성분석) 등 다른 영역과 분석질문(analysis) 경로에는 미노출
+        //   - area === 'manufacturing-cost' 또는 'profitability' 인 경우 헤더 우측에 '넓게 보기' 버튼 노출
+        //   - 기존 제조원가 동작은 그대로 유지 (게이팅 조건만 || 로 확장)
+        //   - 분석질문(appendAnalysisOnlyMessage) 경로에는 미노출 (해당 경로는 기존대로 false 하드코딩)
         //     (이 블록은 aggregate/현황집계 경로에서만 실행되므로 area 만 체크하면 조건 충족)
         let _mfgShowWidenBtn = false;
+        // [2026-11-30] '개당 단가' 노란 강조는 제조원가 전용 → widen 과 분리.
+        //   기존에는 buildAnalysisDetailTable 내부에서 showWidenButton 플래그를
+        //   그대로 unit-price 강조 트리거로도 재사용했으나, 수익성분석에도 widen 을
+        //   켜면서 unit-price 강조가 함께 켜지는 사이드이펙트가 발생함.
+        //   → 11번째 인자로 명시 분리: 제조원가일 때만 unit-price 강조 활성.
+        let _mfgShowUnitPriceHighlight = false;
         try {
             let _areaForWiden = null;
             if (window.AreaTabs && typeof window.AreaTabs.snapshot === 'function') {
@@ -4107,13 +4115,18 @@ function appendBotMessage(data) {
             if (!_areaForWiden && data && typeof data.area === 'string') {
                 _areaForWiden = data.area;
             }
-            _mfgShowWidenBtn = (_areaForWiden === 'manufacturing-cost');
-        } catch (_) { _mfgShowWidenBtn = false; }
+            _mfgShowWidenBtn = (_areaForWiden === 'manufacturing-cost' || _areaForWiden === 'profitability');
+            _mfgShowUnitPriceHighlight = (_areaForWiden === 'manufacturing-cost');
+        } catch (_) {
+            _mfgShowWidenBtn = false;
+            _mfgShowUnitPriceHighlight = false;
+        }
         // [2026-10-22 FIX] 10번째 인자 appliedCostBasis 를 전달해야 결과표 toolbar 에 뱃지/드롭다운이 렌더됨.
         //   PR #525 작성 시 analysis 호출부(라인 ~5329)만 appliedCostBasis 를 추가하고
         //   aggregate(현황집계 — appendBotMessage) 쪽인 이 호출부는 9번째까지만 전달해 뱃지/드롭다운이 안 보였음.
         //   data.appliedCostBasis 는 서버 aggregate route 가 sys_aimd_cot015 질의 시에만 생성해서 응답에 포함.
-        tableHtml = truncNotice + buildAnalysisDetailTable(detailTableId, data.data, cols, colLabels, totalRowsForDisplay, '', fromHistory, data.periodInfo, _mfgShowWidenBtn, data.appliedCostBasis || null);
+        // [2026-11-30] 11번째 인자 unitPriceHighlight 를 분리 전달 (제조원가 전용 '개당 단가' 강조 on/off).
+        tableHtml = truncNotice + buildAnalysisDetailTable(detailTableId, data.data, cols, colLabels, totalRowsForDisplay, '', fromHistory, data.periodInfo, _mfgShowWidenBtn, data.appliedCostBasis || null, _mfgShowUnitPriceHighlight);
         // [2026-10-22 B-3] 드롭다운 원가 기준 변경 시 in-place 재조회를 위해 원 SQL + appliedCostBasis + chartId 를 state 에 저장.
         //   - data.sql: 서버가 실행한 최종 SQL (ZCGUBUN WHERE 치환의 기준)
         //   - data.appliedCostBasis: 최초 적용 메타 (사용자가 다시 원래값으로 돌리면 흐리게 해제)
@@ -5676,17 +5689,21 @@ function appendAnalysisOnlyMessage(dataOrText) {
 //   - <thead> 헤더 클릭 시 정렬
 //   - 실제 데이터 채움과 이벤트 바인딩은 initAnalysisDetailTable 에서.
 // ============================================================
-function buildAnalysisDetailTable(tableId, rows, columnOrder, columnLabels, rowCount, sql, fromHistory, periodInfo, showWidenButton, appliedCostBasis) {
+function buildAnalysisDetailTable(tableId, rows, columnOrder, columnLabels, rowCount, sql, fromHistory, periodInfo, showWidenButton, appliedCostBasis, unitPriceHighlight) {
     // [2026-09-17] showWidenButton (선택, 9번째 인자)
-    //   - true 일 때만 헤더 우측에 '가로 넓게 보기' 토글 버튼 렌더 (제조원가 현황집계 전용)
-    //   - 미지정/false 이면 기존 UI 그대로 (분석질문, 수익성분석 등 영향 없음)
+    //   - true 일 때만 헤더 우측에 '가로 넓게 보기' 토글 버튼 렌더
+    //   - 미지정/false 이면 기존 UI 그대로 (분석질문 등 영향 없음)
     //   - 실제 클릭 이벤트 바인딩은 initAnalysisDetailTable(..., widenable=true) 에서 수행
     //
-    //   ★ 부가 게이팅: showWidenButton=true 는 area === 'manufacturing-cost' 인 경우에만
-    //     참이므로, 이 플래그를 재사용해서 '개당 단가' 컬럼 강조도 함께 활성화한다.
-    //     즉, 수익성분석/분석질문/기타 화면에는 '개당 단가' 강조가 적용되지 않음.
+    // [2026-11-30] unitPriceHighlight (선택, 11번째 인자) — 명시 분리
+    //   기존에는 showWidenButton 플래그를 '개당 단가' 노란 강조 트리거로도 재사용했으나,
+    //   수익성분석에도 widen 을 켜면서 unit-price 강조까지 함께 켜지는 사이드이펙트 발생.
+    //   → 호출부에서 area==='manufacturing-cost' 일 때만 true 로 명시 전달 (제조원가 전용).
+    //   → 미지정 시에는 showWidenButton 과 동일한 값으로 fallback (기존 호출부 호환 유지).
     const _mfgWidenable = !!showWidenButton;
-    const _mfgUnitPriceHighlight = !!showWidenButton;   // 동일 area 게이팅 (제조원가만)
+    const _mfgUnitPriceHighlight = (typeof unitPriceHighlight === 'boolean')
+        ? unitPriceHighlight
+        : !!showWidenButton;   // fallback: 기존 호출부(10번째 인자까지만 전달) 호환
     // 컬럼 헤더 라벨
     // [2026-09-17] 증감/차이 컬럼 인덱스 사전 계산 → 헤더/셀에 시각 강조
     const deltaColIdxSet = new Set();
