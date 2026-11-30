@@ -137,7 +137,7 @@
     <div class="step-flow" id="stepFlow">
         <div class="step-item active" onclick="goStep(1)"><div class="step-num">1</div>데이터 준비</div>
         <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
-        <div class="step-item" onclick="goStep(2)"><div class="step-num">2</div>생산 기준 설정</div>
+        <div class="step-item" onclick="goStep(2)"><div class="step-num">2</div>판매계획</div>
         <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
         <div class="step-item" onclick="goStep(3)"><div class="step-num">3</div>생산 최적화</div>
         <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
@@ -160,9 +160,6 @@
         <div class="sub-tab" onclick="subTab(1,'ref')">기준정보 관리</div>
         <div class="sub-tab" onclick="subTab(1,'itf')">인터페이스 관리</div>
         <div class="sub-tab" onclick="subTab(1,'purchase')">구매 이동계획</div>
-        <div class="sub-tab" onclick="subTab(1,'sales')">판매계획</div>
-        <div class="sub-tab" id="subTabHlExp" onclick="subTab(1,'hlexp')" style="display:none;">장려금·마케팅비</div>
-        <div class="sub-tab" id="subTabHlProd" onclick="subTab(1,'hlprod')" style="display:none;">생산계획</div>
     </div>
 
     <!-- 1-1 데이터 준비 현황 -->
@@ -392,8 +389,20 @@
         </div>
     </div>
 
-    <!-- 1-6 판매계획 (사업부별, 표준 양식) -->
-    <div id="s1-sales" style="display:none;">
+
+</div>
+
+<!-- ================================================================ -->
+<!-- STEP 2: 판매계획 (판매계획 · HL 장려금·마케팅비)                    -->
+<!-- ================================================================ -->
+<div id="step-2" style="display:none;padding:20px;" class="fade-in">
+    <div class="sub-tabs" style="margin:-20px -20px 16px;padding:0 20px;">
+        <div class="sub-tab active" onclick="subTab(2,'sales')">판매계획</div>
+        <div class="sub-tab" id="subTabHlExp" onclick="subTab(2,'hlexp')" style="display:none;">장려금·마케팅비</div>
+    </div>
+
+    <!-- 2-1 판매계획 (사업부별: PS 표준 양식 / HL SKU별) -->
+    <div id="s2-sales">
         <!-- HL 판매계획 (SKU별) · 거래처별 장려금/마케팅비 · 마감 — HL 사업부일 때만 표시 -->
         <div id="hlSales" style="display:none;">
             <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
@@ -468,42 +477,22 @@
     </div>
 
 
-    <!-- 1-7 장려금·마케팅비 (HL 전용, 기획팀이 년월 전체 업로드) -->
-    <div id="s1-hlexp" style="display:none;">
+    <!-- 2-2 장려금·마케팅비 (HL 전용, 기획팀이 년월 전체 업로드) -->
+    <div id="s2-hlexp" style="display:none;">
         <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
             <h3 style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 4px;"><i class="fas fa-hand-holding-usd text-indigo-500 mr-2"></i>장려금·마케팅비 <span id="hlExpYm" style="font-size:10px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:700;"></span></h3>
             <div style="font-size:11px;color:#64748b;line-height:1.6;">기획팀이 그 달 전체를 거래처별 금액으로 올립니다 (영업팀 구분 없음) · 장려금 = 판매처에 꼭 내는 금액 · 비어 있으면 0<br>다시 올리면 그 달 전체가 파일 내용으로 바뀝니다 · 마감하면 수정·업로드가 막힙니다</div>
         </div>
         <div id="hl-exp"></div>
     </div>
-
-    <!-- 1-8 생산계획 (HL 전용, 현업이 년월 전체 입력 → 확정) -->
-    <div id="s1-hlprod" style="display:none;">
-        <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
-            <h3 style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 4px;"><i class="fas fa-industry text-indigo-500 mr-2"></i>HL 생산계획 <span id="hlProdYm" style="font-size:10px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:700;"></span></h3>
-            <div style="font-size:11px;color:#64748b;line-height:1.6;">현업이 그 달 생산계획을 입력합니다 — 한 줄 = 생산 호기 × 자재코드 · 월 생산량(EA) · 전력비·에너지비에는 EA × [기준정보 › HL 자재 마스터] 1EA 중량 ÷ 1000 = 톤으로 반영 · 기저귀 라인은 계산 대상이 아닙니다 · 가공 3~6호기 = RP3~RP6, 생리대 5·6호기 = SN5·SN6<br>다시 올리면 그 달 전체가 파일 내용으로 바뀝니다 · [확정]하면 수정·업로드가 막힙니다 · 생산 호기가 HL 호기 마스터에 없으면 저장은 되지만 경고합니다</div>
-        </div>
-        <div id="hl-prod"></div>
-    </div>
-
 </div>
 
 <!-- ================================================================ -->
-<!-- STEP 2: 생산 기준 설정                                            -->
-<!-- ================================================================ -->
-<div id="step-2" style="display:none;padding:20px;" class="fade-in">
-    <div class="sc" style="padding:30px;text-align:center;">
-        <i class="fas fa-cogs" style="font-size:36px;color:#c7d2fe;margin-bottom:12px;"></i>
-        <h3 style="font-size:16px;font-weight:700;color:#475569;margin:0 0 8px;">생산 기준 설정</h3>
-        <p style="font-size:12px;color:#94a3b8;margin:0;line-height:1.8;">STEP 1의 데이터 준비가 완료되면 자동으로 생산 기준이 설정됩니다.<br>가동시간과 제지 생산 선속은 STEP 1 &gt; 데이터 준비에서 관리할 수 있습니다.</p>
-        <button class="btn-p" style="margin-top:14px;" onclick="goStep(1)"><i class="fas fa-arrow-left mr-1"></i>STEP 1로 이동</button>
-    </div>
-</div>
-
-<!-- ================================================================ -->
-<!-- STEP 3: 생산 최적화 (CAPA 분석)                                    -->
+<!-- STEP 3: 생산 최적화 (PS CAPA 분석 / HL 생산계획)                   -->
 <!-- ================================================================ -->
 <div id="step-3" style="display:none;padding:20px;" class="fade-in">
+    <!-- 3-1 생산 CAPA 분석 (PS) -->
+    <div id="s3-capa">
     <div class="sc" style="padding:20px;margin-bottom:16px;">
         <h3 style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 8px;"><i class="fas fa-chart-pie text-purple-500 mr-2"></i>생산 CAPA 분석</h3>
         <p style="font-size:12px;color:#64748b;margin:0 0 16px;">지종/평량별 예상 생산량과 이론 생산 CAPA를 비교하여 과부족을 분석합니다.</p>
@@ -577,6 +566,16 @@
             <div style="font-size:22px;font-weight:800;margin:4px 0;" id="capaJudge">-</div>
             <div style="font-size:10px;color:#94a3b8;" id="capaJudgeSub"></div>
         </div>
+    </div>
+    </div>
+
+    <!-- 3-2 생산계획 (HL 전용, 현업이 년월 전체 입력 → 확정) -->
+    <div id="s3-hlprod" style="display:none;">
+        <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
+            <h3 style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 4px;"><i class="fas fa-industry text-indigo-500 mr-2"></i>HL 생산계획 <span id="hlProdYm" style="font-size:10px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:700;"></span></h3>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;">현업이 그 달 생산계획을 입력합니다 — 한 줄 = 생산 호기 × 자재코드 · 월 생산량(EA) · 전력비·에너지비에는 EA × [기준정보 › HL 자재 마스터] 1EA 중량 ÷ 1000 = 톤으로 반영 · 기저귀 라인은 계산 대상이 아닙니다 · 가공 3~6호기 = RP3~RP6, 생리대 5·6호기 = SN5·SN6<br>다시 올리면 그 달 전체가 파일 내용으로 바뀝니다 · [확정]하면 수정·업로드가 막힙니다 · 생산 호기가 HL 호기 마스터에 없으면 저장은 되지만 경고합니다</div>
+        </div>
+        <div id="hl-prod"></div>
     </div>
 </div>
 
@@ -1056,7 +1055,8 @@ function hasCostSteps(div){return COST_STEP_DIVISIONS.includes(div||getDiv());}
 // 전력비 시뮬레이션은 사업부별 (PS = 제지, HL = 생활: 화장지·가공·생리대) — HL 도 STEP 4 의 이 탭만 사용
 const PWS_DIVISIONS=['PS','HL'];
 function hasPowerSim(div){return PWS_DIVISIONS.includes(div||getDiv());}
-function stepAllowed(n){return n===1||hasCostSteps()||(n===4&&hasPowerSim());}
+// HL: STEP2 판매계획·장려금/마케팅비, STEP3 생산계획, STEP4 에너지비·전력비
+function stepAllowed(n){return n===1||hasCostSteps()||(n===4&&hasPowerSim())||(getDiv()==='HL'&&(n===2||n===3));}
 function applyDivisionLayout(){
     const on=hasCostSteps();
     const flow=document.getElementById('stepFlow');
@@ -1067,14 +1067,14 @@ function applyDivisionLayout(){
     // STEP 4 하위 탭: PS 전체 / HL 은 전력비 시뮬레이션만
     {const s4=document.getElementById('step-4');if(s4){const subs=SUB_MAP[4];s4.querySelectorAll('.sub-tabs .sub-tab').forEach((t,i)=>{t.style.display=on||subs[i]==='pwsim'||subs[i]==='energy'?'':'none';});}}
     const nt=document.getElementById('divScopeNote');
-    if(nt){nt.style.display=on?'none':'';nt.innerHTML='<i class="fas fa-info-circle mr-1"></i>'+getDiv()+' 사업부는 생산 최적화·원가 분석 화면이 없습니다 (별도 개발 예정). 데이터 준비와 STEP 4 [에너지비·전력비 시뮬레이션]만 사용할 수 있습니다.';}
+    if(nt){nt.style.display=on?'none':'';nt.innerHTML='<i class="fas fa-info-circle mr-1"></i>'+getDiv()+' 사업부: STEP 2 판매계획·장려금/마케팅비 · STEP 3 생산계획 · STEP 4 에너지비·전력비 시뮬레이션 (원가 분석·결과 확인은 별도 개발 예정)';}
     // 기준정보 HL 전용 탭 (HL 자재 마스터)
     if(typeof REFS!=='undefined'&&typeof cRef!=='undefined'){if(REFS[cRef]&&!refVisible(REFS[cRef]))switchRef(0);else renderRefTabs();}
-    // 장려금·마케팅비 탭 — HL 전용
+    // STEP2 장려금·마케팅비 탭 — HL 전용 / STEP3 = PS 생산 CAPA 분석 · HL 생산계획
     {const hl=getDiv()==='HL';
-     ['subTabHlExp','subTabHlProd'].forEach(id=>{const t=document.getElementById(id);if(t)t.style.display=hl?'':'none';});
-     const shown=['s1-hlexp','s1-hlprod'].some(id=>{const p=document.getElementById(id);return p&&p.style.display!=='none';});
-     if(!hl&&shown)subTab(1,'ready');}
+     {const t=document.getElementById('subTabHlExp');if(t)t.style.display=hl?'':'none';}
+     {const p=document.getElementById('s2-hlexp');if(!hl&&p&&p.style.display!=='none')subTab(2,'sales');}
+     {const c=document.getElementById('s3-capa'),hp=document.getElementById('s3-hlprod');if(c)c.style.display=hl?'none':'';if(hp)hp.style.display=hl?'':'none';}}
     if(!stepAllowed(curStep))goStep(1);
     else if(!on&&curStep===4)subTab(4,'pwsim');
 }
@@ -1091,9 +1091,9 @@ async function onFilterChange(){
     await renderReady();
     loadRef();
     {const sp=document.getElementById('s1-purchase');if(sp&&sp.style.display!=='none')purOnShow();} // 전사 공통 — 사업부 무관
-    {const ss=document.getElementById('s1-sales');if(ss&&ss.style.display!=='none')salOnShow(true);} // 판매계획 — 사업부별
-    {const he=document.getElementById('s1-hlexp');if(he&&he.style.display!=='none')hlExpOnShow();} // 장려금·마케팅비 — HL
-    {const hp=document.getElementById('s1-hlprod');if(hp&&hp.style.display!=='none')hlProdOnShow();} // 생산계획 — HL
+    {const ss=document.getElementById('s2-sales');if(curStep===2&&ss&&ss.style.display!=='none')salOnShow(true);} // STEP2 판매계획 — 사업부별
+    {const he=document.getElementById('s2-hlexp');if(curStep===2&&he&&he.style.display!=='none')hlExpOnShow();} // STEP2 장려금·마케팅비 — HL
+    {const hp=document.getElementById('s3-hlprod');if(curStep===3&&hp&&hp.style.display!=='none')hlProdOnShow();} // STEP3 생산계획 — HL
     {PWS.vid=null;PWS.rows={};PWS.imp=null;PWPL.res=null;PWPL.key='';PWPL.pending=null;const pw=document.getElementById('s4-pwsim');if(pw&&pw.style.display!=='none'&&curStep===4)pwsOnShow();} // 전력비 — 사업부·월별
     {PE.res=null;PE.key='';PE.pending=null;if(peShown())peLoad(true);} // 에너지비 — 공장 통합 (사업부 무관 계산, 보고 있는 사업부 강조)
     if(!hasCostSteps())return; // HL 등: 데이터 준비(+전력비 시뮬레이션)만 — 원가·생산 데이터는 불러오지 않음
@@ -1123,12 +1123,15 @@ function goStep(n){
     document.querySelectorAll('.step-item').forEach((s,i)=>{
         s.className='step-item'+(i+1===n?' active':i+1<n?' done':'');
     });
+    // STEP2 진입 = 보고 있는 탭(판매계획/장려금·마케팅비) 불러오기 · STEP3 진입(HL) = 생산계획 불러오기
+    if(n===2){const he=document.getElementById('s2-hlexp');subTab(2,he&&he.style.display!=='none'&&getDiv()==='HL'?'hlexp':'sales');}
+    if(n===3&&getDiv()==='HL')hlProdOnShow();
     // STEP4 진입 시 STEP3 확정 데이터 자동 반영
     if(n===4&&!hasCostSteps())subTab(4,'pwsim'); // 에너지비는 [에너지비 시뮬레이션] 탭을 열 때 공장 통합으로 계산
 }
 
 // ── Sub-tab Navigation ──
-const SUB_MAP={1:['ready','ref','itf','purchase','sales','hlexp','hlprod'],2:[],4:['plsim','causal','prodsim','energy','matfc','pwsim']};
+const SUB_MAP={1:['ready','ref','itf','purchase'],2:['sales','hlexp'],4:['plsim','causal','prodsim','energy','matfc','pwsim']};
 function subTab(step,key){
     const subs=SUB_MAP[step]||[];
     subs.forEach(k=>{const el=document.getElementById('s'+step+'-'+k);if(el)el.style.display=k===key?'':'none';});
@@ -1136,9 +1139,8 @@ function subTab(step,key){
     if(parent){parent.querySelectorAll('.sub-tab').forEach((t,i)=>{t.classList.toggle('active',subs[i]===key);});}
     if(step===4&&key==='matfc'&&(MF.stale||!MF.data))loadMaterialForecast();
     if(step===1&&key==='purchase')purOnShow();
-    if(step===1&&key==='sales')salOnShow(false);
-    if(step===1&&key==='hlexp')hlExpOnShow();
-    if(step===1&&key==='hlprod')hlProdOnShow();
+    if(step===2&&key==='sales')salOnShow(false);
+    if(step===2&&key==='hlexp')hlExpOnShow();
     if(step===4&&key==='pwsim')pwsOnShow();
     if(step===4&&key==='energy')peLoad(true);
 }
@@ -3327,7 +3329,7 @@ function hmRender(){
     });
     h+='</tbody></table>';
     if(list.length>500)h+='<div style="padding:8px 16px;font-size:10px;color:#94a3b8;">앞 500건만 표시합니다 — 검색으로 좁혀 보세요.</div>';
-    h+='<div style="margin:10px 16px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:11px;color:#475569;line-height:1.7;"><i class="fas fa-info-circle mr-1 text-indigo-500"></i><b>HL 생산계획 환산</b> — [STEP1 › 생산계획] 월 생산량(EA) × 1EA 중량(kg) ÷ 1000 = 생산량(톤) → 전력비·에너지비 계산에 사용합니다.<br>'
+    h+='<div style="margin:10px 16px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:11px;color:#475569;line-height:1.7;"><i class="fas fa-info-circle mr-1 text-indigo-500"></i><b>HL 생산계획 환산</b> — [STEP3 › 생산계획] 월 생산량(EA) × 1EA 중량(kg) ÷ 1000 = 생산량(톤) → 전력비·에너지비 계산에 사용합니다.<br>'
      +'· 단위 체계 EA &gt; BAG &gt; BOX &gt; PAL. 순중량은 기본단위(예: BAG) 1개 중량이므로 <b>1EA 중량 = 순중량 × 중량단위 환산 ÷ (기본단위 1개에 든 EA 수)</b>로 계산합니다 (예: 30 EA = 1 BAG, 순중량 3 KG → 0.1 kg/EA).<br>'
      +'· SAP 자재 마스터 엑셀을 그대로 올립니다. 같은 이름 열(환산수량·환산단위·기본수량·기본단위)은 왼쪽부터 환산 1·2·5로 읽습니다. 자재코드가 같으면 덮어씁니다.<br>'
      +'· 1EA 중량을 구할 수 없는 자재(순중량·중량단위·EA 환산 없음)는 0톤으로 계산되고 경고가 표시됩니다.<br>'
@@ -4918,7 +4920,7 @@ async function hlOnShow(){
     hlTab(HL.tab||'plan');
 }
 function hlTeamChanged(){hlTab(HL.tab);}
-// 장려금·마케팅비 탭 (STEP1 별도 탭)
+// 장려금·마케팅비 탭 (STEP2 별도 탭)
 async function hlExpOnShow(){
     const y=document.getElementById('hlExpYm');if(y)y.textContent=purYmDot(getYm());
     await hlLoadCloses();hlLoadExps();
@@ -5022,7 +5024,7 @@ async function hlLoadSum(){
     const card=(l,v,c)=>'<div class="sc" style="padding:12px 14px;border-left:3px solid '+c+';"><div style="font-size:10px;color:#64748b;">'+l+'</div><div style="font-size:18px;font-weight:800;color:#1e293b;">'+hlN(v)+'</div></div>';
     let h='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">'
         +card('BOX 수량',s.boxQty,'#6366f1')+card('순매출 (원)',s.netSales,'#4f46e5')+card('장려금 (원)',s.incentiveAmt,'#f59e0b')+card('마케팅비 (원)',s.marketingAmt,'#f97316')+card('순매출 − 장려금 − 마케팅비',s.netAfter,'#16a34a')+'</div>'
-        +'<div style="font-size:11px;color:#64748b;margin:-4px 0 12px;">장려금·마케팅비 (기획팀 · 전체): '+lock(s.expenseClosed)+' · 입력은 <a href="javascript:void(0)" onclick="subTab(1,\'hlexp\')" style="color:#4f46e5;font-weight:700;">[장려금·마케팅비] 탭</a></div>';
+        +'<div style="font-size:11px;color:#64748b;margin:-4px 0 12px;">장려금·마케팅비 (기획팀 · 전체): '+lock(s.expenseClosed)+' · 입력은 <a href="javascript:void(0)" onclick="goStep(2);subTab(2,\'hlexp\')" style="color:#4f46e5;font-weight:700;">[장려금·마케팅비] 탭</a></div>';
     h+='<div class="sc" style="overflow:hidden;margin-bottom:12px;"><div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;"><h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-users text-indigo-500 mr-1"></i>영업팀별 판매계획 '+purYmDot(getYm())+'</h3></div>';
     h+='<div style="overflow-x:auto;"><table class="st" style="font-size:11px;"><thead><tr><th>영업팀</th><th class="r">BOX 수량</th><th class="r">순매출</th><th>판매계획 마감</th></tr></thead><tbody>';
     const ts=s.teams||[];if(!ts.length)h+='<tr><td colspan="4" style="text-align:center;padding:18px;color:#94a3b8;">'+purYmDot(getYm())+' 판매계획이 없습니다</td></tr>';

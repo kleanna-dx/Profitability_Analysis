@@ -716,7 +716,7 @@ public class PowerSimService {
         if (products == null) products = List.of();
         List<String> warnings = new ArrayList<>();
         String ymTxt = div + " " + ym.substring(0, 4) + "." + ym.substring(4);
-        // HL = STEP1 › 생산계획(EA) × 기준정보 › HL 자재 마스터(1EA 중량 kg) → 톤. 그 달 HL 생산계획이 없으면 기존 규칙(STEP3 생산계획)
+        // HL = STEP3 › 생산계획(EA) × 기준정보 › HL 자재 마스터(1EA 중량 kg) → 톤. 그 달 HL 생산계획이 없으면 기존 규칙(STEP3 생산계획)
         if (HL_DIV.equals(div)) {
             HlPlan hl = hlPlan(ym);
             if (hl != null) {
@@ -728,7 +728,7 @@ public class PowerSimService {
                 src.put("lockedMachines", hl.locked() ? mcs : List.of());
                 src.put("unlockedMachines", hl.locked() ? List.of() : mcs);
                 src.put("totalEa", hl.totalEa()); src.put("totalTon", hl.totalTon());
-                if (!hl.locked()) warnings.add(ymTxt + " HL 생산계획이 확정되지 않았습니다 — 미확정 값으로 계산했습니다 (STEP1 › 생산계획에서 [확정]하면 확정 값으로 바뀝니다)");
+                if (!hl.locked()) warnings.add(ymTxt + " HL 생산계획이 확정되지 않았습니다 — 미확정 값으로 계산했습니다 (STEP3 › 생산계획에서 [확정]하면 확정 값으로 바뀝니다)");
                 Map<String, Map<String, BigDecimal>> mt = machineTonFromProducts(hl.rows(), List.of(), null, List.of(), null, warnings);
                 return new DivQty(mt.get("base"), mt.get("sim"), src, warnings);
             }
