@@ -73,10 +73,16 @@ public class PwLineKwController {
         if (mc == null) throw new IllegalArgumentException("호기를 선택하세요");
         BigDecimal run = kw(b.get("runKw"), "가동 kW"), idle = kw(b.get("idleKw"), "운휴 kW");
         if (run == null && idle == null) throw new IllegalArgumentException("가동 kW 또는 운휴 kW를 입력하세요");
+        String unit = str(b.get("prodUnit"));
+        if (unit != null) {
+            String nu = com.company.module.rollingplanningsimulation.service.PowerBillCalculator.normUnit(unit);
+            if (nu == null) throw new IllegalArgumentException("생산량 단위는 TON 또는 EA 입니다: " + unit);
+            unit = nu;
+        }
         String memo = str(b.get("memo"));
         if (memo != null && memo.length() > 500) memo = memo.substring(0, 500);
         PwLineKw e = PwLineKw.builder().year(year).month(month).division(div).machineCode(mc.length() > 20 ? mc.substring(0, 20) : mc)
-                .runKw(run).idleKw(idle).memo(memo).build();
+                .runKw(run).idleKw(idle).prodUnit(unit).memo(memo).build();
         if (b.get("createdBy") != null) e.setCreatedBy(b.get("createdBy").toString());
         return e;
     }
