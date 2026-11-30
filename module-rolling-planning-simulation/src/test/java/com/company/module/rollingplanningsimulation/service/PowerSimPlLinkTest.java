@@ -144,4 +144,49 @@ class PowerSimPlLinkTest {
                 List.of(new PowerSimService.ProductSim("IV", d("0"), d("600"))), "PM3", List.of(), null, w);
         assertEquals(0, d("600").compareTo(mt.get("sim").get("PM3")));
     }
+
+    // ── HL: 전력비 생산량 = EA 그대로 ──
+    static PwSimBasisLine eaLine(String code) {
+        return PwSimBasisLine.builder().lineCode(code).lineName(code).processName("가공").prodUnit("EA")
+                .productivityValue(d("5000")).productivityBasis("HOUR").productivityUnit("EA").runKw(d("300")).idleKw(d("30")).build();
+    }
+
+    @Test void hl_eaUnitLine_usesEaAsIs_notTon() {
+        List<String> w = new ArrayList<>();
+        var pr = PowerSimService.plRequest(List.of(eaLine("RP3")), Map.of("RP3", d("1.5")), Map.of("RP3", d("1.5")),
+                Map.of("RP3", d("30000")), Map.of("RP3", d("30000")), w);
+        assertEquals(0, d("30000").compareTo(new BigDecimal((String) pr.req().get("RP3").get("baseQty"))));
+        assertEquals(0, d("30000").compareTo(new BigDecimal((String) pr.req().get("RP3").get("qty"))));
+        assertEquals(List.of("RP3"), pr.matched());
+        assertTrue(w.isEmpty(), String.valueOf(w));
+    }
+
+    @Test void hl_eaLine_caseInsensitive_andNoPlanIsZero() {
+        List<String> w = new ArrayList<>();
+        var pr = PowerSimService.plRequest(List.of(eaLine("rp4"), eaLine("SN5")), Map.of(), Map.of(),
+                Map.of("RP4", d("100")), Map.of("RP4", d("100")), w);
+        assertEquals(0, d("100").compareTo(new BigDecimal((String) pr.req().get("rp4").get("baseQty"))));
+        assertEquals("0", pr.req().get("SN5").get("baseQty"));
+        assertTrue(w.stream().anyMatch(x -> x.contains("SN5")), String.valueOf(w));
+    }
+
+    @Test void hl_tonUnitLine_withEaPlan_keepsTon_andWarns() {
+        List<String> w = new ArrayList<>();
+        var pr = PowerSimService.plRequest(List.of(line("TM3", "ton", "1000")), Map.of("TM3", d("12")), Map.of("TM3", d("12")),
+                Map.of("TM3", d("40000")), Map.of("TM3", d("40000")), w);
+        assertEquals(0, d("12").compareTo(new BigDecimal((String) pr.req().get("TM3").get("baseQty"))));
+        assertTrue(w.stream().anyMatch(x -> x.contains("TM3") && x.contains("EA")), String.valueOf(w));
+    }
+
+    @Test void hl_eaLine_fullCalc_runHoursFromEa() {
+        // 30,000 EA ÷ 5,000 EA/h = 6h 가동 → 6×300 + (720−6)×30 = 1,800 + 21,420 = 23,220 kWh (30일 달)
+        var pr = PowerSimService.plRequest(List.of(eaLine("RP3")), Map.of(), Map.of(), Map.of("RP3", d("30000")), Map.of("RP3", d("30000")), new ArrayList<>());
+        var l = new PowerSimCalculator.Line("RP3", "RP3", "가공", "EA", new BigDecimal((String) pr.req().get("RP3").get("qty")),
+                d("5000"), "HOUR", "EA", null, d("300"), d("30"), null, null);
+        var r = PowerSimCalculator.calcLine(l, PowerSimCalculator.monthHours(2026, 11), d("100"));
+        assertEquals("OK", r.status(), String.valueOf(r.errors()));
+        assertEquals(0, d("6").compareTo(r.runHours()));
+        assertEquals(0, d("23220").compareTo(r.totalKwh()));
+        assertEquals(0, d("2322000").compareTo(r.costKrw()));
+    }
 }

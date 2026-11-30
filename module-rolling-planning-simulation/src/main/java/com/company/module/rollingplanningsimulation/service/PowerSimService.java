@@ -516,21 +516,42 @@ public class PowerSimService {
     record PlReq(Map<String, Map<String, Object>> req, List<String> matched, List<String> unusedPlanCodes) {}
 
     /**
-     * 호기별 기준·시뮬 생산량(ton) → 전력비 계산 요청. 가동시간은 넣지 않음 → 생산량 ÷ 생산성으로 계산.
+     * 호기별 기준·시뮬 생산량 → 전력비 계산 요청. 가동시간은 넣지 않음 → 생산량 ÷ 생산성으로 계산.
+     * 전력 기준정보 생산량 단위가 질량(ton·kg·g)이면 톤 생산량을 그 단위로 바꿔 쓰고,
+     * EA 이면 EA 생산량(HL 생산계획)을 그대로 씀 — EA 를 톤으로 바꾸지 않음.
      * 생산계획이 없는 호기 = 생산량 0(운휴 전력만) + 경고 (가짜 값 없음)
      */
     static PlReq plRequest(List<PwSimBasisLine> basis, Map<String, BigDecimal> baseTon, Map<String, BigDecimal> simTon, List<String> warnings) {
-        Map<String, String> lower = new HashMap<>();
-        baseTon.keySet().forEach(k -> lower.put(k.toLowerCase(Locale.ROOT), k));
+        return plRequest(basis, baseTon, simTon, Map.of(), Map.of(), warnings);
+    }
+
+    static final String EA = "ea";
+    static boolean isEaUnit(String unit) { return unit != null && EA.equals(unit.trim().toLowerCase(Locale.ROOT)); }
+
+    static PlReq plRequest(List<PwSimBasisLine> basis, Map<String, BigDecimal> baseTon, Map<String, BigDecimal> simTon,
+                           Map<String, BigDecimal> baseEa, Map<String, BigDecimal> simEa, List<String> warnings) {
+        if (baseEa == null) baseEa = Map.of();
+        if (simEa == null) simEa = Map.of();
+        boolean hasEa = !baseEa.isEmpty();
+        Map<String, String> lowerTon = new HashMap<>(), lowerEa = new HashMap<>();
+        baseTon.keySet().forEach(k -> lowerTon.put(k.toLowerCase(Locale.ROOT), k));
+        baseEa.keySet().forEach(k -> lowerEa.put(k.toLowerCase(Locale.ROOT), k));
         Set<String> used = new HashSet<>();
-        List<String> matched = new ArrayList<>(), noPlan = new ArrayList<>();
+        List<String> matched = new ArrayList<>(), noPlan = new ArrayList<>(), tonLinesWithEa = new ArrayList<>();
         Map<String, Map<String, Object>> req = new HashMap<>();
         for (PwSimBasisLine b : basis) {
-            String key = lower.get(b.getLineCode().toLowerCase(Locale.ROOT));
+            String code = b.getLineCode().toLowerCase(Locale.ROOT);
+            boolean eaLine = hasEa && isEaUnit(b.getProdUnit());
+            String key = eaLine ? lowerEa.get(code) : lowerTon.get(code);
             BigDecimal base, sim;
             if (key == null) {
                 base = BigDecimal.ZERO; sim = BigDecimal.ZERO;
                 if (b.getRunKw() != null && b.getRunKw().signum() > 0) noPlan.add(b.getLineCode());
+            } else if (eaLine) {
+                used.add(key);
+                base = baseEa.get(key) == null ? BigDecimal.ZERO : baseEa.get(key);
+                sim = simEa.get(key) == null ? base : simEa.get(key);
+                matched.add(b.getLineCode());
             } else {
                 used.add(key);
                 BigDecimal bt = baseTon.get(key) == null ? BigDecimal.ZERO : baseTon.get(key);
@@ -542,6 +563,7 @@ public class PowerSimService {
                 } else {
                     base = bt.multiply(f, PowerSimCalculator.MC); sim = st.multiply(f, PowerSimCalculator.MC);
                     matched.add(b.getLineCode());
+                    if (hasEa) tonLinesWithEa.add(b.getLineCode());
                 }
             }
             Map<String, Object> r = new HashMap<>();
@@ -552,7 +574,10 @@ public class PowerSimService {
         }
         if (!noPlan.isEmpty())
             warnings.add("생산계획이 없는 호기는 생산량 0(운휴 전력만)으로 계산했습니다: " + String.join(", ", noPlan) + " — 전력 기준정보 호기코드가 생산계획 호기코드와 같은지 확인하세요");
-        List<String> unused = baseTon.keySet().stream().filter(k -> !used.contains(k)).sorted().toList();
+        if (!tonLinesWithEa.isEmpty())
+            warnings.add("생산량 단위가 EA가 아닌 호기는 EA × 1EA 중량 → 톤으로 계산했습니다: " + String.join(", ", tonLinesWithEa) + " — HL 전력비를 EA 기준으로 계산하려면 전력 기준정보의 생산량 단위·생산성 단위를 EA로 하세요");
+        Set<String> planKeys = new TreeSet<>(hasEa ? baseEa.keySet() : baseTon.keySet());
+        List<String> unused = planKeys.stream().filter(k -> !used.contains(k)).sorted().toList();
         if (!unused.isEmpty()) warnings.add("전력 기준정보에 없는 생산계획 호기 — 전력비 0으로 계산: " + String.join(", ", unused));
         return new PlReq(req, matched, unused);
     }
@@ -685,14 +710,21 @@ public class PowerSimService {
         List<PwSimBasisLine> basis = lineRepo.findByVersionIdOrderBySortOrderAscLineCodeAsc(v.getVersionId());
         DivQty q = divisionQty(div, ym, products, str(body.get("machine")));
         List<String> warnings = new ArrayList<>(q.warnings());
-        PlReq pr = plRequest(basis, q.base(), q.sim(), warnings);
+        PlReq pr = plRequest(basis, q.base(), q.sim(), q.baseEa(), q.simEa(), warnings);
         Map<String, Map<String, BigDecimal>> mt = new LinkedHashMap<>();
         mt.put("base", q.base()); mt.put("sim", q.sim());
+        mt.put("baseEa", q.baseEa()); mt.put("simEa", q.simEa());
         return new ProdQty(v, basis, mt, pr, q.source(), warnings);
     }
 
     /** 사업부·월 호기별 생산량 결과 — 전력비·에너지비(공장 통합) 공통 */
-    public record DivQty(Map<String, BigDecimal> base, Map<String, BigDecimal> sim, Map<String, Object> source, List<String> warnings) {}
+    public record DivQty(Map<String, BigDecimal> base, Map<String, BigDecimal> sim, Map<String, Object> source, List<String> warnings,
+                         Map<String, BigDecimal> baseEa, Map<String, BigDecimal> simEa) {
+        /** 톤만 있는 사업부 (PS) */
+        public DivQty(Map<String, BigDecimal> base, Map<String, BigDecimal> sim, Map<String, Object> source, List<String> warnings) {
+            this(base, sim, source, warnings, Map.of(), Map.of());
+        }
+    }
 
     /** 생산계획(호기 × 지종 총생산량 ton, 확정 여부) — 양품 ÷ (1 − 손지율) */
     public List<Map<String, Object>> planRows(String div, String ym) {
@@ -723,14 +755,15 @@ public class PowerSimService {
                 warnings.addAll(hl.warnings());
                 Map<String, Object> src = new LinkedHashMap<>();
                 src.put("code", hl.locked() ? "LOCKED" : "PLAN");
-                src.put("label", hl.locked() ? "HL 생산계획 확정 (EA × 1EA 중량)" : "HL 생산계획 미확정 (EA × 1EA 중량)");
+                src.put("label", hl.locked() ? "HL 생산계획 확정 (전력비 = EA · 에너지비 = EA × 1EA 중량 → 톤)" : "HL 생산계획 미확정 (전력비 = EA · 에너지비 = EA × 1EA 중량 → 톤)");
                 List<String> mcs = hl.rows().stream().map(r -> str(r.get("MACHINE_CODE"))).distinct().sorted().toList();
                 src.put("lockedMachines", hl.locked() ? mcs : List.of());
                 src.put("unlockedMachines", hl.locked() ? List.of() : mcs);
                 src.put("totalEa", hl.totalEa()); src.put("totalTon", hl.totalTon());
                 if (!hl.locked()) warnings.add(ymTxt + " HL 생산계획이 확정되지 않았습니다 — 미확정 값으로 계산했습니다 (STEP3 › 생산계획에서 [확정]하면 확정 값으로 바뀝니다)");
                 Map<String, Map<String, BigDecimal>> mt = machineTonFromProducts(hl.rows(), List.of(), null, List.of(), null, warnings);
-                return new DivQty(mt.get("base"), mt.get("sim"), src, warnings);
+                // HL 은 P/L 시뮬 입력이 없음 → 기준 = 시뮬 = 생산계획
+                return new DivQty(mt.get("base"), mt.get("sim"), src, warnings, hl.eaByMachine(), hl.eaByMachine());
             }
         }
         List<Map<String, Object>> planRows = planRows(div, ym);
@@ -764,7 +797,8 @@ public class PowerSimService {
     static final String HL_DIV = "HL";
 
     /** HL 생산계획 환산 결과 — rows = planRows 와 같은 모양 (MACHINE_CODE, PRODUCT, TON, LOCKED) */
-    public record HlPlan(List<Map<String, Object>> rows, boolean locked, List<String> warnings, BigDecimal totalEa, BigDecimal totalTon) {}
+    public record HlPlan(List<Map<String, Object>> rows, boolean locked, List<String> warnings, BigDecimal totalEa, BigDecimal totalTon,
+                         Map<String, BigDecimal> eaByMachine) {}
 
     /**
      * 그 달 HL 생산계획(rpsim_hl_production_plan) × HL 자재 마스터(rpsim_hl_material_master, 1EA 중량 = 순중량 ÷ 기본단위당 EA) → 호기 × 카테고리 톤.
@@ -807,7 +841,7 @@ public class PowerSimService {
         HlPlan p = convertHlPlan(raw, kg, HlConversion.unitByNorm(master), locked);
         if (pre.isEmpty()) return p;
         List<String> w = new ArrayList<>(pre); w.addAll(p.warnings());
-        return new HlPlan(p.rows(), p.locked(), w, p.totalEa(), p.totalTon());
+        return new HlPlan(p.rows(), p.locked(), w, p.totalEa(), p.totalTon(), p.eaByMachine());
     }
 
     static String matKey(Object v) { return v == null ? "" : v.toString().trim().toUpperCase(Locale.ROOT); }
@@ -819,6 +853,7 @@ public class PowerSimService {
      */
     static HlPlan convertHlPlan(List<Map<String, Object>> raw, Map<String, BigDecimal> kgPerEa, Map<String, String> unitByNorm, boolean locked) {
         Map<String, BigDecimal> ton = new LinkedHashMap<>();   // 호기|카테고리 → 톤
+        Map<String, BigDecimal> eaByMachine = new LinkedHashMap<>();   // 호기 → EA (전력비 = EA 기준)
         TreeSet<String> noConv = new TreeSet<>(), noUnit = new TreeSet<>(), skipped = new TreeSet<>();
         BigDecimal totalEa = BigDecimal.ZERO, totalTon = BigDecimal.ZERO;
         BigDecimal thousand = BigDecimal.valueOf(1000);
@@ -831,6 +866,7 @@ public class PowerSimService {
             if (mc == null) { mc = mcRaw; noUnit.add(mcRaw); }
             BigDecimal ea = r.get("QTY_EA") == null ? BigDecimal.ZERO : new BigDecimal(String.valueOf(r.get("QTY_EA")));
             totalEa = totalEa.add(ea);
+            eaByMachine.merge(mc, ea, BigDecimal::add);
             String mat = matKey(r.get("MATERIAL_CODE"));
             BigDecimal kg = kgPerEa.get(mat);
             BigDecimal t = BigDecimal.ZERO;
@@ -851,12 +887,12 @@ public class PowerSimService {
         }
         List<String> w = new ArrayList<>();
         if (!noConv.isEmpty())
-            w.add("HL 자재 마스터에서 1EA 중량을 구할 수 없는 자재는 0톤으로 계산했습니다: " + String.join(", ", noConv) + " — [STEP1 › 기준정보 관리 › HL 자재 마스터]에 순중량·EA 환산을 등록하세요");
+            w.add("HL 자재 마스터에서 1EA 중량을 구할 수 없는 자재는 톤 환산(에너지비 스팀 계산)에서 0톤으로 계산했습니다: " + String.join(", ", noConv) + " — [STEP1 › 기준정보 관리 › HL 자재 마스터]에 순중량·EA 환산을 등록하세요 (전력비는 EA 기준이라 영향 없음)");
         if (!noUnit.isEmpty())
             w.add("HL 호기 마스터에 없는 생산 호기: " + String.join(", ", noUnit) + " — 스팀 원단위·전력 기준정보와 연결되지 않아 0으로 계산될 수 있습니다. [기준정보 › 호기 마스터]의 호기코드·호기명과 맞추세요");
         if (!skipped.isEmpty())
             w.add("기저귀 라인은 전력비·에너지비 계산 대상이 아니라 제외했습니다: " + String.join(", ", skipped));
-        return new HlPlan(rows, locked, w, totalEa, totalTon);
+        return new HlPlan(rows, locked, w, totalEa, totalTon, eaByMachine);
     }
 
     /** 실적(rpsim_raw_material) 호기 × 지종 총생산량(톤) — P/L 지종 분류와 같은 규칙 (RawMaterialSql) */
@@ -887,6 +923,8 @@ public class PowerSimService {
         res.put("lines", q.req().req().values());
         res.put("machineBaseTon", q.machineTon().get("base"));
         res.put("machineSimTon", q.machineTon().get("sim"));
+        res.put("machineBaseEa", q.machineTon().get("baseEa"));
+        res.put("machineSimEa", q.machineTon().get("simEa"));
         res.put("warnings", q.warnings());
         return res;
     }
@@ -915,6 +953,8 @@ public class PowerSimService {
         calc.put("source", q.source());
         calc.put("machineBaseTon", q.machineTon().get("base"));
         calc.put("machineSimTon", q.machineTon().get("sim"));
+        calc.put("machineBaseEa", q.machineTon().get("baseEa"));
+        calc.put("machineSimEa", q.machineTon().get("simEa"));
         calc.put("matched", q.req().matched());
         calc.put("unusedPlanCodes", q.req().unusedPlanCodes());
         calc.remove("simInput"); calc.remove("baseInput");

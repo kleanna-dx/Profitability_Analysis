@@ -573,7 +573,7 @@
     <div id="s3-hlprod" style="display:none;">
         <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
             <h3 style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 4px;"><i class="fas fa-industry text-indigo-500 mr-2"></i>HL 생산계획 <span id="hlProdYm" style="font-size:10px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:700;"></span></h3>
-            <div style="font-size:11px;color:#64748b;line-height:1.6;">현업이 그 달 생산계획을 입력합니다 — 한 줄 = 생산 호기 × 자재코드 · 월 생산량(EA) · 전력비·에너지비에는 EA × [기준정보 › HL 자재 마스터] 1EA 중량 ÷ 1000 = 톤으로 반영 · 기저귀 라인은 계산 대상이 아닙니다 · 가공 3~6호기 = RP3~RP6, 생리대 5·6호기 = SN5·SN6<br>다시 올리면 그 달 전체가 파일 내용으로 바뀝니다 · [확정]하면 수정·업로드가 막힙니다 · 생산 호기가 HL 호기 마스터에 없으면 저장은 되지만 경고합니다</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;">현업이 그 달 생산계획을 입력합니다 — 한 줄 = 생산 호기 × 자재코드 · 월 생산량(EA) · 전력비 = 월 생산량(EA) 그대로 · 에너지비(스팀) = EA × [기준정보 › HL 자재 마스터] 1EA 중량 ÷ 1000 = 톤 · 기저귀 라인은 계산 대상이 아닙니다 · 가공 3~6호기 = RP3~RP6, 생리대 5·6호기 = SN5·SN6<br>다시 올리면 그 달 전체가 파일 내용으로 바뀝니다 · [확정]하면 수정·업로드가 막힙니다 · 생산 호기가 HL 호기 마스터에 없으면 저장은 되지만 경고합니다</div>
         </div>
         <div id="hl-prod"></div>
     </div>
@@ -1484,8 +1484,10 @@ function plApplyPowerSim(rows,pt){
         msgs.push('<b style="color:#dc2626;">전력비 계산 미완료 — 0으로 표시</b>: '+purEsc(errs.slice(0,4).join(' · ')));
     }
     (d.warnings||[]).forEach(w=>msgs.push(purEsc(w)));
-    const bt=d.machineBaseTon||{},st=d.machineSimTon||{},mcs=Object.keys(bt);
-    const tonTxt=mcs.length?mcs.map(k=>{const b0=Number(bt[k]||0),s0=Number(st[k]??b0),dd=s0-b0;return '<b>'+purEsc(k)+'</b> '+fmtI(s0)+'톤'+(Math.abs(dd)>=0.5?' <span style="color:'+(dd>0?'#dc2626':'#2563eb')+';">('+(dd>0?'+':'△')+fmtI(Math.abs(dd))+')</span>':'');}).join(' · '):'생산계획 없음';
+    // HL = 생산량 EA 기준 (전력비) / PS = 톤
+    const useEa=d.machineBaseEa&&Object.keys(d.machineBaseEa).length>0,qUnit=useEa?'EA':'톤';
+    const bt=(useEa?d.machineBaseEa:d.machineBaseTon)||{},st=(useEa?d.machineSimEa:d.machineSimTon)||{},mcs=Object.keys(bt);
+    const tonTxt=mcs.length?mcs.map(k=>{const b0=Number(bt[k]||0),s0=Number(st[k]??b0),dd=s0-b0;return '<b>'+purEsc(k)+'</b> '+fmtI(s0)+qUnit+(Math.abs(dd)>=0.5?' <span style="color:'+(dd>0?'#dc2626':'#2563eb')+';">('+(dd>0?'+':'△')+fmtI(Math.abs(dd))+')</span>':'');}).join(' · '):'생산계획 없음';
     el.style.display='';el.style.color='#475569';
     el.innerHTML='<i class="fas fa-bolt mr-1" style="color:#f59e0b;"></i>전력비 = <b>생산량 기반</b>'+(d.source&&d.source.label?' <span style="padding:1px 6px;border-radius:6px;background:'+(d.source.code==='LOCKED'?'#dcfce7;color:#15803d':'#fef3c7;color:#b45309')+';font-weight:700;"><i class="fas '+(d.source.code==='LOCKED'?'fa-lock':'fa-unlock')+' mr-1"></i>'+purEsc(d.source.label)+'</span>':'')+': 호기별 생산량 '+tonTxt
         +' → 가동시간(생산량 ÷ 생산성) × 가동kW + 운휴시간 × 운휴kW → × 평균단가 + 가산 − 차감'
@@ -3329,7 +3331,7 @@ function hmRender(){
     });
     h+='</tbody></table>';
     if(list.length>500)h+='<div style="padding:8px 16px;font-size:10px;color:#94a3b8;">앞 500건만 표시합니다 — 검색으로 좁혀 보세요.</div>';
-    h+='<div style="margin:10px 16px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:11px;color:#475569;line-height:1.7;"><i class="fas fa-info-circle mr-1 text-indigo-500"></i><b>HL 생산계획 환산</b> — [STEP3 › 생산계획] 월 생산량(EA) × 1EA 중량(kg) ÷ 1000 = 생산량(톤) → 전력비·에너지비 계산에 사용합니다.<br>'
+    h+='<div style="margin:10px 16px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:11px;color:#475569;line-height:1.7;"><i class="fas fa-info-circle mr-1 text-indigo-500"></i><b>HL 생산계획 환산</b> — [STEP3 › 생산계획] 월 생산량(EA) × 1EA 중량(kg) ÷ 1000 = 생산량(톤) → 에너지비(스팀 원단위가 톤당) 계산에 사용합니다. 전력비는 EA 그대로 계산합니다.<br>'
      +'· 단위 체계 EA &gt; BAG &gt; BOX &gt; PAL. 순중량은 기본단위(예: BAG) 1개 중량이므로 <b>1EA 중량 = 순중량 × 중량단위 환산 ÷ (기본단위 1개에 든 EA 수)</b>로 계산합니다 (예: 30 EA = 1 BAG, 순중량 3 KG → 0.1 kg/EA).<br>'
      +'· SAP 자재 마스터 엑셀을 그대로 올립니다. 같은 이름 열(환산수량·환산단위·기본수량·기본단위)은 왼쪽부터 환산 1·2·5로 읽습니다. 자재코드가 같으면 덮어씁니다.<br>'
      +'· 1EA 중량을 구할 수 없는 자재(순중량·중량단위·EA 환산 없음)는 0톤으로 계산되고 경고가 표시됩니다.<br>'
