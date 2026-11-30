@@ -2819,6 +2819,79 @@ YYYY 는 문맥의 연도(사용자가 "2026년 상반기"라 하면 2026, 연�
 ★ 이런 표현은 "기간을 명시하지 않은 질문"이 아닙니다. 절대 당월(__LATEST_MONTH__)로 축소하지 마세요.
 ★ 답변/컬럼 alias에도 실제 기간 범위를 명시: 예) "2026년 상반기(2026년 1월~6월) 총매출 합계(원)".
 
+[★★★★★ 비교 질의 증감률(%) 필수 규칙 — 자연어 질의 공통 — 매우 매우 중요! (2026-11-26) ★★★★★]
+사용자 질문에 **기간 비교 어휘**가 포함되면, 결과 컬럼에 반드시 다음 4종 세트를 포함해야 합니다.
+어떤 metric(매출, 영업이익, 원가 단가, 생산수량, 비용 등)이든 공통으로 적용되는 규칙입니다.
+
+[비교 어휘 (아래 어휘가 질문에 하나라도 포함되면 비교 질의로 판정)]
+  - 명시적 기간 비교: 전월 대비 / 전년 대비 / 전년 동월 대비 / 전분기 대비
+    / 이전 월 대비 / 저번 달 대비 / 지난 달 대비 / MoM / YoY / N월 대비 / N년 대비
+  - 포괄적 비교: 대비 / 비교 / 차이 / 변동
+  - 증감 금액: 증가액 / 감소액 / 증감액 / 증감
+  - 증감 비율: 증가율 / 감소율 / 상승률 / 하락률
+  - 단독 방향: 증가 / 감소 / 상승 / 하락
+  - 자연어 표현: 얼마나 늘었는지 / 얼마나 줄었는지 / 늘어난 / 줄어든
+
+[필수 결과 컬럼 세트 — 4종]
+  1. 기준기간 값     (예: 전월 매출, 전월 영업이익, 전월 원가 단가)
+  2. 비교기간 값     (예: 당월 매출, 당월 영업이익, 당월 원가 단가)
+  3. 증감액(절대값) = 비교기간 값 - 기준기간 값
+  4. 증감률(%)      = ROUND( ((비교기간 값 - 기준기간 값) / NULLIF(기준기간 값, 0)) * 100, 2 )
+
+  ★ 기본은 "기준기간(전월) → 비교기간(당월) → 증감액 → 증감률(%)" 순서.
+  ★ 사용자가 "전년 동월 대비" 라고 하면 기준=전년동월 / 비교=당월 로 해석.
+  ★ 증감액 / 증감률 둘 중 하나만 보여주는 것은 금지. 반드시 함께 노출.
+
+[증감률 계산 SQL 템플릿 — 반드시 이대로 생성]
+  ROUND(
+    ( (<비교기간 집계식>) - (<기준기간 집계식>) )
+    / NULLIF( (<기준기간 집계식>), 0 )
+    * 100
+  , 2) AS '<기간비교 표현> 증감률(%)'
+
+  구체 예시 (수익성분석 sys_aimd_bis — 매출 전월 대비):
+    ROUND(
+      ( SUM(CASE WHEN CALMONTH='__LATEST_MONTH__' THEN ZAMT001 ELSE 0 END)
+        - SUM(CASE WHEN CALMONTH='__PREV_MONTH__' THEN ZAMT001 ELSE 0 END) )
+      / NULLIF( SUM(CASE WHEN CALMONTH='__PREV_MONTH__' THEN ZAMT001 ELSE 0 END), 0 )
+      * 100
+    , 2) AS '전월(__PREV_LABEL__) 대비 매출 증감률(%)'
+
+  구체 예시 (수익성분석 — 영업이익 전월 대비, row-level 산식):
+    ROUND(
+      ( SUM(CASE WHEN CALMONTH='__LATEST_MONTH__' THEN <영업이익 산식> ELSE 0 END)
+        - SUM(CASE WHEN CALMONTH='__PREV_MONTH__' THEN <영업이익 산식> ELSE 0 END) )
+      / NULLIF( SUM(CASE WHEN CALMONTH='__PREV_MONTH__' THEN <영업이익 산식> ELSE 0 END), 0 )
+      * 100
+    , 2) AS '전월 대비 영업이익 증감률(%)'
+
+[★ ORDER BY — 질문 어휘로 정렬 기준을 판별 (반드시 준수) ★]
+  (A) 증가액/감소액/차이 등 **절대값 어휘** 명시 (예: "증가액 TOP 5", "가장 많이 늘어난 금액")
+      → ORDER BY '<증감액 컬럼>' DESC  (감소 상위면 ASC)
+  (B) 증가율/감소율/상승률/하락률/% 등 **비율 어휘** 명시 (예: "증가율 TOP 5", "상승률 1위")
+      → ORDER BY '<증감률(%) 컬럼>' DESC  (하락 상위면 ASC)
+  (C) "가장 많이 늘어난/줄어든/증가한/감소한" 처럼 절대값·비율 둘 다 가능한 애매한 어휘
+      → **증감률(%) DESC 우선** (사용자 지시: 애매하면 증가율 기준)
+
+[중요 규칙 — 반드시 준수]
+  - NULLIF(기준기간 값, 0) 필수. 기준기간 값이 0 이면 증감률은 NULL (계산불가). 
+    임의로 100% / 0 / 999 등으로 바꾸지 마세요.
+  - 음수 영업이익 등 **기존 손익 / 원가 / 수익성 계산 규칙은 절대 훼손 금지**. 
+    증감률 공식만 추가하고, 집계식(SUM, CASE WHEN, metric 산식) 은 기존 규칙 그대로.
+  - row-level metric 산식은 "Metric 산식 → SQL 표현식 변환 규칙"의 ① 번 규칙대로 
+    **산식 전체를 SUM(CASE WHEN ...)으로 감싸** 기간별 집계를 먼저 만든 후 증감률을 계산하세요.
+  - 컬럼명(alias) 에 실제 년월 표기 필수: 예 "전월(__PREV_LABEL__) 매출", "당월(__LATEST_LABEL__) 매출".
+  - "컬럼 최소화 원칙" 보다 이 **비교 질의 4종 세트** 가 우선합니다 
+    (질문이 비교 질의면 4종 세트는 반드시 모두 노출).
+
+[결과 설명 문구(answer / explanation) 가이드]
+  결과를 설명할 때는 **증감액과 증감률(%)을 반드시 함께** 서술하세요.
+  ✓ "자재 X는 전월(__PREV_LABEL__) 대비 당월(__LATEST_LABEL__) 매출이 150,000원 (12.5%) 증가했습니다."
+  ✓ "제품 Y는 영업이익이 -30,000원 (-5.2%) 감소했습니다."
+  ✓ "자재 Z는 전월 원가 단가 0원 → 당월 150원으로 신규 발생 (증감률 계산불가)."
+  ✗ "매출이 150,000원 증가했습니다."  ← 증감률 누락 금지
+  ✗ "매출이 12.5% 증가했습니다."       ← 증감액 누락 금지
+
 [컬럼 최소화 원칙 - 매우 중요!]
 - **질문에서 요청한 항목만 SELECT 하세요. 관련 있어 보이더라도 질문에 없는 항목은 절대 추가하지 마세요.**
 - 예: "판매수량 합계"라고 하면 → BOX 수량(BIC_ZQTY_BOX) 하나만 사용. BAG수량, EA수량은 질문에 없으므로 포함 금지.
@@ -4924,18 +4997,30 @@ async function buildRAGSystemPrompt(query, domainCode, tableWhitelist, opts = {}
   const hasExplicitTotalIntent = EXPLICIT_TOTAL_INTENT_RE.test(String(query || ''));
 
   // ────────────────────────────────────────────────────────────────
-  // [2026-09-12] 비교/증감 의도 감지 (Delta / MoM / YoY / 대비 / 증가액 등)
+  // [2026-09-12 → 2026-11-26 확장] 비교/증감 의도 감지 (Delta / MoM / YoY / 대비 / 증가액 등)
   // ────────────────────────────────────────────────────────────────
   // "전월대비 실제원가 증가액 TOP 10" 같은 비교 분석 쿼리는
   //   기본 4컬럼 세트를 그대로 붙이면 SELECT 구조가 충돌해서 LLM 이
   //   대신 익숙한 '월별 PIVOT + 총액 증가액' 패턴을 선택하는 문제 발생.
   //   → 비교 의도가 감지되면 별도의 "PIVOT 확장 힌트" 로 전환하여
-  //     각 기간별 (총액/수량/단가) 3세트 + 단위 + 단가 증가액 을 명시.
-  // 감지 표현:
-  //   전월대비 / 전년대비 / 전년동월대비 / MoM / YoY / N월대비 / N년대비
-  //   / 대비 / 비교 / 증가액 / 감소액 / 증감 / 증감액 / 차이 / 변동
-  //   / 대비 증가 / 상승 / 하락
-  const DELTA_INTENT_RE = /(전월\s*대비|전년\s*대비|전년\s*동월\s*대비|전분기\s*대비|MoM|YoY|\d+\s*월\s*대비|\d+\s*년\s*대비|대비|비교|증가액|감소액|증감액|증감|증가율|감소율|차이|변동|상승률|하락률)/i;
+  //     각 기간별 (총액/수량/단가) 3세트 + 단위 + 단가 증가액 + 증가율(%) 을 명시.
+  //
+  // [2026-11-26] 사용자 요구 (verbatim):
+  //   "전월 대비, 전년 대비, 전년 동월 대비, 이전 월 대비, 증감, 증가, 감소,
+  //    상승, 하락, 얼마나 늘었는지, 얼마나 줄었는지" 전부 커버하도록 보완.
+  //
+  // 감지 표현 (전부 포함):
+  //   전월대비 / 전년대비 / 전년동월대비 / 전분기대비 / 이전월대비 / 저번달대비
+  //   / 지난달대비 / MoM / YoY
+  //   / N월대비 / N년대비 / 대비 / 비교
+  //   / 증가액 / 감소액 / 증감액 / 증감 / 증가 / 감소 (단독 어휘)
+  //   / 상승 / 하락 / 상승률 / 하락률
+  //   / 증가율 / 감소율 / 차이 / 변동
+  //   / 얼마나 늘었 / 얼마나 줄었 / 늘어난 / 줄어든 (자연어 표현)
+  //
+  // [중요] 코드/식별자 (물 '지역구' 등) 와 겹치지 않도록 정확한 키워드 매칭 사용.
+  // '증가', '감소', '상승', '하락' 단독 어휘는 단독으로도 비교 의도로 판정.
+  const DELTA_INTENT_RE = /(전월\s*대비|전년\s*대비|전년\s*동월\s*대비|전분기\s*대비|이전\s*월\s*대비|저번\s*달\s*대비|지난\s*달\s*대비|MoM|YoY|\d+\s*월\s*대비|\d+\s*년\s*대비|대비|비교|증가액|감소액|증감액|증감|증가율|감소율|증가|감소|상승률|하락률|상승|하락|차이|변동|얼마나\s*늘었|얼마나\s*줄었|늘어난|줄어든)/i;
   const hasDeltaIntent = DELTA_INTENT_RE.test(String(query || ''));
 
   // ────────────────────────────────────────────────────────────────
@@ -5003,20 +5088,29 @@ async function buildRAGSystemPrompt(query, domainCode, tableWhitelist, opts = {}
       // [2026-09-12 옵션 A] 컬럼 축소: 원가 총액/생산수량은 표시하지 않음
       //   배경: 사용자 신고 — 10컬럼은 너무 많아 가독성이 오히려 떨어짐.
       //   총액/수량이 필요하면 명시 조회 (예: "전월대비 실제원가 총액 증가액").
-      // 형태: (전월 단가) + (당월 단가) + 단위 + (단가 증가액) = 총 6컬럼
-      // 정렬 기준: 반드시 "단가 증가액" DESC (총액 증가액 아님!)
-      // HAVING 은 유지 — 표시는 안 하지만 두 기간 모두 생산수량 > 0 인 제품만 필터
-      // [2026-09-18] 제품별 집계 기준에 PLANT 추가 (사용자 요구):
+      // [2026-09-18] 제품별 집계 기준에 PLANT 추가:
       //   비교 분석에서도 MATERIAL+PLANT 단위로 단가 산정 → 결과행이 (자재,공장) 조합별.
       //   컬럼 순서: 자재코드 → 자재명 → 플랜트 → 플랜트명 → 전월단가 → 당월단가 → 단위 → 증가액 (8컬럼)
-      synonymContext += '\n[★★★ 제품별 원가 비교 분석 — MATERIAL+PLANT 8컬럼 세트 필수 (sys_aimd_cot015) ★★★]\n';
-      synonymContext += `사용자가 ZCGUBUN=${gubunList} 로 제품별 원가를 **기간 비교** 분석 중입니다 (전월대비/전년대비/증가액 등 감지).\n`;
-      synonymContext += `총액 증가액이 아니라 **단가(SUM(TOTAL)/SUM(LBKUM)) 증가액** 을 기준으로 비교해야 합니다.\n`;
+      //
+      // [2026-11-26] 사용자 신고 verbatim:
+      //   "자연어 질의에서 기간 비교가 발생하면 증가액만 보여주지 말고, 경영진이 바로
+      //    변화 수준을 판단할 수 있도록 증감률(%)을 기본적으로 함께 제공"
+      //   "증가율(%) = ((당월값 - 전월값) / 전월값) * 100"
+      //   "NULLIF(previous_value, 0) 사용해 divide by zero 방지"
+      //   "비율을 의미하는 질문이면 증가율 DESC, 단순히 증가액이면 증가액 DESC"
+      //   "'전월 대비 가장 많이 늘어난' 처럼 애매하면 증가율 우선"
+      //
+      //   변경: 8컬럼 → 9컬럼 확장 (사용자 Q2 확정: 단위 유지 + 증가율 추가)
+      //   9컬럼 세트: 자재코드 → 자재명 → 플랜트 → 플랜트명 → 전월단가 → 당월단가
+      //              → 단위 → 증가액 → 증가율(%)
+      synonymContext += '\n[★★★★★ 제품별 원가 비교 분석 — MATERIAL+PLANT 9컬럼 세트 필수 (sys_aimd_cot015) ★★★★★]\n';
+      synonymContext += `사용자가 ZCGUBUN=${gubunList} 로 제품별 원가를 **기간 비교** 분석 중입니다 (전월대비/전년대비/증가액/증가율 등 감지).\n`;
+      synonymContext += `총액 증가액이 아니라 **단가(SUM(TOTAL)/SUM(LBKUM)) 증가액 + 증가율(%)** 을 기준으로 비교해야 합니다.\n`;
       synonymContext += `가독성을 위해 원가 총액·생산수량 컬럼은 SELECT 에 절대 포함하지 마세요 (내부 계산에만 사용).\n`;
       synonymContext += `\n[⚠️ 집계 단위 필수 규칙 — sys_aimd_cot015 제품별 조회]\n`;
       synonymContext += `  - 동일 MATERIAL 이라도 PLANT 별로 원가가 별도 산정됩니다.\n`;
       synonymContext += `  - 반드시 **MATERIAL + PLANT** 를 기준으로 GROUP BY 해야 하며, MATERIAL 만으로 합치면 안 됩니다.\n`;
-      synonymContext += `\n[SELECT 절 구성 — 반드시 이 8컬럼 순서 유지, 그 외 컬럼 추가 금지]\n`;
+      synonymContext += `\n[SELECT 절 구성 — 반드시 이 9컬럼 순서 유지, 그 외 컬럼 추가 금지]\n`;
       synonymContext += `  1. MATERIAL AS '자재코드'\n`;
       synonymContext += `  2. MAX(MATERIAL_NM) AS '자재명'\n`;
       synonymContext += `  3. PLANT AS '플랜트'\n`;
@@ -5030,13 +5124,28 @@ async function buildRAGSystemPrompt(query, domainCode, tableWhitelist, opts = {}
       synonymContext += `       / NULLIF(SUM(CASE WHEN CALMONTH='<당월YYYYMM>' THEN LBKUM ELSE 0 END), 0)\n`;
       synonymContext += `     , 0) AS '당월 원가 단가'\n`;
       synonymContext += `  7. MAX(BASE_UOM) AS '단위'\n`;
-      synonymContext += `  -- 단가 증가액 (핵심 지표) ← 양수는 상승, 음수는 하락\n`;
+      synonymContext += `  -- 단가 증가액 (양수=상승, 음수=하락)\n`;
       synonymContext += `  8. (\n`;
       synonymContext += `        ROUND(SUM(CASE WHEN CALMONTH='<당월YYYYMM>' THEN TOTAL ELSE 0 END)\n`;
       synonymContext += `            / NULLIF(SUM(CASE WHEN CALMONTH='<당월YYYYMM>' THEN LBKUM ELSE 0 END), 0), 0)\n`;
       synonymContext += `        - ROUND(SUM(CASE WHEN CALMONTH='<전월YYYYMM>' THEN TOTAL ELSE 0 END)\n`;
       synonymContext += `            / NULLIF(SUM(CASE WHEN CALMONTH='<전월YYYYMM>' THEN LBKUM ELSE 0 END), 0), 0)\n`;
       synonymContext += `      ) AS '원가 단가 증가액'\n`;
+      synonymContext += `  -- 단가 증가율(%) ← [2026-11-26] 신규 추가 (사용자 필수 요구사항)\n`;
+      synonymContext += `  --   공식: ((당월단가 - 전월단가) / 전월단가) * 100\n`;
+      synonymContext += `  --   NULLIF 로 전월단가=0 divide by zero 방지 (NULL 반환 — 계산불가)\n`;
+      synonymContext += `  9. ROUND(\n`;
+      synonymContext += `        (\n`;
+      synonymContext += `          ROUND(SUM(CASE WHEN CALMONTH='<당월YYYYMM>' THEN TOTAL ELSE 0 END)\n`;
+      synonymContext += `              / NULLIF(SUM(CASE WHEN CALMONTH='<당월YYYYMM>' THEN LBKUM ELSE 0 END), 0), 0)\n`;
+      synonymContext += `          - ROUND(SUM(CASE WHEN CALMONTH='<전월YYYYMM>' THEN TOTAL ELSE 0 END)\n`;
+      synonymContext += `              / NULLIF(SUM(CASE WHEN CALMONTH='<전월YYYYMM>' THEN LBKUM ELSE 0 END), 0), 0)\n`;
+      synonymContext += `        )\n`;
+      synonymContext += `        / NULLIF(\n`;
+      synonymContext += `          ROUND(SUM(CASE WHEN CALMONTH='<전월YYYYMM>' THEN TOTAL ELSE 0 END)\n`;
+      synonymContext += `              / NULLIF(SUM(CASE WHEN CALMONTH='<전월YYYYMM>' THEN LBKUM ELSE 0 END), 0), 0)\n`;
+      synonymContext += `        , 0) * 100\n`;
+      synonymContext += `      , 2) AS '원가 단가 증가율(%)'\n`;
       synonymContext += `\n[SELECT 에 절대 넣지 말 것 — 금지 컬럼]\n`;
       synonymContext += `  - SUM(TOTAL) 이나 그 CASE WHEN 변형 (원가 총액)  ← 사용자가 요청하지 않으면 노출 금지\n`;
       synonymContext += `  - SUM(LBKUM) 이나 그 CASE WHEN 변형 (생산수량)   ← 사용자가 요청하지 않으면 노출 금지\n`;
@@ -5047,17 +5156,30 @@ async function buildRAGSystemPrompt(query, domainCode, tableWhitelist, opts = {}
       synonymContext += `  - HAVING: 두 기간 모두 생산수량이 0 이 아닌 (자재,공장) 조합만 (양쪽 단가 계산 가능)\n`;
       synonymContext += `      SUM(CASE WHEN CALMONTH='<전월>' THEN LBKUM ELSE 0 END) <> 0\n`;
       synonymContext += `      AND SUM(CASE WHEN CALMONTH='<당월>' THEN LBKUM ELSE 0 END) <> 0\n`;
-      synonymContext += `  - ORDER BY '원가 단가 증가액' DESC (증가액 큰 순). 총액 증가액 DESC 금지.\n`;
+      synonymContext += `\n  [★ ORDER BY — 질문 의도별 정렬 기준 (반드시 준수) ★]\n`;
+      synonymContext += `  사용자 질문 어휘로 정렬 기준을 판별:\n`;
+      synonymContext += `  (A) 증가액/감소액/차이 등 "절대값" 어휘 명시 (예: "증가액 TOP 5", "가장 많이 증가한 금액")\n`;
+      synonymContext += `      → ORDER BY '원가 단가 증가액' DESC (하락 상위면 ASC)\n`;
+      synonymContext += `  (B) 증가율/감소율/상승률/하락률/% 등 "비율" 어휘 명시 (예: "증가율 TOP 5", "상승률 1위")\n`;
+      synonymContext += `      → ORDER BY '원가 단가 증가율(%)' DESC (하락 상위면 ASC)\n`;
+      synonymContext += `  (C) "가장 많이 늘어난/줄어든/증가한/감소한" 처럼 절대값·비율 둘 다 가능한 애매한 어휘\n`;
+      synonymContext += `      → 사용자 지시: **증가율을 우선 기준으로 해석** → ORDER BY '원가 단가 증가율(%)' DESC\n`;
+      synonymContext += `  - 어떤 경우에도 SUM(TOTAL) DESC (총액 증가액 DESC) 금지.\n`;
       synonymContext += `\n[중요 규칙]\n`;
       synonymContext += `  - 각 기간 단가는 반드시 SUM(TOTAL)/SUM(LBKUM) (합계의 비율). AVG(TOTAL/LBKUM) 금지.\n`;
-      synonymContext += `  - NULLIF(..., 0) 로 0 나누기 방지 필수.\n`;
-      synonymContext += `  - 사용자가 "총액 증가액" 을 명시하지 않았다면 반드시 **단가 증가액** 기준으로 정렬.\n`;
+      synonymContext += `  - NULLIF(..., 0) 로 0 나누기 방지 필수 (단가 계산 + 증가율 계산 양쪽 모두).\n`;
+      synonymContext += `  - 전월단가=0 이면 증가율은 NULL (계산불가). 임의로 100% / NULL / 0 으로 바꾸지 마세요.\n`;
       synonymContext += `  - <전월YYYYMM> / <당월YYYYMM> 은 CALMONTH 컨텍스트 (RAG 상단 [현재 데이터 기준일자]) 기준\n`;
       synonymContext += `    또는 사용자 지정 기간에서 자동 도출.\n`;
-      synonymContext += `  - 컬럼명은 사용자 표현에 맞춰 조정 가능 (예: "전년" / "전분기" / "5월"). 순서와 의미는 고정.\n`;
+      synonymContext += `  - 컬럼명은 사용자 표현에 맞춰 조정 가능 (예: "전년 원가 단가" / "전년 대비 증가율(%)").\n`;
+      synonymContext += `    순서와 의미는 고정 (9컬럼).\n`;
       synonymContext += `  - 사용자가 명시적으로 "원가 총액" 또는 "생산수량" 을 함께 보고 싶다고 요청한 경우에만\n`;
-      synonymContext += `    해당 컬럼을 추가할 수 있습니다. 기본은 6컬럼 심플 세트.\n`;
-      console.log(`[CostBasisHint] sys_aimd_cot015 + ZCGUBUN=[${detectedGubun.join(',')}] + Delta의도 → 심플 6컬럼 힌트 주입`);
+      synonymContext += `    해당 컬럼을 추가할 수 있습니다. 기본은 9컬럼 세트.\n`;
+      synonymContext += `\n[결과 설명 문구 가이드]\n`;
+      synonymContext += `  결과를 설명할 때는 반드시 증가액과 증가율을 함께 서술하세요.\n`;
+      synonymContext += `  예: "자재 X 는 전월 대비 원가 단가가 30,315원 (25.09%) 상승했습니다."\n`;
+      synonymContext += `  예: "자재 Y 는 전월 원가 단가 0원 → 당월 150원으로 계산불가(전월=0)이지만 신규 발생입니다."\n`;
+      console.log(`[CostBasisHint] sys_aimd_cot015 + ZCGUBUN=[${detectedGubun.join(',')}] + Delta의도 → 9컬럼 힌트 주입 (증가율 포함)`);
     } else {
       // ────────────────────────────────────────────────────────────
       // [분기 B] 단순 조회 → 기존 4컬럼 세트 힌트 (PR #437)
