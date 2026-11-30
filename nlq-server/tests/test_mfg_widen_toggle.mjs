@@ -94,17 +94,24 @@ if (buildSigMatch) {
   const params = buildSigMatch[1].split(',').map(s => s.trim()).filter(Boolean);
   // [2026-10-16] 10번째 파라미터 appliedCostBasis 신규 추가 (제조원가 세션 원가 기준 뱃지/드롭다운용).
   //   widen toggle 자체는 그대로 유지 — 아래 9번째 파라미터 showWidenButton 검증은 변함없음.
-  assertEqual(params.length, 10, 'buildAnalysisDetailTable 파라미터 개수는 10개 (appliedCostBasis 신규 추가)');
-  assertEqual(params[0], 'tableId',          'param[0] = tableId');
-  assertEqual(params[1], 'rows',             'param[1] = rows');
-  assertEqual(params[2], 'columnOrder',      'param[2] = columnOrder');
-  assertEqual(params[3], 'columnLabels',     'param[3] = columnLabels');
-  assertEqual(params[4], 'rowCount',         'param[4] = rowCount');
-  assertEqual(params[5], 'sql',              'param[5] = sql');
-  assertEqual(params[6], 'fromHistory',      'param[6] = fromHistory');
-  assertEqual(params[7], 'periodInfo',       'param[7] = periodInfo');
-  assertEqual(params[8], 'showWidenButton',  'param[8] = showWidenButton (widen toggle)');
-  assertEqual(params[9], 'appliedCostBasis', 'param[9] = appliedCostBasis (제조원가 세션 원가 기준)');
+  // [2026-11-30] 11번째 파라미터 unitPriceHighlight 신규 추가 (수익성분석 넓게보기 지원과 함께 분리).
+  //   기존에는 buildAnalysisDetailTable 내부에서 showWidenButton 을 '개당 단가' 강조 트리거로도
+  //   재사용했으나, 수익성분석에도 widen 을 켜면서 unit-price 강조가 함께 켜지는 사이드이펙트 발생.
+  //   → 호출부에서 area==='manufacturing-cost' 일 때만 true 로 명시 전달 (제조원가 전용).
+  //   → 미지정 시 showWidenButton 과 동일한 값으로 fallback → 기존 호출부/동작 완전 호환.
+  //   widen toggle 자체는 여전히 showWidenButton (9번째 인자) 로 제어 — 아래 검증 변함없음.
+  assertEqual(params.length, 11, 'buildAnalysisDetailTable 파라미터 개수는 11개 (unitPriceHighlight 신규 추가, 수익성분석 넓게보기 확장)');
+  assertEqual(params[0], 'tableId',             'param[0] = tableId');
+  assertEqual(params[1], 'rows',                'param[1] = rows');
+  assertEqual(params[2], 'columnOrder',         'param[2] = columnOrder');
+  assertEqual(params[3], 'columnLabels',        'param[3] = columnLabels');
+  assertEqual(params[4], 'rowCount',            'param[4] = rowCount');
+  assertEqual(params[5], 'sql',                 'param[5] = sql');
+  assertEqual(params[6], 'fromHistory',         'param[6] = fromHistory');
+  assertEqual(params[7], 'periodInfo',          'param[7] = periodInfo');
+  assertEqual(params[8], 'showWidenButton',     'param[8] = showWidenButton (widen toggle)');
+  assertEqual(params[9], 'appliedCostBasis',    'param[9] = appliedCostBasis (제조원가 세션 원가 기준)');
+  assertEqual(params[10], 'unitPriceHighlight', 'param[10] = unitPriceHighlight (제조원가 전용 개당 단가 강조 — widen 과 분리)');
 }
 
 // ─────────────────────────────────────────────────────────────────
