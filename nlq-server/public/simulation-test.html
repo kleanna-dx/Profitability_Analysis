@@ -194,46 +194,6 @@
             </div>
             <div style="overflow-x:auto;max-height:450px;" id="refWrap"></div>
         </div>
-        <!-- 전력비 기준정보 (전력비 이동계획 엑셀 항목) — STEP4 전력비 시뮬레이션이 사용 -->
-        <div id="refPwPanels" style="display:none;">
-        <!-- 전력 기준정보 -->
-        <div id="pws-basis" style="display:none;">
-            <div class="sc" style="overflow:hidden;margin-bottom:12px;">
-                <div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-                    <h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-layer-group text-indigo-500 mr-1"></i>기준정보 버전 <span style="font-size:10px;color:#94a3b8;font-weight:400;">검토용 초기값(미승인) → 현업 승인 시 잠김 · 수정하려면 [복사] · 월마다 값이 다르면 적용월별 버전을 따로 만드세요</span></h3>
-                    <div style="display:flex;gap:6px;">
-                        <button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="pwsDownloadTemplate()"><i class="fas fa-file-download mr-1"></i>표준 양식 다운로드</button>
-                        <label class="btn-g" style="font-size:10px;padding:4px 10px;cursor:pointer;margin:0;"><i class="fas fa-file-upload mr-1"></i>엑셀 가져오기(이동계획·표준양식)<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="pwsImport(this)"></label>
-                        <button class="btn-p" style="font-size:10px;padding:4px 10px;" onclick="pwsVersionModal(null)"><i class="fas fa-plus mr-1"></i>새 버전</button>
-                    </div>
-                </div>
-                <div id="pwsImportRes" style="padding:0 16px;"></div>
-                <div style="overflow-x:auto;max-height:240px;"><table class="st" style="font-size:11px;"><thead><tr><th>상태</th><th>버전 이름</th><th>적용월</th><th>출처</th><th class="r">호기</th><th>승인</th><th>메모</th><th style="width:200px;">관리</th></tr></thead><tbody id="pwsVerTb"></tbody></table></div>
-            </div>
-            <div id="pwsLines"></div>
-        </div>
-        <!-- 월 평균단가 -->
-        <div id="pws-price" style="display:none;">
-            <div class="sc" style="overflow:hidden;">
-                <div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
-                    <h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-won-sign text-indigo-500 mr-1"></i>월 평균 전력단가 <span id="pwsPriceYear" style="font-size:9px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:600;"></span> <span style="font-size:10px;color:#94a3b8;font-weight:400;">사업장·월별 공통 단가(원/kWh) · 산정범위(부가세·기본요금·ESS·정산금 포함 여부)와 설명 필수</span></h3>
-                    <button class="btn-p" style="font-size:10px;padding:4px 10px;" onclick="pwsPriceModal(null)"><i class="fas fa-plus mr-1"></i>등록</button>
-                </div>
-                <div style="overflow-x:auto;"><table class="st" style="font-size:11px;"><thead><tr><th>적용월</th><th class="r">평균단가(원/kWh)</th><th>부가세</th><th>기본요금</th><th>ESS</th><th>정산금</th><th>산정범위 설명</th><th>메모</th><th style="width:90px;">관리</th></tr></thead><tbody id="pwsPriceTb"></tbody></table></div>
-            </div>
-        </div>
-        <!-- 기타 가산·차감 -->
-        <div id="pws-adj" style="display:none;">
-            <div class="sc" style="overflow:hidden;">
-                <div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
-                    <h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-plus-minus text-indigo-500 mr-1"></i>기타 가산·차감 <span id="pwsAdjYm" style="font-size:9px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:600;"></span> <span style="font-size:10px;color:#94a3b8;font-weight:400;">현업 입력값 그대로 반영 (세금 계산·호기 배부 없음 — 공장 전체 조정 항목)</span></h3>
-                    <button class="btn-p" style="font-size:10px;padding:4px 10px;" onclick="pwsAdjModal(null)"><i class="fas fa-plus mr-1"></i>등록</button>
-                </div>
-                <div style="padding:6px 16px;font-size:10px;color:#b45309;background:#fffbeb;border-bottom:1px solid #fde68a;"><i class="fas fa-exclamation-triangle mr-1"></i>평균단가에 이미 포함된 비용·환급(예: 단가에 ESS 포함)을 여기에 다시 입력하면 <b>중복 반영</b>됩니다 — 단가 산정범위와 다른 항목은 계산에서 오류로 표시합니다.</div>
-                <div style="overflow-x:auto;"><table class="st" style="font-size:11px;"><thead><tr><th>항목명</th><th>구분</th><th class="r">금액(원)</th><th>항목 구분</th><th>부가세</th><th>입력 근거/메모</th><th style="width:90px;">관리</th></tr></thead><tbody id="pwsAdjTb"></tbody></table></div>
-            </div>
-        </div>
-        </div>
     </div>
 
     <!-- 1-5 인터페이스 관리 -->
@@ -831,52 +791,26 @@
         </div>
         </div><!-- /engLegacy -->
     </div>
-    <!-- 4-6 전력비 (호기별 생산량 기반) -->
+    <!-- 4-6 전력비 (「전력비 이동계획」 엑셀 방식 — 공장 통합 한전 요금 → 호기 배분) -->
     <div id="s4-pwsim" style="display:none;">
-        <div class="ref-tabs" id="pwsTabs">
-            <div class="ref-tab active" onclick="pwsTab('sim')"><i class="fas fa-bolt mr-1"></i>시뮬레이션</div>
-            <div class="ref-tab" onclick="pwsTab('scn')"><i class="fas fa-save mr-1"></i>저장 시나리오</div>
-            <div class="ref-tab" onclick="goPwRef('_pwbasis')" style="margin-left:auto;color:#4f46e5;"><i class="fas fa-external-link-alt mr-1"></i>전력 기준정보 관리 (STEP 1)</div>
+        <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:12px;font-weight:700;color:#1e293b;"><i class="fas fa-bolt text-indigo-500 mr-1"></i>전력비 · 계산월 <span id="pwsYm" style="color:#4f46e5;"></span> · 보는 사업부 <span id="pwsDiv" style="color:#4f46e5;"></span></span>
+                <span id="ppStatus"></span>
+                <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn-g" style="font-size:11px;padding:5px 10px;" onclick="goPwRef('_pwmonth')"><i class="fas fa-external-link-alt mr-1"></i>월 전력 기준정보</button>
+                    <button class="btn-g" style="font-size:11px;padding:5px 10px;" onclick="goPwRef('pw-line-kws')"><i class="fas fa-external-link-alt mr-1"></i>호기별 전력 kW</button>
+                    <button class="btn-g" style="font-size:11px;padding:5px 10px;" onclick="goPwRef('daily-operations')"><i class="fas fa-external-link-alt mr-1"></i>일별 가동시간</button>
+                    <button class="btn-p" style="font-size:11px;padding:5px 12px;" onclick="ppLoad(true)"><i class="fas fa-sync-alt mr-1"></i>다시 계산</button>
+                </div>
+            </div>
         </div>
         <div class="sc" style="padding:8px 14px;margin-bottom:12px;font-size:10px;color:#475569;line-height:1.7;background:#f8fafc;">
-            <div><i class="fas fa-info-circle mr-1 text-indigo-500"></i><b>자동 계산</b>: 계획 생산량 → 가동시간(생산량 ÷ 시간당 생산성) → 운휴시간(월 전체시간 − 가동시간) → 사용량(가동h × 가동kW + 운휴h × 운휴kW + 조정값) → × 월 평균단가 → 호기·공정·공장 전력비</div>
-            <div><i class="fas fa-user-edit mr-1 text-amber-500"></i><b>현업 입력</b>: 생산성 · 가동/운휴 평균전력 · 월 평균단가(+산정범위) · 사용량 조정값(사유) · 기타 가산·차감 &nbsp; <span class="pws-in-demo">입력 칸</span> <span class="pws-auto-demo">자동 계산(수정 불가)</span></div>
-            <div><i class="fas fa-file-excel mr-1 text-emerald-600"></i><b>엑셀 연결</b>: [STEP 1 › 기준정보 관리 › 전력 기준정보(호기)] → [엑셀 가져오기]에 「전력비 이동계획」 파일을 올리면 05.이동계획 시트에서 선택한 월의 호기별 가동·운휴 kW, 생산량, 가동시간, 단가(O열), SPC·DR·복합보일러·삼성보상금(H~K열)을 읽어 옵니다 — 가동시간은 생산팀 통보값, 생산성은 그 달 생산량 ÷ (가동시간 ÷ 24)로 역산한 값입니다</div>
-            <div style="color:#b45309;"><i class="fas fa-exclamation-triangle mr-1"></i>월 평균단가를 적용한 <b>추정값</b>입니다 — 실제 한전 청구금액이나 증분비용이 아닙니다. 부하별(경·중·최대부하) 요금·기본요금·역률·전력기금은 단가에 포함된 값을 쓰고 다시 계산하지 않습니다. SPC·DR·복합보일러·삼성보상금은 [STEP 1 › 기준정보 관리 › 전력 가산·차감]에 월 금액으로 넣습니다.</div>
+            <div><i class="fas fa-info-circle mr-1 text-indigo-500"></i><b>계산 방식</b> = 「전력비 이동계획」 05.이동계획 시트: 호기 사용량(가동h × 가동kW + 운휴h × 운휴kW) + 라미네이팅 → 부하별(경·중·최대) 한전 요금 + 기본요금·기후환경·연료비조정·역률·감액·전력기금 2.7% → ① 모고객 + ② ESS + ③ SPC − ④ DR − ⑤ 복합보일러 − ⑥ 기타 = <b>회계비용</b> → 호기 사용비율로 배분</div>
+            <div><i class="fas fa-industry mr-1 text-amber-500"></i><b>공장 통합</b>: 한전 고지서가 공장 하나이므로 PS·HL 호기를 합쳐 계산합니다. 가동시간 = [기준정보 › 일별 가동시간] 합계 (미등록 날 = 24시간). 생산량은 원단위(천원/ton · 원/EA)에만 쓰여 <b>생산량을 바꿔도 전력비 총액은 그대로</b>입니다.</div>
+            <div style="color:#b45309;"><i class="fas fa-exclamation-triangle mr-1"></i>생산계획이 확정되지 않은 달은 <b>미확정</b>으로 표시합니다. 기준정보에 없는 항목은 0으로 계산하고 경고를 띄웁니다 (임의 값 없음).</div>
         </div>
-        <!-- 시뮬레이션 -->
-        <div id="pws-sim">
-            <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
-                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                    <span style="font-size:12px;font-weight:700;color:#1e293b;"><i class="fas fa-bolt text-indigo-500 mr-1"></i>계산월 <span id="pwsYm" style="color:#4f46e5;"></span> · <span id="pwsDiv" style="color:#4f46e5;"></span></span>
-                    <label style="font-size:11px;color:#64748b;">기준정보 버전</label>
-                    <select id="pwsVerSel" onchange="pwsSelectVersion(this.value)" style="padding:4px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:11px;min-width:240px;"></select>
-                    <div style="margin-left:auto;display:flex;gap:6px;">
-                        <button class="btn-g" style="font-size:11px;padding:5px 10px;" onclick="pwsLoadQty(true)" title="STEP3 확정 호기 = 확정 생산계획 / 미확정 호기 = P/L 시뮬레이터 생산량"><i class="fas fa-sync-alt mr-1"></i>생산량 다시 불러오기</button>
-                        <button class="btn-g" style="font-size:11px;padding:5px 10px;" onclick="pwsClearRows()"><i class="fas fa-eraser mr-1"></i>입력 비우기</button>
-                        <button class="btn-g" style="font-size:11px;padding:5px 10px;" onclick="pwsCalc()"><i class="fas fa-calculator mr-1"></i>계산</button>
-                        <button class="btn-p" style="font-size:11px;padding:5px 12px;" onclick="pwsSaveScenario()"><i class="fas fa-save mr-1"></i>시나리오 저장</button>
-                    </div>
-                </div>
-                <div id="pwsVerNote" style="margin-top:6px;font-size:10px;"></div>
-            </div>
-            <div class="sc" style="overflow:hidden;margin-bottom:12px;">
-                <div style="padding:9px 16px;border-bottom:1px solid #f1f5f9;"><h3 style="font-size:12px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-keyboard text-amber-500 mr-1"></i>입력 <span style="font-size:10px;color:#94a3b8;font-weight:400;">빈칸 = 미입력(0과 다름) · 생산량이 없으면 0을 입력 · 기준정보 값은 [임시 변경]으로 이 계산에만 바꿀 수 있습니다(원본 불변)</span></h3></div>
-                <div style="overflow-x:auto;"><table class="st" style="font-size:11px;white-space:nowrap;"><thead><tr><th>호기</th><th>공정</th><th>단위</th><th class="r">기준 생산량</th><th class="r">기준 가동h</th><th class="r" style="background:#fef3c7;">시뮬 생산량</th><th class="r" style="background:#fef3c7;">시뮬 가동h<br><span style="font-weight:400;font-size:9px;">비우면 생산성으로 계산</span></th><th class="r">생산성(/일)</th><th class="r">가동 kW</th><th class="r">운휴 kW</th><th class="r">고정 kWh</th><th class="r">조정 kWh</th><th>조정 사유</th></tr></thead><tbody id="pwsInTb"></tbody></table></div>
-            </div>
-            <div id="pwsSimRes"></div>
-        </div>
-        <!-- 저장 시나리오 -->
-        <div id="pws-scn" style="display:none;">
-            <div class="sc" style="overflow:hidden;margin-bottom:12px;">
-                <div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
-                    <h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-save text-indigo-500 mr-1"></i>저장 시나리오 <span style="font-size:10px;color:#94a3b8;font-weight:400;">저장 당시 입력·기준값·결과를 그대로 보관 — 기준정보가 바뀌어도 결과는 바뀌지 않습니다 · 최신 기준 계산은 [최신 기준 재계산]</span></h3>
-                    <button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="pwsLoadScenarios()"><i class="fas fa-sync-alt mr-1"></i>새로고침</button>
-                </div>
-                <div style="overflow-x:auto;max-height:280px;"><table class="st" style="font-size:11px;"><thead><tr><th>시나리오</th><th>계산월</th><th>기준정보</th><th>상태</th><th class="r">사용량(kWh)</th><th class="r">공장 최종(원)</th><th>저장</th><th style="width:210px;">관리</th></tr></thead><tbody id="pwsScnTb"></tbody></table></div>
-            </div>
-            <div id="pwsScnView"></div>
-        </div>
+        <div id="ppRes"></div>
     </div>
 
     <!-- 4-5 원부재료비 (전월 실적 → 차월 예상) -->
@@ -1094,7 +1028,7 @@ async function onFilterChange(){
     {const ss=document.getElementById('s2-sales');if(curStep===2&&ss&&ss.style.display!=='none')salOnShow(true);} // STEP2 판매계획 — 사업부별
     {const he=document.getElementById('s2-hlexp');if(curStep===2&&he&&he.style.display!=='none')hlExpOnShow();} // STEP2 장려금·마케팅비 — HL
     {const hp=document.getElementById('s3-hlprod');if(curStep===3&&hp&&hp.style.display!=='none')hlProdOnShow();} // STEP3 생산계획 — HL
-    {PWS.vid=null;PWS.rows={};PWS.imp=null;PWPL.res=null;PWPL.key='';PWPL.pending=null;const pw=document.getElementById('s4-pwsim');if(pw&&pw.style.display!=='none'&&curStep===4)pwsOnShow();} // 전력비 — 사업부·월별
+    {PP.res=null;PP.key='';PWPL.res=null;PWPL.key='';PWPL.pending=null;const pw=document.getElementById('s4-pwsim');if(pw&&pw.style.display!=='none'&&curStep===4)pwsOnShow();} // 전력비 — 사업부·월별
     {PE.res=null;PE.key='';PE.pending=null;if(peShown())peLoad(true);} // 에너지비 — 공장 통합 (사업부 무관 계산, 보고 있는 사업부 강조)
     if(!hasCostSteps())return; // HL 등: 데이터 준비(+전력비 시뮬레이션)만 — 원가·생산 데이터는 불러오지 않음
     if(document.getElementById('s4-matfc')&&document.getElementById('s4-matfc').style.display!=='none')loadMaterialForecast();
@@ -1259,7 +1193,7 @@ async function loadCostUnitRates(){
 }
 function renderPowerMissing(){
     const el=document.getElementById('plPwNote');if(!el)return;
-    if(PWPL.res&&PWPL.res.available)return; // 전력비 시뮬레이션 연결 시 plApplyPowerSim 이 안내
+    if(hasPowerSim())return; // 전력비 = 엑셀 방식(공장 통합) — 안내·경고는 plApplyPowerSim 이 표시
     const miss=powerMissingInfo();
     el.innerHTML=miss.length?'<i class="fas fa-exclamation-triangle mr-1"></i>전력비 기준정보 미등록 — 0으로 계산: '+miss.join(', '):'';
     el.style.display=miss.length?'':'none';
@@ -1358,7 +1292,7 @@ function calcPL(){
     renderBridge(steps);
     try{document.getElementById('csCost').textContent=fmt(T.sim);document.getElementById('csProf').textContent=fmt(perT(T.sim));document.getElementById('csPurV').textContent=sgT(purMS+purG);
         document.getElementById('csMatV').textContent=fmt(perT(A('mat').sim));document.getElementById('csPwV').textContent=PLK('pw').r>0?fmt(perT(A('pw').sim)):'-';
-        {const st=document.getElementById('csPwStatus'),it=PLK('pw'),ps=PWPL.res&&PWPL.res.available;if(st){st.textContent=ps?(it.db?'생산량 기반 (호기별 톤)':'전력비 계산 미완료'):(it.db?'자동 연동':'기준정보 없음');st.style.color=ps&&it.db?'#16a34a':it.db?'#ef4444':'#94a3b8';}}document.getElementById('csEngV').textContent=PLK('eng').r>0?fmt(perT(A('eng').sim)):'-';}catch(_){}
+        {const st=document.getElementById('csPwStatus'),it=PLK('pw'),ps=PWPL.res&&PWPL.res.available;if(st){st.textContent=ps?(it.db?'엑셀 방식 (공장 통합)':'전력 kW 미등록'):(PWPL.res&&PWPL.res.error?'전력비 계산 실패':'계산 중');st.style.color=ps&&it.db?'#16a34a':it.db?'#ef4444':'#94a3b8';}}document.getElementById('csEngV').textContent=PLK('eng').r>0?fmt(perT(A('eng').sim)):'-';}catch(_){}
     updateStep5();
 }
 
@@ -1439,27 +1373,17 @@ function plApplyPlantEnergy(rows,pt){
         +' <span style="color:#94a3b8;">(상세: STEP 4 [에너지비 시뮬레이션] · 한 사업부 생산량을 바꾸면 공장 평균단가가 바뀌어 다른 사업부 에너지비도 바뀝니다)</span>'+(PE.pending?' <i class="fas fa-spinner fa-spin"></i>':'');
 }
 
-// ── P/L 전력비 연결 (/power-sim/pl-cost) ──
-//   P/L 지종별 시뮬 생산량(톤) → 서버: 생산계획의 호기 × 지종 비중으로 호기별 생산량(톤) 계산
-//   → 호기 가동시간 = 생산량 ÷ 생산성 → 사용량 = 가동h × 가동kW + 운휴h × 운휴kW → × 월 평균단가 + 가산 − 차감
-//   기준월 칸 = 생산계획 생산량, 시뮬 칸 = P/L 에 입력한 생산량. 기준정보가 없으면 기존 계산, 미완료면 0 + 경고 (가짜 값 없음)
+// ── P/L 전력비 연결 (/plant-power/calculate — 「전력비 이동계획」 엑셀 방식) ──
+//   공장(PS·HL) 호기 사용량으로 한전 요금 → 회계비용 → 호기 사용비율로 배분 → 이 사업부(또는 선택 호기) 몫
+//   전력비 총액은 가동시간·kW 기준이라 생산량을 바꿔도 같고, 톤당 원단위만 바뀜. 미등록 항목은 0 + 경고 (임의 값 없음)
 let PWPL={res:null,key:'',pending:null,timer:null};
-function plPwAmount(r,mc){
-    if(!r||!r.complete)return null;
-    if(!mc||mc==='ALL')return Number(r.finalCost);
-    const l=(r.lines||[]).find(x=>String(x.lineCode).toLowerCase()===String(mc).toLowerCase());if(!l||l.costKrw==null)return null;
-    const share=Number(r.totalKwh)>0?Number(l.totalKwh)/Number(r.totalKwh):0;
-    return Number(l.costKrw)+(Number(r.addTotal||0)-Number(r.deductTotal||0))*share;
-}
 function plFetchPowerSim(){
     if(!hasPowerSim())return;
-    const products=PL_PROD.map(x=>({product:x.p,plan:x.plan,sim:x.sim}));
-    const body={division:getDiv(),ym:getYm(),machine:getMc(),products};
-    const key=JSON.stringify(body);
+    const body=ppBody(),key=JSON.stringify(body);
     if(PWPL.key===key||PWPL.pending===key)return;
     PWPL.pending=key;clearTimeout(PWPL.timer);
     PWPL.timer=setTimeout(async()=>{
-        try{const d=await purSend(PWS_API+'/pl-cost','POST',body);if(PWPL.pending===key){PWPL.res=d;PWPL.key=key;}}
+        try{const d=await purSend(PP_API+'/calculate','POST',body);if(PWPL.pending===key){d.available=true;PWPL.res=d;PWPL.key=key;PP.res=d;PP.key=key;PP.err=null;}}
         catch(e){if(PWPL.pending===key){PWPL.res={available:false,error:e.message};PWPL.key=key;}}
         finally{if(PWPL.pending===key){PWPL.pending=null;calcPL();}}
     },PWPL.res?350:0);
@@ -1469,29 +1393,27 @@ function plApplyPowerSim(rows,pt){
     plFetchPowerSim();
     const d=PWPL.res,el=document.getElementById('plPwNote');
     if(!d||d.available===false){
-            if(d&&el&&d.error){el.style.display='';el.innerHTML='<i class="fas fa-exclamation-triangle mr-1"></i>전력비 계산 연결 실패: '+purEsc(d.error)+' — 기존 전력비 계산을 표시합니다';}
-        return; // 기준정보 없음 → 기존 계산 유지 (renderPowerMissing 경고)
+        // 전력비 = 엑셀 방식 하나만 사용 — 계산 못 하면 0 + 경고 (예전 평균단가 계산으로 대체하지 않음)
+        x.plan=0;x.sim=0;const it=x.it;it.r=0;it.db=false;it.n=d?'계산 실패':'계산 중';
+        if(el){el.style.display='';el.style.color='#b45309';el.innerHTML=d&&d.error?'<i class="fas fa-exclamation-triangle mr-1"></i>전력비 계산 실패 — 0으로 표시: '+purEsc(d.error):'<i class="fas fa-spinner fa-spin mr-1"></i>전력비 계산 중 (공장 통합)';}
+        return;
     }
-    const mc=getMc(),b=plPwAmount(d.base,mc),s=plPwAmount(d.sim,mc);
-    x.plan=b!=null?b/1e6:0;x.sim=s!=null?s/1e6:0;
-    const it=x.it;it.r=pt>0?x.plan*1000/pt:0;it.db=b!=null&&s!=null;it.n=it.db?'생산량 기반':'미완료';
+    const pl=d.pl||{},b=pl.base,s=pl.sim,mc=getMc();
+    x.plan=b!=null?Number(b)/1e6:0;x.sim=s!=null?Number(s)/1e6:0;
+    const it=x.it;it.r=pt>0?x.plan*1000/pt:0;it.db=b!=null&&s!=null;it.n=it.db?(d.provisional?'엑셀 방식 · 미확정':'엑셀 방식'):'미등록';
     if(!el)return;
-    const v=d.version||{},msgs=[];
-    if(b==null||s==null){
-        const errs=[].concat((d.sim&&d.sim.errors)||[]);
-        ((d.sim&&d.sim.lines)||[]).filter(l=>l.status!=='OK').forEach(l=>errs.push(l.lineCode+': '+(l.errors||[]).join(' / ')));
-        if(mc!=='ALL'&&d.sim&&d.sim.complete)errs.push('호기 '+mc+'가 전력 기준정보에 없습니다 (호기코드 확인)');
-        msgs.push('<b style="color:#dc2626;">전력비 계산 미완료 — 0으로 표시</b>: '+purEsc(errs.slice(0,4).join(' · ')));
-    }
+    const msgs=[];
+    if(!pl.found)msgs.push('<b style="color:#dc2626;">'+(mc!=='ALL'?'호기 '+purEsc(mc)+'의 전력 kW가 없습니다':'전력 kW가 등록된 호기가 없습니다')+' — 0으로 표시</b> ([기준정보 › 호기별 전력 kW])');
     (d.warnings||[]).forEach(w=>msgs.push(purEsc(w)));
-    // HL = 생산량 EA 기준 (전력비) / PS = 톤
-    const useEa=d.machineBaseEa&&Object.keys(d.machineBaseEa).length>0,qUnit=useEa?'EA':'톤';
-    const bt=(useEa?d.machineBaseEa:d.machineBaseTon)||{},st=(useEa?d.machineSimEa:d.machineSimTon)||{},mcs=Object.keys(bt);
-    const tonTxt=mcs.length?mcs.map(k=>{const b0=Number(bt[k]||0),s0=Number(st[k]??b0),dd=s0-b0;return '<b>'+purEsc(k)+'</b> '+fmtI(s0)+qUnit+(Math.abs(dd)>=0.5?' <span style="color:'+(dd>0?'#dc2626':'#2563eb')+';">('+(dd>0?'+':'△')+fmtI(Math.abs(dd))+')</span>':'');}).join(' · '):'생산계획 없음';
+    const t=(d.sim&&d.sim.totals)||{},div=getDiv(),dv=(d.divisions||{})[div]||{};
+    const mine=((d.sim&&d.sim.machines)||[]).filter(m=>m.division===div&&(mc==='ALL'||String(m.code).toLowerCase()===String(mc).toLowerCase()));
+    const per=mine.map(m=>'<b>'+purEsc(m.name||m.code)+'</b> '+(m.costPerUnit!=null?pwsN(m.costPerUnit,m.prodUnit==='EA'?2:1)+' '+purEsc(m.costUnitLabel||''):'<span style="color:#94a3b8;">원단위 -</span>')).join(' · ');
     el.style.display='';el.style.color='#475569';
-    el.innerHTML='<i class="fas fa-bolt mr-1" style="color:#f59e0b;"></i>전력비 = <b>생산량 기반</b>'+(d.source&&d.source.label?' <span style="padding:1px 6px;border-radius:6px;background:'+(d.source.code==='LOCKED'?'#dcfce7;color:#15803d':'#fef3c7;color:#b45309')+';font-weight:700;"><i class="fas '+(d.source.code==='LOCKED'?'fa-lock':'fa-unlock')+' mr-1"></i>'+purEsc(d.source.label)+'</span>':'')+': 호기별 생산량 '+tonTxt
-        +' → 가동시간(생산량 ÷ 생산성) × 가동kW + 운휴시간 × 운휴kW → × 평균단가 + 가산 − 차감'
-        +' <span style="color:#94a3b8;">(기준정보 '+purEsc(v.versionName||'')+(v.status==='APPROVED'?'':' · <span style="color:#b45309;">검토용</span>')+(mc!=='ALL'?' · 호기 '+purEsc(mc)+' = 호기 전력비 + 가산·차감 × 사용량 비율':'')+')</span>'+(PWPL.pending?' <i class="fas fa-spinner fa-spin"></i>':'')
+    el.innerHTML='<i class="fas fa-bolt mr-1" style="color:#f59e0b;"></i>전력비 = <b>엑셀 방식 (공장 통합)</b> '
+        +(d.provisional?'<span style="padding:1px 6px;border-radius:6px;background:#fef3c7;color:#b45309;font-weight:700;"><i class="fas fa-unlock mr-1"></i>미확정</span>':'<span style="padding:1px 6px;border-radius:6px;background:#dcfce7;color:#15803d;font-weight:700;"><i class="fas fa-lock mr-1"></i>생산계획 확정</span>')
+        +' 공장 회계비용 '+peM(t.accounting)+'백만원 ('+pwsN(t.accountingUnitPrice,2)+'원/kWh) 중 '+purEsc(div)+' '+peM(dv.accounting)+'백만원'+(mc!=='ALL'?' · 호기 '+purEsc(mc)+' '+peM(s)+'백만원':'')
+        +(per?' · 원단위 '+per:'')
+        +' <span style="color:#94a3b8;">(생산량을 바꿔도 총액은 같고 원단위만 바뀝니다)</span>'+(PWPL.pending?' <i class="fas fa-spinner fa-spin"></i>':'')
         +(msgs.length?'<div style="color:#b45309;">'+msgs.map(m=>'<div><i class="fas fa-exclamation-triangle mr-1"></i>'+m+'</div>').join('')+'</div>':'');
 }
 let bridgeChart=null;
@@ -1554,7 +1476,9 @@ const REF_READY_ITEMS=[
 
     {k:'machine-speeds',l:'제지 생산 선속',desc:'호기별/지종별 초지기 선속',yearFilter:true},
     {k:'waste-rates',l:'폐품률 마스터',desc:'호기×지종별 연간 폐품률(%)',yearFilter:true},
-    {k:'daily-operations',l:'일별 가동시간',desc:'호기별 일별 가동시간/운휴 등록',yearFilter:true,monthFilter:true}
+    {k:'daily-operations',l:'일별 가동시간',desc:'호기별 일별 가동시간/운휴 등록 (전력비·에너지비 가동시간)',yearFilter:true,monthFilter:true},
+    {k:'pw-month-basis',plant:true,l:'월 전력 기준정보',desc:'한전 요금 단가·최대수요전력·역률·ESS·라미네이팅·정산금 (공장 공통, 그 해 등록 월 수)',yearFilter:true},
+    {k:'pw-line-kws',l:'호기별 전력 kW',desc:'호기별 가동·운휴 kW + 생산량 단위(TON/EA) — 월별',yearFilter:true,monthFilter:true}
 ];
 async function renderReady(){
     const ym=getYm();
@@ -1895,7 +1819,7 @@ let CAPA_LOCKED=false;
 function invalidatePlanCaches(){
     if(typeof PE!=='undefined'){PE.res=null;PE.key='';PE.pending=null;}
     if(typeof PWPL!=='undefined'){PWPL.res=null;PWPL.key='';PWPL.pending=null;}
-    if(typeof PWS!=='undefined'){PWS.qkey=null;}
+    if(typeof PP!=='undefined'){PP.res=null;PP.key='';}
 }
 
 async function loadCapaPlan(){
@@ -3191,7 +3115,7 @@ function recalcProdSim(){
 }
 
 // ── Ref Management ──
-const REFS=[{k:'units',l:'호기 마스터',i:'fa-industry',cols:['unitCode','unitName','division','isActive'],h:['호기코드','호기명','사업부','활성'],noYear:true},{k:'hl-material-masters',l:'HL 자재 마스터',i:'fa-balance-scale',custom:true,cols:[],h:[],noYear:true,hlOnly:true,fixedDiv:'HL'},{k:'product-masters',l:'지종 마스터',i:'fa-tags',cols:['productCode','productName','productGroup','isActive'],h:['지종코드','지종명','지종그룹','활성'],noYear:true},{k:'materials',l:'원부자재 마스터',i:'fa-cubes',cols:['materialCode','materialName','category','unitOfMeasure','materialGroup','materialGroupName','materialGroupLarge','materialGroupLargeName'],h:['자재코드','자재명','구분','단위','자재그룹','자재그룹명','대분류','대분류명'],noYear:true},{k:'pw-lines',l:'전력비 호기',i:'fa-bolt',cols:['lineCode','lineName','lineGroup','kwhPerHourRun'],h:['호기','명칭','그룹','가동kWh/h']},{k:'_pwbasis',l:'전력 기준정보(호기)',i:'fa-bolt',custom:true,pw:'basis'},{k:'pw-line-kws',l:'호기별 전력 kW',i:'fa-plug',cols:['year','month','machineCode','runKw','idleKw','memo'],h:['연도','월','호기','가동kW','운휴kW','비고'],yearFilter:true,monthFilter:true},{k:'_pwprice',l:'월 평균 전력단가',i:'fa-won-sign',custom:true,pw:'price'},{k:'_pwadj',l:'전력 가산·차감',i:'fa-plus-minus',custom:true,pw:'adj'},{k:'pw-tariffs',l:'한전 요금',i:'fa-won-sign',cols:['year','season','timeZone','demandKrw','energyKrw'],h:['연도','시즌','시간대','기본요금','전력량']},{k:'logi-rates',l:'해상 운임',i:'fa-ship',cols:['yearQuarter','region','port','rateUsd'],h:['분기','지역','항구','운임(USD)']},{k:'exchange-rates',l:'월별 환율',i:'fa-exchange-alt',cols:['year','month','currency','rate'],h:['연도','월','통화','환율(원)']},{k:'logi-cost-local',l:'국내 운임',i:'fa-truck',cols:['yearQuarter','portOrigin','containerFeeKrw','extraFeeKrw'],h:['분기','출발항','컨테이너비','부대비용']},{k:'pw-timezone-defs',l:'부하별 시간대',i:'fa-clock',cols:['year','season','dayType','loadClass','startHour','endHour','hours','discountRate'],h:['연도','시즌','요일구분','부하구분','시작시','종료시','시간수','할인율']},{k:'pw-load-demands',l:'부하별 사용량',i:'fa-bolt',cols:['ym','loadClass','hourlyUsageKw','memo'],h:['연월','부하구분','시간당kW','비고']},{k:'pw-peak-demands',l:'최대수요전력',i:'fa-arrow-up',cols:['ym','measuredKw','effectiveKw','carryOriginYm','carryExpireYm'],h:['연월','측정kW','적용kW','캐리원본월','캐리만기월']},{k:'pw-machine-ratios',l:'설비배분비율',i:'fa-percentage',cols:['ym','lineCode','usageRatio','memo'],h:['연월','설비코드','배분비율','비고']},{k:'pw-fixed-items',l:'고정층 항목',i:'fa-file-invoice-dollar',cols:['ym','itemCode','itemName','amountKrw','memo'],h:['연월','항목코드','항목명','금액(원)','비고']},{k:'boiler-masters',plant:true,l:'보일러 마스터',i:'fa-fire',cols:['boilerCode','boilerName','steamPerHour','priority','capacityNote','isActive','year','month'],h:['보일러코드','보일러명','최대 스팀 용량(톤/hr)','우선순위','용량비고','활성','연도','월'],yearFilter:true,monthFilter:true,pivotMonths:true},{k:'boiler-maintenances',plant:true,l:'보일러 정비계획',i:'fa-wrench',cols:['year','month','boilerCode','maintType','responsibility','maintName','startDate','endDate','maintHours','memo'],h:['연도','월','보일러','정비유형','귀책구분','정비명','시작일','종료일','정비시간(hr)','비고'],yearFilter:true,monthFilter:true},{k:'steam-unit-rates',l:'스팀사용 원단위',i:'fa-burn',cols:['year','month','machineCode','steamPerTon','limitNote'],h:['연도','월','호기','원단위(톤/톤)','한계주석'],yearFilter:true,source:'에너지팀 DB'},{k:'steam-price-intervals',plant:true,l:'스팀 구간단가',i:'fa-money-bill-wave',cols:['contractYear','month','boilerCode','intervalSeq','intervalName','minUsageTon','maxUsageTon','pricePerTon'],h:['계약연도','월','보일러','순번','구간명','최소(톤)','최대(톤)','단가(원/톤)'],yearFilter:true,monthFilter:true,source:'에너지팀 DB'},{k:'cogen-deductions',plant:true,l:'연료비 고정차감 항목',i:'fa-minus-circle',cols:['year','month','itemType','itemName','monthlyAmount','memo'],h:['연도','월','항목유형','항목명','월금액(원)','비고'],yearFilter:true,monthFilter:true},{k:'boiler-cost-rates',plant:true,l:'보일러 연료단가',i:'fa-gas-pump',cols:['year','month','boilerCode','rateType','rateName','rateValue','rateUnit','factor'],h:['연도','월','보일러','단가유형','단가명','값','단위','FACTOR'],yearFilter:true,monthFilter:true,source:'에너지팀 DB'},{k:'burner-lng-rates',l:'LNG 버너 원단위',i:'fa-wind',cols:['year','month','machineCode','lngPerTon','memo'],h:['연도','월','호기','원단위(㎥/톤)','비고'],yearFilter:true,monthFilter:true},{k:'line-steam-ratios',l:'라인 스팀비중',i:'fa-chart-pie',cols:['year','machineCode','steamRatio','memo'],h:['연도','호기','스팀비중(%)','비고'],yearFilter:true},{k:'machine-speeds',l:'제지 생산 선속',i:'fa-tachometer-alt',cols:['year','machineCode','product','basisWeight','trimWidth','speed','theoryProdTpd'],h:['연도','호기','지종','평량(g/m²)','지폭(mm)','선속(m/min)','이론생산(톤/일)'],yearFilter:true,auto:['theoryProdTpd']},{k:'waste-rates',l:'폐품률 마스터',i:'fa-recycle',cols:['year','machineCode','product','wasteRatePct','note'],h:['연도','호기','지종','폐품률(%)','비고'],yearFilter:true},{k:'daily-operations',l:'일별 가동시간',i:'fa-calendar-day',cols:['year','month','day','machineCode','operationHours','isShutdown','shutdownReason','memo'],h:['연도','월','일','호기','가동시간(hr)','운휴','운휴사유','비고'],yearFilter:true}];
+const REFS=[{k:'units',l:'호기 마스터',i:'fa-industry',cols:['unitCode','unitName','division','isActive'],h:['호기코드','호기명','사업부','활성'],noYear:true},{k:'hl-material-masters',l:'HL 자재 마스터',i:'fa-balance-scale',custom:true,cols:[],h:[],noYear:true,hlOnly:true,fixedDiv:'HL'},{k:'product-masters',l:'지종 마스터',i:'fa-tags',cols:['productCode','productName','productGroup','isActive'],h:['지종코드','지종명','지종그룹','활성'],noYear:true},{k:'materials',l:'원부자재 마스터',i:'fa-cubes',cols:['materialCode','materialName','category','unitOfMeasure','materialGroup','materialGroupName','materialGroupLarge','materialGroupLargeName'],h:['자재코드','자재명','구분','단위','자재그룹','자재그룹명','대분류','대분류명'],noYear:true},{k:'pw-lines',l:'전력비 호기',i:'fa-bolt',cols:['lineCode','lineName','lineGroup','kwhPerHourRun'],h:['호기','명칭','그룹','가동kWh/h']},{k:'_pwmonth',l:'월 전력 기준정보',i:'fa-file-invoice-dollar',custom:true,cols:[],h:[],plant:true,yearFilter:true},{k:'pw-line-kws',l:'호기별 전력 kW',i:'fa-plug',cols:['year','month','machineCode','runKw','idleKw','prodUnit','memo'],h:['연도','월','호기','가동kW','운휴kW','생산량단위(TON/EA)','비고'],yearFilter:true,monthFilter:true},{k:'pw-tariffs',l:'한전 요금',i:'fa-won-sign',cols:['year','season','timeZone','demandKrw','energyKrw'],h:['연도','시즌','시간대','기본요금','전력량']},{k:'logi-rates',l:'해상 운임',i:'fa-ship',cols:['yearQuarter','region','port','rateUsd'],h:['분기','지역','항구','운임(USD)']},{k:'exchange-rates',l:'월별 환율',i:'fa-exchange-alt',cols:['year','month','currency','rate'],h:['연도','월','통화','환율(원)']},{k:'logi-cost-local',l:'국내 운임',i:'fa-truck',cols:['yearQuarter','portOrigin','containerFeeKrw','extraFeeKrw'],h:['분기','출발항','컨테이너비','부대비용']},{k:'pw-timezone-defs',l:'부하별 시간대',i:'fa-clock',cols:['year','season','dayType','loadClass','startHour','endHour','hours','discountRate'],h:['연도','시즌','요일구분','부하구분','시작시','종료시','시간수','할인율']},{k:'pw-load-demands',l:'부하별 사용량',i:'fa-bolt',cols:['ym','loadClass','hourlyUsageKw','memo'],h:['연월','부하구분','시간당kW','비고']},{k:'pw-peak-demands',l:'최대수요전력',i:'fa-arrow-up',cols:['ym','measuredKw','effectiveKw','carryOriginYm','carryExpireYm'],h:['연월','측정kW','적용kW','캐리원본월','캐리만기월']},{k:'pw-machine-ratios',l:'설비배분비율',i:'fa-percentage',cols:['ym','lineCode','usageRatio','memo'],h:['연월','설비코드','배분비율','비고']},{k:'pw-fixed-items',l:'고정층 항목',i:'fa-file-invoice-dollar',cols:['ym','itemCode','itemName','amountKrw','memo'],h:['연월','항목코드','항목명','금액(원)','비고']},{k:'boiler-masters',plant:true,l:'보일러 마스터',i:'fa-fire',cols:['boilerCode','boilerName','steamPerHour','priority','capacityNote','isActive','year','month'],h:['보일러코드','보일러명','최대 스팀 용량(톤/hr)','우선순위','용량비고','활성','연도','월'],yearFilter:true,monthFilter:true,pivotMonths:true},{k:'boiler-maintenances',plant:true,l:'보일러 정비계획',i:'fa-wrench',cols:['year','month','boilerCode','maintType','responsibility','maintName','startDate','endDate','maintHours','memo'],h:['연도','월','보일러','정비유형','귀책구분','정비명','시작일','종료일','정비시간(hr)','비고'],yearFilter:true,monthFilter:true},{k:'steam-unit-rates',l:'스팀사용 원단위',i:'fa-burn',cols:['year','month','machineCode','steamPerTon','limitNote'],h:['연도','월','호기','원단위(톤/톤)','한계주석'],yearFilter:true,source:'에너지팀 DB'},{k:'steam-price-intervals',plant:true,l:'스팀 구간단가',i:'fa-money-bill-wave',cols:['contractYear','month','boilerCode','intervalSeq','intervalName','minUsageTon','maxUsageTon','pricePerTon'],h:['계약연도','월','보일러','순번','구간명','최소(톤)','최대(톤)','단가(원/톤)'],yearFilter:true,monthFilter:true,source:'에너지팀 DB'},{k:'cogen-deductions',plant:true,l:'연료비 고정차감 항목',i:'fa-minus-circle',cols:['year','month','itemType','itemName','monthlyAmount','memo'],h:['연도','월','항목유형','항목명','월금액(원)','비고'],yearFilter:true,monthFilter:true},{k:'boiler-cost-rates',plant:true,l:'보일러 연료단가',i:'fa-gas-pump',cols:['year','month','boilerCode','rateType','rateName','rateValue','rateUnit','factor'],h:['연도','월','보일러','단가유형','단가명','값','단위','FACTOR'],yearFilter:true,monthFilter:true,source:'에너지팀 DB'},{k:'burner-lng-rates',l:'LNG 버너 원단위',i:'fa-wind',cols:['year','month','machineCode','lngPerTon','memo'],h:['연도','월','호기','원단위(㎥/톤)','비고'],yearFilter:true,monthFilter:true},{k:'line-steam-ratios',l:'라인 스팀비중',i:'fa-chart-pie',cols:['year','machineCode','steamRatio','memo'],h:['연도','호기','스팀비중(%)','비고'],yearFilter:true},{k:'machine-speeds',l:'제지 생산 선속',i:'fa-tachometer-alt',cols:['year','machineCode','product','basisWeight','trimWidth','speed','theoryProdTpd'],h:['연도','호기','지종','평량(g/m²)','지폭(mm)','선속(m/min)','이론생산(톤/일)'],yearFilter:true,auto:['theoryProdTpd']},{k:'waste-rates',l:'폐품률 마스터',i:'fa-recycle',cols:['year','machineCode','product','wasteRatePct','note'],h:['연도','호기','지종','폐품률(%)','비고'],yearFilter:true},{k:'daily-operations',l:'일별 가동시간',i:'fa-calendar-day',custom:true,cols:['year','month','day','machineCode','operationHours','isShutdown','shutdownReason','memo'],h:['연도','월','일','호기','가동시간(hr)','운휴','운휴사유','비고'],yearFilter:true,monthFilter:true}];
 let cRef=0,refData=[],refDataPrev=[];
 function refDiv(d){return d.plant?'PLANT':(d.fixedDiv||getDiv());}
 function refVisible(d){return !d.hlOnly||getDiv()==='HL';}
@@ -3205,7 +3129,6 @@ function switchRef(i){cRef=i;renderRefTabs();
     if(d.source)badge+=' <span style="font-size:9px;padding:2px 8px;border-radius:6px;background:rgba(16,185,129,.12);color:#059669;font-weight:700;margin-left:4px;"><i class="fas fa-link" style="font-size:8px;margin-right:3px;"></i>'+d.source+' 연동</span>';
     document.getElementById('refTitle').innerHTML='<i class="fas '+d.i+' text-indigo-500 mr-1"></i>'+d.l+badge;
     const btns=document.getElementById('refBtns');
-    {const card=document.getElementById('refCard'),pp=document.getElementById('refPwPanels');if(card)card.style.display=d.pw?'none':'';if(pp)pp.style.display=d.pw?'':'none';}
     if(d.custom){btns.style.display='none';renderCustomRef(d.k);}
     else{btns.style.display='';loadRef();}
 }
@@ -3265,14 +3188,11 @@ function renderRef(){const d=REFS[cRef];if(d.pivotMonths){renderBoilerPivot();re
     document.getElementById('refWrap').innerHTML=h;}
 // ── 커스텀 기준정보 렌더링 (제지 생산 선속 / 가동시간) ──
 // 전력비 기준정보 패널 (전력비 이동계획 엑셀 항목: 호기 kW·생산성·고정 사용량 / 월 평균단가 / SPC·DR 등 가산·차감)
-function showPwRef(k){
-    ['basis','price','adj'].forEach(x=>{const el=document.getElementById('pws-'+x);if(el)el.style.display=x===k?'':'none';});
-    if(k==='basis')pwsLoadVersions(false);else if(k==='price')pwsLoadPrices();else pwsLoadAdjusts();
-}
 function goPwRef(key){const i=REFS.findIndex(r=>r.k===key);if(i<0)return;goStep(1);subTab(1,'ref');switchRef(i);}
 function renderCustomRef(key){
-    {const d=REFS.find(r=>r.k===key);if(d&&d.pw){showPwRef(d.pw);return;}}
     if(key==='hl-material-masters'){hmLoad();return;}
+    if(key==='_pwmonth'){pmLoad();return;}
+    if(key==='daily-operations'){dgLoad();return;}
     const wrap=document.getElementById('refWrap');
     if(key==='_optime'){
         wrap.innerHTML='<div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;color:#64748b;">입력: 분(min/월) | 시간(h) 자동 환산 표시</span><button class="btn-p" style="font-size:10px;padding:4px 10px;" onclick="openOptModal()"><i class="fas fa-plus mr-1"></i>등록</button></div><table class="st"><thead><tr><th>연월</th><th>호기</th><th class="r">계획운휴</th><th class="r">정상가동</th><th class="r">폐품</th><th class="r">초출</th><th class="r">절지</th><th class="r">가동소계</th><th class="r">정비</th><th class="r">세척</th><th class="r">사고</th><th class="r">비가동소계</th><th class="r">총계</th></tr></thead><tbody id="optTb"></tbody></table>';
@@ -5464,520 +5384,334 @@ async function doLogout(){try{await fetch('/api/logout',{method:'POST'});}catch(
 })();
 
 // ================================================================
-// STEP 4 · 전력비 시뮬레이션 (호기별 생산량 기반) — 서버 PowerSimController
-//   생산량 → 가동시간(생산팀 통보값 또는 생산량 ÷ 생산성) → 운휴시간 → 사용량(+고정 사용량) → × 월 평균단가 → + 가산 − 차감
-//   엑셀 「전력비 이동계획」 05.이동계획 시트를 읽어 기준정보(DRAFT)·단가·가산차감 초기값으로 등록
+// STEP 4 · 전력비 — 「전력비 이동계획」 05.이동계획 엑셀 방식 (서버 PlantPowerService / PowerBillCalculator)
+//   PS·HL 호기 사용량(가동h × 가동kW + 운휴h × 운휴kW) + 라미네이팅 → 한전 부하별 요금(모고객 + ESS)
+//   + SPC − DR − 복합보일러 − 기타 = 회계비용 → 호기 사용비율로 배분 → 원단위(천원/ton · 원/EA)
+//   가동시간 = [기준정보 › 일별 가동시간] 합계 · 월 요금·ESS·정산금 = [기준정보 › 월 전력 기준정보]
 // ================================================================
-const PWS_API=API+'/power-sim';
-let PWS={tab:'sim',versions:[],vid:null,detail:null,rows:{},lastCalc:null,prices:[],adjusts:[],scenarios:[],editVid:null};
-const PWS_CAT={BASE_FEE:'기본요금',ESS:'ESS',SETTLEMENT:'정산금(DR·복합보일러 등)',OTHER:'기타'};
+const PP_API=API+'/plant-power';
+let PP={res:null,key:'',err:null,loading:false};
 function pwsN(v,d){if(v==null||v==='')return '<span style="color:#cbd5e1;">-</span>';const n=Number(v);if(!isFinite(n))return purEsc(v);return n.toLocaleString('ko-KR',{maximumFractionDigits:d==null?0:d});}
 function pwsRaw(v){return v==null?'':String(v);}
 function pwsYmDot(ym){return ym&&ym.length===6?ym.slice(0,4)+'.'+ym.slice(4):(ym||'');}
-function pwsStatusBadge(s){return s==='APPROVED'?'<span style="font-size:9px;padding:1px 6px;border-radius:6px;background:#dcfce7;color:#15803d;font-weight:700;">승인</span>':'<span style="font-size:9px;padding:1px 6px;border-radius:6px;background:#fef3c7;color:#b45309;font-weight:700;">검토용</span>';}
-function pwsOnShow(){const y=document.getElementById('pwsYm');if(y)y.textContent=pwsYmDot(getYm());const dv=document.getElementById('pwsDiv');if(dv)dv.textContent=getDiv();pwsTab(PWS.tab||'sim');}
-function pwsTab(k){
-    // 전력 기준정보·월 평균단가·가산차감은 STEP1 › 기준정보 관리로 이동 — 예전 호출은 그쪽으로 보냄
-    if(k==='basis'||k==='price'||k==='adj'){goPwRef({basis:'_pwbasis',price:'_pwprice',adj:'_pwadj'}[k]);return;}
-    PWS.tab=k;const keys=['sim','scn'];
-    keys.forEach(x=>{const el=document.getElementById('pws-'+x);if(el)el.style.display=x===k?'':'none';});
-    document.querySelectorAll('#pwsTabs .ref-tab').forEach((t,i)=>t.classList.toggle('active',keys[i]===k));
-    if(k==='sim')pwsLoadVersions(true);else pwsLoadScenarios();
-}
-
-// ── 기준정보 버전 ──
-async function pwsLoadVersions(forSim){
-    try{PWS.versions=await purGet(PWS_API+'/versions?division='+getDiv())||[];}
-    catch(e){const m='<div style="color:#dc2626;font-size:11px;padding:10px;">불러오기 실패: '+purEsc(e.message)+' — 전력비 테이블(rpsim_pw_sim_*)이 만들어졌는지 확인하세요</div>';if(forSim)document.getElementById('pwsSimRes').innerHTML=m;else document.getElementById('pwsVerTb').innerHTML='<tr><td colspan="8">'+m+'</td></tr>';return;}
-    if(forSim)pwsRenderVerSel();else pwsRenderVersions();
-}
-function pwsPickDefaultVid(){
-    const ym=getYm();const vs=PWS.versions;if(!vs.length)return null;
-    if(PWS.vid&&vs.some(v=>v.versionId===PWS.vid))return PWS.vid;
-    return (vs.find(v=>v.applyYm===ym&&v.status==='APPROVED')||vs.find(v=>v.applyYm===ym)||vs.find(v=>v.status==='APPROVED')||vs[0]).versionId;
-}
-function pwsRenderVerSel(){
-    const sel=document.getElementById('pwsVerSel');if(!sel)return;
-    if(!PWS.versions.length){sel.innerHTML='<option value="">(기준정보 없음)</option>';document.getElementById('pwsInTb').innerHTML='<tr><td colspan="13" style="text-align:center;padding:24px;color:#94a3b8;">'+getDiv()+' 전력 기준정보가 없습니다 — [STEP 1 › 기준정보 관리 › 전력 기준정보(호기)]에서 엑셀(전력비 이동계획)을 가져오거나 새 버전을 만드세요</td></tr>';document.getElementById('pwsSimRes').innerHTML='';PWS.detail=null;return;}
-    const vid=pwsPickDefaultVid();
-    sel.innerHTML=PWS.versions.map(v=>'<option value="'+v.versionId+'"'+(v.versionId===vid?' selected':'')+'>'+(v.status==='APPROVED'?'[승인] ':'[검토용] ')+purEsc(v.versionName)+(v.applyYm?' · '+pwsYmDot(v.applyYm):'')+' ('+v.lineCount+'호기)</option>').join('');
-    pwsSelectVersion(vid);
-}
-async function pwsSelectVersion(vid){
-    vid=vid?Number(vid):null;if(!vid)return;
-    if(PWS.vid!==vid)PWS.rows={};
-    PWS.vid=vid;
-    try{PWS.detail=await purGet(PWS_API+'/versions/'+vid);}catch(e){alert('기준정보 불러오기 실패: '+e.message);return;}
-    const v=PWS.detail,ym=getYm(),nt=document.getElementById('pwsVerNote');
-    const notes=[];
-    if(v.status!=='APPROVED')notes.push('<span style="color:#b45309;"><i class="fas fa-exclamation-triangle mr-1"></i>검토용 초기값(미승인) — 현업 확인 후 [STEP 1 › 기준정보 관리 › 전력 기준정보(호기)]에서 승인하세요</span>');
-    if(v.applyYm&&v.applyYm!==ym)notes.push('<span style="color:#dc2626;"><i class="fas fa-calendar-times mr-1"></i>기준정보 적용월 '+pwsYmDot(v.applyYm)+' ≠ 계산월 '+pwsYmDot(ym)+'</span>');
-    if(v.sourceFile)notes.push('<span style="color:#64748b;"><i class="fas fa-file-excel mr-1"></i>'+purEsc(v.sourceFile)+'</span>');
-    PWS.verNotes=notes;
-    // 처음 열었거나, P/L 시뮬레이터 생산량·기준월·사업부가 바뀌었으면 생산량 다시 불러옴 (입력한 가동시간·조정값은 유지)
-    const fresh=!(v.lines||[]).some(l=>PWS.rows[l.lineCode])||PWS.qkey!==pwsQtyKey();
-    if(fresh)await pwsLoadQty(false);else pwsRenderVerNote();
-    pwsRenderInputs();
-    if((v.lines||[]).length)pwsCalc();else document.getElementById('pwsSimRes').innerHTML='';
-}
-// 생산량 출처: STEP3 확정 호기 = 확정 생산계획 / 미확정 호기 = P/L 시뮬레이터 지종별 생산량 (서버 /production-qty — P/L 전력비와 같은 규칙)
-const PWS_QSRC={LOCKED:['#dcfce7','#15803d','fa-lock'],PL:['#fef3c7','#b45309','fa-sliders-h'],PLAN:['#fef3c7','#b45309','fa-unlock'],MIXED:['#e0e7ff','#4338ca','fa-adjust'],NONE:['#fef2f2','#dc2626','fa-times-circle']};
-function pwsRenderVerNote(){
-    const nt=document.getElementById('pwsVerNote');if(!nt)return;const q=PWS.qsrc,notes=(PWS.verNotes||[]).slice();
-    if(q&&q.code){const c=PWS_QSRC[q.code]||PWS_QSRC.NONE;
-        notes.unshift('<span style="padding:2px 8px;border-radius:6px;background:'+c[0]+';color:'+c[1]+';font-weight:700;"><i class="fas '+c[2]+' mr-1"></i>생산량: '+purEsc(q.label)+'</span>'
-            +((q.lockedMachines||[]).length&&(q.unlockedMachines||[]).length?' <span style="color:#64748b;">확정 '+purEsc(q.lockedMachines.join(', '))+' / 미확정 '+purEsc(q.unlockedMachines.join(', '))+'</span>':'')
-            +(q.code==='PL'||q.code==='PLAN'||q.code==='MIXED'?' <span style="color:#64748b;">(STEP3에서 확정하면 확정 생산계획으로 바뀝니다)</span>':''));}
-    nt.innerHTML=notes.join(' &nbsp; ');
-}
-function pwsQtyKey(){return JSON.stringify([getDiv(),getYm(),PWS.vid,(typeof PL_PROD!=='undefined'?PL_PROD:[]).map(x=>[x.p,x.sim])]);}
-async function pwsLoadQty(ask){
-    if(!PWS.vid)return;
-    const products=(typeof PL_PROD!=='undefined'?PL_PROD:[]).map(x=>({product:x.p,plan:x.plan,sim:x.sim}));
-    let d;try{d=await purSend(PWS_API+'/production-qty','POST',{division:getDiv(),ym:getYm(),machine:(typeof getMc==='function'?getMc():'ALL'),versionId:PWS.vid,products});}
-    catch(e){PWS.qsrc={code:'NONE',label:'생산량 불러오기 실패 — '+e.message};pwsRenderVerNote();return;}
-    if(!d||d.available===false){PWS.qsrc={code:'NONE',label:(d&&d.reason)||'생산량 없음'};pwsRenderVerNote();return;}
-    (d.lines||[]).forEach(l=>{const o=PWS.rows[l.lineCode]||{};PWS.rows[l.lineCode]=Object.assign(o,{baseQty:pwsRaw(l.baseQty),qty:pwsRaw(l.qty)});});
-    PWS.qkey=pwsQtyKey();PWS.qsrc=d.source||null;PWS.qwarn=d.warnings||[];pwsRenderVerNote();
-    if(ask){pwsRenderInputs();pwsCalc();}
-}
-function pwsInp(code,f,w){const r=PWS.rows[code]||{};return '<input class="pws-in" data-code="'+purEsc(code)+'" data-f="'+f+'" value="'+purEsc(r[f]??'')+'" oninput="pwsOnInput(this)" style="width:'+(w||90)+'px;padding:3px 6px;border:1px solid #fcd34d;background:#fffbeb;border-radius:5px;font-size:11px;text-align:'+(f==='adjReason'?'left':'right')+';">';}
-function pwsOnInput(el){const c=el.dataset.code;PWS.rows[c]=PWS.rows[c]||{};PWS.rows[c][el.dataset.f]=el.value.replace(/,/g,'').trim();}
-function pwsRenderInputs(){
-    const tb=document.getElementById('pwsInTb');if(!tb)return;const ls=(PWS.detail&&PWS.detail.lines)||[];
-    if(!ls.length){tb.innerHTML='<tr><td colspan="13" style="text-align:center;padding:24px;color:#94a3b8;">이 버전에 호기가 없습니다</td></tr>';return;}
-    tb.innerHTML=ls.map(l=>{
-        const prod=l.productivityValue!=null?pwsN(l.productivityValue,1)+' '+purEsc(l.productivityUnit||'')+(l.productivityBasis==='HOUR'?'/h':'/일'):'<span style="color:#cbd5e1;">-</span>';
-        return '<tr><td style="font-weight:700;">'+purEsc(l.lineName||l.lineCode)+'</td><td>'+purEsc(l.processName||'')+'</td><td>'+purEsc(l.prodUnit||'')+'</td>'
-        +'<td class="r">'+pwsInp(l.lineCode,'baseQty',100)+'</td><td class="r">'+pwsInp(l.lineCode,'baseRunHours',64)+'</td>'
-        +'<td class="r">'+pwsInp(l.lineCode,'qty',100)+'</td><td class="r">'+pwsInp(l.lineCode,'runHours',64)+'</td>'
-        +'<td class="r" style="color:#475569;">'+prod+'</td><td class="r">'+pwsN(l.runKw,1)+'</td><td class="r">'+pwsN(l.idleKw,1)+'</td>'
-        +'<td class="r" title="'+purEsc(l.fixedNote||'')+'">'+(l.fixedKwh!=null&&Number(l.fixedKwh)!==0?pwsN(l.fixedKwh,0):'<span style="color:#cbd5e1;">-</span>')+'</td>'
-        +'<td class="r">'+pwsInp(l.lineCode,'adjKwh',70)+'</td><td>'+pwsInp(l.lineCode,'adjReason',120)+'</td></tr>';
-    }).join('');
-}
-function pwsClearRows(){if(!confirm('입력한 가동시간·조정값을 비우고 생산량을 다시 불러옵니다 (STEP3 확정 생산계획 / 미확정이면 P/L 시뮬레이터 생산량). 계속할까요?'))return;PWS.rows={};pwsSelectVersion(PWS.vid);}
-function pwsRequest(){
-    const ls=(PWS.detail&&PWS.detail.lines)||[];
-    return {division:getDiv(),ym:getYm(),versionId:PWS.vid,lines:ls.map(l=>{const r=PWS.rows[l.lineCode]||{};return {lineCode:l.lineCode,baseQty:r.baseQty||null,baseRunHours:r.baseRunHours||null,qty:r.qty||null,runHours:r.runHours||null,adjKwh:r.adjKwh||null,adjReason:r.adjReason||null};})};
-}
-async function pwsCalc(){
-    if(!PWS.vid){alert('기준정보 버전을 선택하세요');return;}
-    const box=document.getElementById('pwsSimRes');box.innerHTML='<div style="padding:16px;color:#94a3b8;font-size:11px;"><i class="fas fa-spinner fa-spin mr-1"></i>계산 중</div>';
-    let d;try{d=await purSend(PWS_API+'/calculate','POST',pwsRequest());}catch(e){box.innerHTML='<div class="sc" style="padding:12px;color:#dc2626;font-size:11px;">계산 실패: '+purEsc(e.message)+'</div>';return;}
-    PWS.lastCalc=d;box.innerHTML=pwsResultHtml(d,false);
-}
-// ── 계산 결과 표시 (계산·저장 시나리오 공통) ──
-function pwsMsgs(arr,color,icon){return (arr||[]).length?'<div style="font-size:10px;color:'+color+';line-height:1.6;">'+arr.map(x=>'<div><i class="fas '+icon+' mr-1"></i>'+purEsc(x)+'</div>').join('')+'</div>':'';}
 function pwsCard(lbl,val,sub,color){return '<div class="sc" style="padding:10px 12px;"><div style="font-size:10px;color:#64748b;font-weight:600;">'+lbl+'</div><div style="font-size:17px;font-weight:800;color:'+(color||'#1e293b')+';margin-top:2px;">'+val+'</div>'+(sub?'<div style="font-size:9px;color:#94a3b8;margin-top:2px;">'+sub+'</div>':'')+'</div>';}
 function pwsSigned(v,d){if(v==null)return '<span style="color:#cbd5e1;">-</span>';const n=Number(v);const c=n>0?'#dc2626':n<0?'#2563eb':'#64748b';return '<span style="color:'+c+';">'+(n>0?'+':n<0?'△':'')+Math.abs(n).toLocaleString('ko-KR',{maximumFractionDigits:d==null?0:d})+'</span>';}
-function pwsResultHtml(d,saved){
-    const s=d.sim||{},b=d.base,dl=d.delta,info={};(d.lineInfo||[]).forEach(i=>info[i.lineCode]=i);
-    const dlm={};((dl&&dl.lines)||[]).forEach(x=>dlm[x.lineCode]=x);
-    let h='<div class="sc" style="padding:8px 14px;margin-bottom:10px;font-size:10px;line-height:1.6;'+(s.complete?'background:#f0fdf4;border-color:#bbf7d0;':'background:#fef2f2;border-color:#fecaca;')+'">'
-        +'<div style="font-weight:700;color:'+(s.complete?'#15803d':'#dc2626')+';"><i class="fas '+(s.complete?'fa-check-circle':'fa-times-circle')+' mr-1"></i>'+(s.complete?'계산 완료':'계산 미완료 — 아래 오류를 해결해야 공장 합계가 나옵니다')+' · '+pwsYmDot(d.ym)+' · 월 '+pwsN(s.monthHours)+'h · 단가 '+(s.priceKrwPerKwh!=null?pwsN(s.priceKrwPerKwh,4)+'원/kWh':'<b>미등록</b>')+'</div>'
-        +pwsMsgs(s.errors,'#dc2626','fa-times')+pwsMsgs(d.warnings,'#b45309','fa-exclamation-triangle')+pwsMsgs(s.warnings,'#b45309','fa-exclamation-triangle')
-        +'<div style="color:#64748b;"><i class="fas fa-info-circle mr-1"></i>'+purEsc(d.notice||'')+'</div></div>';
-    h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px;">'
-        +pwsCard('전력사용량 합계',s.totalKwh!=null?pwsN(s.totalKwh)+' kWh':'계산 미완료',dl&&dl.available?'기준 대비 '+pwsSigned(dl.kwh)+' kWh':'')
-        +pwsCard('호기 전력비 합계',s.lineCostSum!=null?pwsN(Number(s.lineCostSum)/1e6,1)+' 백만원':'계산 미완료','사용량 × 평균단가 (호기별 원 단위 반올림 합)')
-        +pwsCard('기타 가산 / 차감',s.addTotal!=null?'+'+pwsN(Number(s.addTotal)/1e6,1)+' / △'+pwsN(Number(s.deductTotal)/1e6,1):'오류','백만원 · 생산량과 무관한 월 금액')
-        +pwsCard('공장 최종 예상비용',s.finalCost!=null?pwsN(Number(s.finalCost)/1e6,1)+' 백만원':'계산 미완료',s.finalCost!=null?pwsN(s.finalCost)+' 원':'','#4f46e5')
-        +pwsCard('기준 대비 증감',dl&&dl.available?pwsSigned(Number(dl.finalCost)/1e6,1)+' 백만원':'-',dl?(dl.available?pwsSigned(dl.finalCost)+' 원 (+ 증가 / △ 감소)':purEsc(dl.reason||'')):'기준 생산량을 입력하면 비교합니다')
-        +'</div>';
-    h+='<div class="sc" style="overflow:hidden;margin-bottom:10px;"><div style="padding:8px 16px;border-bottom:1px solid #f1f5f9;"><h3 style="font-size:12px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-industry text-indigo-500 mr-1"></i>호기별 계산 <span style="font-size:10px;color:#94a3b8;font-weight:400;">가동h: <b>입력</b>=생산팀 통보값 · <b>계산</b>=생산량 ÷ 생산성 · 운휴h = 월 전체시간 − 가동h · 회색 = 자동 계산</span></h3></div><div style="overflow-x:auto;"><table class="st" style="font-size:11px;white-space:nowrap;"><thead><tr><th>호기</th><th>공정</th><th class="r">생산량</th><th class="r">가동h</th><th class="r">운휴h</th><th class="r">가동 kWh</th><th class="r">운휴 kWh</th><th class="r">고정 kWh</th><th class="r">조정 kWh</th><th class="r">합계 kWh</th><th class="r">비율</th><th class="r">전력비(원)</th><th class="r">기준 대비(원)</th><th>상태</th></tr></thead><tbody>';
-    (s.lines||[]).forEach(l=>{
-        const ok=l.status==='OK',x=dlm[l.lineCode],ratio=ok&&s.totalKwh?Number(l.totalKwh)/Number(s.totalKwh)*100:null;
-        const src=l.runHoursSource==='INPUT'?'<span style="font-size:8px;padding:0 4px;border-radius:4px;background:#fef3c7;color:#b45309;">입력</span>':'<span style="font-size:8px;padding:0 4px;border-radius:4px;background:#e0e7ff;color:#4338ca;">계산</span>';
-        const st=ok?(l.warnings&&l.warnings.length?'<span style="color:#b45309;" title="'+purEsc(l.warnings.join('\n'))+'"><i class="fas fa-exclamation-triangle"></i> '+purEsc(l.warnings[0]).slice(0,60)+'</span>':'<span style="color:#15803d;"><i class="fas fa-check"></i></span>')
-            :'<span style="color:#dc2626;white-space:normal;display:inline-block;max-width:320px;">'+(l.status==='CAPACITY_EXCEEDED'?'<b>생산 불가</b> ':'')+purEsc((l.errors||[]).join(' / '))+'</span>';
-        h+='<tr'+(ok?'':' style="background:#fef2f2;"')+'><td style="font-weight:700;">'+purEsc(l.lineName||l.lineCode)+'</td><td>'+purEsc(l.processName||'')+'</td><td class="r">'+pwsN(l.qty)+' <span style="color:#94a3b8;font-size:9px;">'+purEsc(l.prodUnit||'')+'</span></td>'
-            +'<td class="r">'+pwsN(l.runHours,1)+' '+(l.runHours!=null?src:'')+'</td><td class="r">'+pwsN(l.idleHours,1)+'</td><td class="r" title="'+pwsKwTip(info[l.lineCode],'run')+'">'+pwsN(l.runKwh)+pwsKwBadge(info[l.lineCode],'run')+'</td><td class="r" title="'+pwsKwTip(info[l.lineCode],'idle')+'">'+pwsN(l.idleKwh)+pwsKwBadge(info[l.lineCode],'idle')+'</td>'
-            +'<td class="r">'+(l.fixedKwh!=null&&Number(l.fixedKwh)!==0?pwsN(l.fixedKwh):'<span style="color:#cbd5e1;">-</span>')+'</td><td class="r">'+(Number(l.adjKwh||0)!==0?pwsN(l.adjKwh):'<span style="color:#cbd5e1;">-</span>')+'</td>'
-            +'<td class="r" style="font-weight:700;">'+pwsN(l.totalKwh)+'</td><td class="r">'+(ratio!=null?ratio.toFixed(1)+'%':'-')+'</td><td class="r" style="font-weight:700;">'+pwsN(l.costKrw)+'</td><td class="r">'+(x?pwsSigned(x.costKrw):'-')+'</td><td>'+st+'</td></tr>';
-    });
-    h+='</tbody></table></div></div>';
-    h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;">';
-    h+='<div class="sc" style="flex:1;min-width:320px;overflow:hidden;"><div style="padding:8px 16px;border-bottom:1px solid #f1f5f9;font-size:12px;font-weight:700;"><i class="fas fa-layer-group text-indigo-500 mr-1"></i>공정별</div><table class="st" style="font-size:11px;"><thead><tr><th>공정</th><th class="r">호기</th><th class="r">사용량 kWh</th><th class="r">전력비(백만원)</th></tr></thead><tbody>'
-        +(s.processes||[]).map(p=>'<tr><td style="font-weight:700;">'+purEsc(p.processName)+'</td><td class="r">'+p.lineCount+'</td><td class="r">'+pwsN(p.totalKwh)+'</td><td class="r">'+(p.complete?pwsN(Number(p.costKrw)/1e6,1):'<span style="color:#dc2626;">미완료</span>')+'</td></tr>').join('')+'</tbody></table></div>';
-    h+='<div class="sc" style="flex:1;min-width:320px;overflow:hidden;"><div style="padding:8px 16px;border-bottom:1px solid #f1f5f9;font-size:12px;font-weight:700;"><i class="fas fa-plus-minus text-indigo-500 mr-1"></i>기타 가산·차감 <span style="font-size:10px;color:#94a3b8;font-weight:400;">'+pwsYmDot(d.ym)+'</span></div><table class="st" style="font-size:11px;"><thead><tr><th>항목</th><th>구분</th><th class="r">금액(원)</th><th>확인</th></tr></thead><tbody>'
-        +((s.adjusts||[]).length?(s.adjusts||[]).map(a=>'<tr><td>'+purEsc(a.itemName)+'</td><td>'+(a.direction==='ADD'?'<span style="color:#dc2626;">가산</span>':'<span style="color:#2563eb;">차감</span>')+'</td><td class="r">'+pwsN(a.amountKrw)+'</td><td>'+((a.errors||[]).length?'<span style="color:#dc2626;">'+purEsc(a.errors.join(' / '))+'</span>':'<i class="fas fa-check" style="color:#15803d;"></i>')+'</td></tr>').join(''):'<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px;">없음 — SPC·DR·복합보일러 등은 [기타 가산·차감]에 등록</td></tr>')
-        +'</tbody></table></div></div>';
-    if(saved&&d.version)h+='<div style="font-size:10px;color:#64748b;">기준정보: '+purEsc(d.version.versionName||'')+' ('+(d.version.status==='APPROVED'?'승인':'검토용')+')</div>';
-    return h;
-}
-
-// ── 시나리오 저장 ──
-async function pwsSaveScenario(){
-    if(!PWS.vid){alert('기준정보 버전을 선택하세요');return;}
-    const name=prompt('시나리오 이름 (예: '+pwsYmDot(getYm())+' 제지3 생산 +10%)');if(name==null)return;if(!name.trim()){alert('이름을 입력하세요');return;}
-    const memo=prompt('메모 (선택)')||'';
-    try{await purSend(PWS_API+'/scenarios','POST',Object.assign(pwsRequest(),{scenarioName:name.trim(),memo}));}catch(e){alert('저장 실패: '+e.message);return;}
-    alert('저장했습니다 — [저장 시나리오] 탭에서 볼 수 있습니다. 저장 당시 입력·기준값·결과가 그대로 보관됩니다.');
-}
-async function pwsLoadScenarios(){
-    const tb=document.getElementById('pwsScnTb');if(!tb)return;
-    try{PWS.scenarios=await purGet(PWS_API+'/scenarios?division='+getDiv())||[];}catch(e){tb.innerHTML='<tr><td colspan="8" style="color:#dc2626;padding:12px;">불러오기 실패: '+purEsc(e.message)+'</td></tr>';return;}
-    tb.innerHTML=PWS.scenarios.length?PWS.scenarios.map(s=>'<tr><td style="font-weight:700;">'+purEsc(s.scenarioName)+(s.memo?'<div style="font-size:9px;color:#94a3b8;font-weight:400;">'+purEsc(s.memo)+'</div>':'')+'</td><td>'+pwsYmDot(s.ym)+'</td><td>'+purEsc(s.basisVersionName||'')+' '+pwsStatusBadge(s.basisStatus)+'</td><td>'+(s.complete?'<span style="color:#15803d;">완료</span>':'<span style="color:#dc2626;">미완료</span>')+'</td><td class="r">'+pwsN(s.totalKwh)+'</td><td class="r">'+pwsN(s.finalCostKrw)+'</td><td style="font-size:10px;">'+purEsc(s.savedBy||'')+'<br>'+purEsc((s.savedAt||'').replace('T',' ').slice(0,16))+'</td>'
-        +'<td><button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsViewScenario('+s.scenarioId+')">보기</button> <button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsRecalc('+s.scenarioId+')">최신 기준 재계산</button> <button class="btn-g" style="font-size:10px;padding:2px 6px;color:#dc2626;" onclick="pwsDelScenario('+s.scenarioId+')">삭제</button></td></tr>').join('')
-        :'<tr><td colspan="8" style="text-align:center;padding:24px;color:#94a3b8;">저장한 시나리오가 없습니다 — [시뮬레이션]에서 계산 후 [시나리오 저장]</td></tr>';
-}
-async function pwsViewScenario(id){
-    const box=document.getElementById('pwsScnView');let s;try{s=await purGet(PWS_API+'/scenarios/'+id);}catch(e){alert('불러오기 실패: '+e.message);return;}
-    const r=s.result||{};
-    box.innerHTML='<div style="font-size:12px;font-weight:700;margin:6px 0 8px;"><i class="fas fa-lock text-slate-400 mr-1"></i>'+purEsc(s.scenarioName)+' <span style="font-size:10px;color:#94a3b8;font-weight:400;">저장 당시 결과 (다시 계산하지 않음) · '+purEsc((s.savedAt||'').replace('T',' ').slice(0,16))+'</span></div>'
-        +pwsResultHtml({ym:s.ym,sim:r.sim,base:r.base,delta:r.delta,warnings:r.warnings,notice:r.notice,lineInfo:(s.input||{}).lineInfo,version:(s.input||{}).version},true);
-}
-async function pwsRecalc(id){
-    const box=document.getElementById('pwsScnView');let d;try{d=await purSend(PWS_API+'/scenarios/'+id+'/recalculate','POST');}catch(e){alert('재계산 실패: '+e.message);return;}
-    box.innerHTML='<div style="font-size:12px;font-weight:700;margin:6px 0 8px;color:#b45309;"><i class="fas fa-sync-alt mr-1"></i>최신 기준 재계산 — '+purEsc((d.fromScenario||{}).scenarioName||'')+' <span style="font-size:10px;color:#94a3b8;font-weight:400;">저장된 생산량·조정값 + 현재 기준정보·단가·가산차감 (저장하지 않음 — 저장된 결과는 그대로)</span></div>'+pwsResultHtml(d,false);
-}
-async function pwsDelScenario(id){if(!confirm('시나리오를 삭제할까요?'))return;try{await purSend(PWS_API+'/scenarios/'+id,'DELETE');}catch(e){alert('삭제 실패: '+e.message);return;}document.getElementById('pwsScnView').innerHTML='';pwsLoadScenarios();}
-
-// ── 전력 기준정보: 버전 목록 / 호기 ──
-function pwsRenderVersions(){
-    const tb=document.getElementById('pwsVerTb');if(!tb)return;
-    tb.innerHTML=PWS.versions.length?PWS.versions.map(v=>'<tr'+(PWS.editVid===v.versionId?' style="background:#eef2ff;"':'')+'><td>'+pwsStatusBadge(v.status)+'</td><td style="font-weight:700;">'+purEsc(v.versionName)+'</td><td>'+(v.applyYm?pwsYmDot(v.applyYm):'<span style="color:#cbd5e1;">-</span>')+'</td><td style="font-size:10px;">'+(v.source==='EXCEL'?'<i class="fas fa-file-excel text-emerald-600 mr-1"></i>'+purEsc(v.sourceFile||'엑셀'):'직접 입력')+'</td><td class="r">'+v.lineCount+'</td><td style="font-size:10px;">'+(v.approvedBy?purEsc(v.approvedBy)+'<br>'+purEsc((v.approvedAt||'').replace('T',' ').slice(0,16)):'-')+'</td><td style="font-size:10px;max-width:220px;white-space:normal;">'+purEsc(v.memo||'')+'</td>'
-        +'<td><button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsShowLines('+v.versionId+')">호기</button> '
-        +(v.status!=='APPROVED'?'<button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsVersionModal('+v.versionId+')">수정</button> <button class="btn-g" style="font-size:10px;padding:2px 6px;color:#15803d;" onclick="pwsApprove('+v.versionId+')">승인</button> ':'')
-        +'<button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsCopy('+v.versionId+')">복사</button> <button class="btn-g" style="font-size:10px;padding:2px 6px;color:#dc2626;" onclick="pwsDelVersion('+v.versionId+')">삭제</button></td></tr>').join('')
-        :'<tr><td colspan="8" style="text-align:center;padding:24px;color:#94a3b8;">'+getDiv()+' 전력 기준정보가 없습니다 — [엑셀 가져오기]로 「전력비 이동계획」 파일을 올리거나 [새 버전]으로 직접 만드세요</td></tr>';
-    if(PWS.editVid&&PWS.versions.some(v=>v.versionId===PWS.editVid))pwsShowLines(PWS.editVid);else document.getElementById('pwsLines').innerHTML='';
-}
-async function pwsShowLines(vid){
-    PWS.editVid=vid;const box=document.getElementById('pwsLines');let v;
-    try{v=await purGet(PWS_API+'/versions/'+vid);}catch(e){box.innerHTML='<div style="color:#dc2626;font-size:11px;">불러오기 실패: '+purEsc(e.message)+'</div>';return;}
-    PWS.editDetail=v;const draft=v.status!=='APPROVED';
-    document.querySelectorAll('#pwsVerTb tr').forEach(tr=>tr.style.background='');
-    box.innerHTML='<div class="sc" style="overflow:hidden;"><div style="padding:9px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;"><h3 style="font-size:12px;font-weight:700;margin:0;"><i class="fas fa-industry text-indigo-500 mr-1"></i>'+purEsc(v.versionName)+' '+pwsStatusBadge(v.status)+' <span style="font-size:10px;color:#94a3b8;font-weight:400;">'+(draft?'수정 가능 — 현업 확인 후 [승인]':'승인됨 — 잠김 (수정하려면 [복사])')+'</span></h3>'
-        +(draft?'<button class="btn-p" style="font-size:10px;padding:4px 10px;" onclick="pwsLineModal(null)"><i class="fas fa-plus mr-1"></i>호기 추가</button>':'')+'</div>'
-        +'<div style="overflow-x:auto;"><table class="st" style="font-size:11px;white-space:nowrap;"><thead><tr><th>호기코드</th><th>호기명</th><th>공정</th><th>생산량 단위</th><th class="r">생산성</th><th>기준</th><th class="r">가동 kW</th><th class="r">운휴 kW</th><th class="r">고정 kWh</th><th class="r">엑셀 생산량</th><th class="r">엑셀 가동h</th><th>근거·범위</th>'+(draft?'<th></th>':'')+'</tr></thead><tbody>'
-        +((v.lines||[]).length?(v.lines||[]).map((l,i)=>'<tr><td style="font-weight:700;">'+purEsc(l.lineCode)+'</td><td>'+purEsc(l.lineName||'')+'</td><td>'+purEsc(l.processName||'')+'</td><td>'+purEsc(l.prodUnit||'')+'</td><td class="r">'+pwsN(l.productivityValue,2)+' '+purEsc(l.productivityUnit||'')+'</td><td>'+(l.productivityBasis==='DAY'?'일당('+pwsN(l.dayBasisHours,1)+'h)':l.productivityBasis==='HOUR'?'시간당':'-')+'</td><td class="r">'+pwsN(l.runKw,2)+'</td><td class="r">'+pwsN(l.idleKw,2)+'</td><td class="r" title="'+purEsc(l.fixedNote||'')+'">'+pwsN(l.fixedKwh)+'</td><td class="r">'+pwsN(l.refQty)+'</td><td class="r">'+pwsN(l.refRunHours,1)+'</td><td style="font-size:10px;max-width:260px;white-space:normal;">'+purEsc([l.fixedNote,l.scopeMemo,l.sourceNote].filter(Boolean).join(' · '))+'</td>'
-            +(draft?'<td><button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsLineModal('+i+')">수정</button> <button class="btn-g" style="font-size:10px;padding:2px 6px;color:#dc2626;" onclick="pwsDelLine('+l.lineId+')">삭제</button></td>':'')+'</tr>').join('')
-            :'<tr><td colspan="13" style="text-align:center;padding:20px;color:#94a3b8;">호기가 없습니다</td></tr>')+'</tbody></table></div></div>';
-}
-function pwsVersionModal(vid){
-    const v=vid==null?{}:PWS.versions.find(x=>x.versionId===vid)||{};
-    let h='<h3><i class="fas fa-layer-group text-indigo-500"></i> 전력 기준정보 버전 '+(vid==null?'만들기':'수정')+'</h3>';
-    h+='<label>버전 이름</label><input name="versionName" value="'+purEsc(v.versionName||'')+'" maxlength="100" placeholder="예: 2026.06 이동계획 기준">';
-    h+='<label>적용월 (yyyy.mm, 선택) <span style="font-size:10px;color:#94a3b8;">가동·운휴 kW가 월마다 다르면 적용월별 버전을 만드세요</span></label><input name="applyYm" value="'+purEsc(v.applyYm?pwsYmDot(v.applyYm):'')+'" placeholder="2026.06">';
-    h+='<label>메모</label><input name="memo" value="'+purEsc(v.memo||'')+'">';
-    h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn-g" onclick="closeModal()">취소</button><button class="btn-p" onclick="pwsSaveVersion('+(vid==null?'null':vid)+')">저장</button></div>';
-    document.getElementById('modalBox').innerHTML=h;document.getElementById('modalBg').style.display='flex';
-}
-function pwsModalBody(){const b={};document.querySelectorAll('.modal-box [name]').forEach(el=>{b[el.name]=el.value.trim();});return b;}
-async function pwsSaveVersion(vid){
-    const b=Object.assign(pwsModalBody(),{division:getDiv()});
-    try{const d=await purSend(PWS_API+'/versions'+(vid!=null?'/'+vid:''),vid!=null?'PUT':'POST',b);if(vid==null&&d)PWS.editVid=d.versionId;}catch(e){alert('저장 실패: '+e.message);return;}
-    closeModal();pwsLoadVersions(false);
-}
-async function pwsApprove(vid){
-    if(!confirm('승인하면 이 기준정보는 잠겨서 수정할 수 없습니다 (수정하려면 복사).\n현업(전력 담당)이 값을 확인했나요?'))return;
-    try{await purSend(PWS_API+'/versions/'+vid+'/approve','POST');}catch(e){alert('승인 실패: '+e.message);return;}pwsLoadVersions(false);
-}
-async function pwsCopy(vid){const n=prompt('새 버전 이름 (비우면 "(복사)" 붙임)');if(n==null)return;try{const d=await purSend(PWS_API+'/versions/'+vid+'/copy','POST',{versionName:n.trim()||null});if(d)PWS.editVid=d.versionId;}catch(e){alert('복사 실패: '+e.message);return;}pwsLoadVersions(false);}
-async function pwsDelVersion(vid){if(!confirm('이 기준정보 버전을 삭제할까요?\n(저장된 시나리오는 스냅샷이라 영향 없음)'))return;try{await purSend(PWS_API+'/versions/'+vid,'DELETE');}catch(e){alert('삭제 실패: '+e.message);return;}if(PWS.editVid===vid)PWS.editVid=null;if(PWS.vid===vid){PWS.vid=null;PWS.rows={};}pwsLoadVersions(false);}
-function pwsLineModal(i){
-    const l=i==null?{productivityBasis:'DAY',dayBasisHours:24}:PWS.editDetail.lines[i];
-    const f=(n,lbl,ph)=>'<label>'+lbl+'</label><input name="'+n+'" value="'+purEsc(l[n]??'')+'"'+(ph?' placeholder="'+ph+'"':'')+'>';
-    let h='<h3><i class="fas fa-industry text-indigo-500"></i> 호기 '+(i==null?'추가':'수정')+'</h3><div style="font-size:10px;color:#64748b;">빈칸 = 미입력 (0으로 바꾸지 않음)</div>';
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;">'+f('lineCode','호기코드 * <span style="font-size:9px;color:#94a3b8;">생산계획 호기코드와 같게</span>','PM3')+f('lineName','호기명','제지3')+f('processName','공정','제지')+f('prodUnit','생산량 단위','ton / ea')
-        +f('productivityValue','생산성','952.5')+'<label>생산성 기준</label><select name="productivityBasis"><option value="">(미입력)</option><option value="DAY"'+(l.productivityBasis==='DAY'?' selected':'')+'>일당</option><option value="HOUR"'+(l.productivityBasis==='HOUR'?' selected':'')+'>시간당</option></select>'
-        +f('productivityUnit','생산성 단위','ton / ea')+f('dayBasisHours','1일 기준시간(h) <span style="font-size:9px;color:#94a3b8;">일당일 때</span>','24')
-        +f('runKw','가동 중 평균전력 (kW)')+f('idleKw','운휴 중 평균전력 (kW)')+f('fixedKwh','고정 사용량 (kWh/월, 음수 가능)')+f('fixedNote','고정 사용량 근거')
-        +f('refQty','엑셀 생산량 (참고)')+f('refRunHours','엑셀 가동시간 (참고)')+f('sortOrder','정렬순서')+'</div>'+f('scopeMemo','평균전력 포함 범위 메모','예: 제지2·3 동시가동 기준, 원료처리 공용설비 포함');
-    h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn-g" onclick="closeModal()">취소</button><button class="btn-p" onclick="pwsSaveLine('+(i==null?'null':l.lineId)+')">저장</button></div>';
-    document.getElementById('modalBox').innerHTML=h;document.getElementById('modalBg').style.display='flex';
-}
-async function pwsSaveLine(id){
-    const vid=PWS.editVid;try{const d=await purSend(PWS_API+'/versions/'+vid+'/lines'+(id!=null?'/'+id:''),id!=null?'PUT':'POST',pwsModalBody());if(d&&d.upserted)alert('같은 호기코드가 있어 기존 행을 덮어썼습니다.');}catch(e){alert('저장 실패: '+e.message);return;}
-    closeModal();if(PWS.vid===vid)PWS.rows={};pwsLoadVersions(false);
-}
-async function pwsDelLine(id){if(!confirm('호기를 삭제할까요?'))return;try{await purSend(PWS_API+'/versions/'+PWS.editVid+'/lines/'+id,'DELETE');}catch(e){alert('삭제 실패: '+e.message);return;}pwsLoadVersions(false);}
-// ── 월 평균단가 ──
-async function pwsLoadPrices(){
-    const y=getYm().slice(0,4),tb=document.getElementById('pwsPriceTb');document.getElementById('pwsPriceYear').textContent=y+'년 · '+getDiv();
-    try{PWS.prices=await purGet(PWS_API+'/prices?division='+getDiv()+'&year='+y)||[];}catch(e){tb.innerHTML='<tr><td colspan="9" style="color:#dc2626;padding:12px;">불러오기 실패: '+purEsc(e.message)+'</td></tr>';return;}
-    const yn=v=>v==='Y'?'<span style="color:#15803d;font-weight:700;">포함</span>':'<span style="color:#64748b;">별도</span>';
-    tb.innerHTML=PWS.prices.length?PWS.prices.map((p,i)=>'<tr><td style="font-weight:700;">'+pwsYmDot(p.ym)+'</td><td class="r" style="font-weight:700;">'+pwsN(p.priceKrwPerKwh,4)+'</td><td>'+yn(p.vatIncludedYn)+'</td><td>'+yn(p.baseFeeIncludedYn)+'</td><td>'+yn(p.essIncludedYn)+'</td><td>'+yn(p.settlementIncludedYn)+'</td><td style="font-size:10px;max-width:320px;white-space:normal;">'+purEsc(p.scopeDesc||'')+'</td><td style="font-size:10px;">'+purEsc(p.memo||'')+'</td><td><button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsPriceModal('+i+')">수정</button> <button class="btn-g" style="font-size:10px;padding:2px 6px;color:#dc2626;" onclick="pwsDelPrice('+p.priceId+')">삭제</button></td></tr>').join('')
-        :'<tr><td colspan="9" style="text-align:center;padding:24px;color:#94a3b8;">'+y+'년 평균단가가 없습니다 — 단가가 없는 월은 계산 미완료로 표시됩니다 (엑셀 가져오기 또는 [등록])</td></tr>';
-}
-function pwsPriceModal(i){
-    const p=i==null?{ym:getYm()}:PWS.prices[i];
-    const ynSel=(n,l)=>'<label>'+l+'</label><select name="'+n+'"><option value="">(선택)</option><option value="Y"'+(p[n]==='Y'?' selected':'')+'>포함</option><option value="N"'+(p[n]==='N'?' selected':'')+'>별도</option></select>';
-    let h='<h3><i class="fas fa-won-sign text-indigo-500"></i> 월 평균 전력단가 '+(i==null?'등록':'수정')+' · '+getDiv()+'</h3>';
-    h+='<label>적용월 (yyyy.mm)</label><input name="ym" value="'+purEsc(pwsYmDot(p.ym))+'"><label>평균단가 (원/kWh)</label><input name="priceKrwPerKwh" value="'+purEsc(p.priceKrwPerKwh??'')+'">';
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;">'+ynSel('vatIncludedYn','부가세')+ynSel('baseFeeIncludedYn','기본요금')+ynSel('essIncludedYn','ESS 요금')+ynSel('settlementIncludedYn','정산금(DR·복합보일러 등)')+'</div>';
-    h+='<label>산정범위 설명 *</label><input name="scopeDesc" value="'+purEsc(p.scopeDesc||'')+'" placeholder="예: 한전 고지서 (모고객+ESS 요금) ÷ 사용량 — 부가세 별도, SPC·DR 별도"><label>메모</label><input name="memo" value="'+purEsc(p.memo||'')+'">';
-    h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn-g" onclick="closeModal()">취소</button><button class="btn-p" onclick="pwsSavePrice('+(i==null?'null':p.priceId)+')">저장</button></div>';
-    document.getElementById('modalBox').innerHTML=h;document.getElementById('modalBg').style.display='flex';
-}
-async function pwsSavePrice(id){try{const d=await purSend(PWS_API+'/prices'+(id!=null?'/'+id:''),id!=null?'PUT':'POST',Object.assign(pwsModalBody(),{division:getDiv()}));if(d&&d.upserted)alert('같은 월 단가가 있어 덮어썼습니다.');}catch(e){alert('저장 실패: '+e.message);return;}closeModal();pwsLoadPrices();}
-async function pwsDelPrice(id){if(!confirm('단가를 삭제할까요? (이 월은 계산 미완료가 됩니다)'))return;try{await purSend(PWS_API+'/prices/'+id,'DELETE');}catch(e){alert('삭제 실패: '+e.message);return;}pwsLoadPrices();}
-
-// ── 기타 가산·차감 ──
-async function pwsLoadAdjusts(){
-    const ym=getYm(),tb=document.getElementById('pwsAdjTb');document.getElementById('pwsAdjYm').textContent=pwsYmDot(ym)+' · '+getDiv();
-    try{PWS.adjusts=await purGet(PWS_API+'/adjusts?division='+getDiv()+'&ym='+ym)||[];}catch(e){tb.innerHTML='<tr><td colspan="7" style="color:#dc2626;padding:12px;">불러오기 실패: '+purEsc(e.message)+'</td></tr>';return;}
-    tb.innerHTML=PWS.adjusts.length?PWS.adjusts.map((a,i)=>'<tr><td style="font-weight:700;">'+purEsc(a.itemName)+'</td><td>'+(a.direction==='ADD'?'<span style="color:#dc2626;">가산</span>':'<span style="color:#2563eb;">차감</span>')+'</td><td class="r">'+pwsN(a.amountKrw)+'</td><td>'+purEsc(PWS_CAT[a.category]||a.category)+'</td><td>'+(a.vatIncludedYn==='Y'?'포함':'별도')+'</td><td style="font-size:10px;max-width:320px;white-space:normal;">'+purEsc(a.memo||'')+'</td><td><button class="btn-g" style="font-size:10px;padding:2px 6px;" onclick="pwsAdjModal('+i+')">수정</button> <button class="btn-g" style="font-size:10px;padding:2px 6px;color:#dc2626;" onclick="pwsDelAdj('+a.adjustId+')">삭제</button></td></tr>').join('')
-        :'<tr><td colspan="7" style="text-align:center;padding:24px;color:#94a3b8;">'+pwsYmDot(ym)+' 가산·차감 항목이 없습니다 — 예: SPC지급금(가산), DR정산금·복합보일러 차감비·삼성보상금(차감)</td></tr>';
-}
-function pwsAdjModal(i){
-    const a=i==null?{direction:'DEDUCT',category:'SETTLEMENT',vatIncludedYn:'N',ym:getYm()}:PWS.adjusts[i];
-    let h='<h3><i class="fas fa-plus-minus text-indigo-500"></i> 기타 가산·차감 '+(i==null?'등록':'수정')+' · '+getDiv()+'</h3>';
-    h+='<label>적용월 (yyyy.mm)</label><input name="ym" value="'+purEsc(pwsYmDot(a.ym))+'"><label>항목명</label><input name="itemName" value="'+purEsc(a.itemName||'')+'" placeholder="예: DR정산금">';
-    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px;"><div><label>구분</label><select name="direction"><option value="ADD"'+(a.direction==='ADD'?' selected':'')+'>가산 (+)</option><option value="DEDUCT"'+(a.direction==='DEDUCT'?' selected':'')+'>차감 (−)</option></select></div><div><label>금액 (원, 0 이상)</label><input name="amountKrw" value="'+purEsc(a.amountKrw??'')+'"></div>'
-        +'<div><label>항목 구분</label><select name="category">'+Object.entries(PWS_CAT).map(([k,l])=>'<option value="'+k+'"'+(a.category===k?' selected':'')+'>'+l+'</option>').join('')+'</select></div><div><label>부가세</label><select name="vatIncludedYn"><option value="N"'+(a.vatIncludedYn==='N'?' selected':'')+'>별도</option><option value="Y"'+(a.vatIncludedYn==='Y'?' selected':'')+'>포함</option></select></div></div>';
-    h+='<label>입력 근거 / 메모 *</label><input name="memo" value="'+purEsc(a.memo||'')+'" placeholder="예: 전력팀 통보 DR 연간 계획 중 6월분">';
-    h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn-g" onclick="closeModal()">취소</button><button class="btn-p" onclick="pwsSaveAdj('+(i==null?'null':a.adjustId)+')">저장</button></div>';
-    document.getElementById('modalBox').innerHTML=h;document.getElementById('modalBg').style.display='flex';
-}
-async function pwsSaveAdj(id){try{await purSend(PWS_API+'/adjusts'+(id!=null?'/'+id:''),id!=null?'PUT':'POST',Object.assign(pwsModalBody(),{division:getDiv()}));}catch(e){alert('저장 실패: '+e.message);return;}closeModal();pwsLoadAdjusts();}
-async function pwsDelAdj(id){if(!confirm('항목을 삭제할까요?'))return;try{await purSend(PWS_API+'/adjusts/'+id,'DELETE');}catch(e){alert('삭제 실패: '+e.message);return;}pwsLoadAdjusts();}
-
-// ── 엑셀 가져오기 ──
-//   (1) 「전력비 이동계획」 05.이동계획 시트: 28행 구역 제목 + 29행 호기명으로 열을 찾음(열 위치가 바뀌어도 동작), 30행~ 월별 데이터
-//   (2) 표준 양식 [전력기준정보] 시트: 한 줄 = 호기 1개
-// 청주공장 엑셀 호기 → [기준정보 › 호기 마스터](rpsim_unit: 호기코드·호기명·사업부)로 사업부·호기코드 결정 (코드에 고정 분류 없음)
-//   매칭 순서: ① 이전에 가져온 전력 기준정보(호기명 = 엑셀 호기명) ② 호기 마스터 호기명/호기코드 (공백·'호기' 무시) ③ 화면에서 직접 선택
-//   공장 공통 금액(SPC·DR·복합보일러·삼성보상금)은 사업부 사용량 비율로 나눔 (엑셀 배부 방식)
-function pwsNormName(v){return String(v==null?'':v).replace(/\s+/g,'').replace(/호기/g,'').toLowerCase();}
-async function pwsLoadUnitMap(){
-    let all=[];try{all=(await purGet(API+'/units'))||[];}catch(_){all=[];}
-    const units=all.filter(u=>u.isActive!==false);
-    const prev={}; // 엑셀 호기명 → {code, division} (사업부별 최근 엑셀 버전)
-    for(const dv of PWS_DIVISIONS){
-        try{const vs=(await purGet(PWS_API+'/versions?division='+dv))||[];const v=vs.find(x=>x.source==='EXCEL');if(!v)continue;
-            const det=await purGet(PWS_API+'/versions/'+v.versionId);(det.lines||[]).forEach(l=>{const k=pwsNormName(l.lineName);if(k&&!prev[k])prev[k]={code:l.lineCode,division:dv};});}catch(_){}
-    }
-    return {units,all,prev};
-}
-// 공정명 = 호기명에서 숫자·'호기'를 뺀 앞부분 (예: 화장지3 → 화장지). 사업부 기본값을 기존 호기 마스터에서 찾는 데만 사용 (고정 분류 없음)
-function pwsPrefix(v){return pwsNormName(v).replace(/[0-9#\-_.]+$/,'');}
-function pwsDefaultMap(name,isLam,U){
-    const k=pwsNormName(name),pv=U.prev[k];
-    if(pv){const u=U.units.find(x=>x.unitCode===pv.code);if(u)return 'U:'+u.unitCode;if(isLam)return 'FIX:'+pv.division;}
-    const u=U.units.find(x=>pwsNormName(x.unitName)===k||pwsNormName(x.unitCode)===k);if(u)return 'U:'+u.unitCode;
-    if(isLam)return 'FIX:PS'; // 엑셀에서 제지2 사용량에서 분리된 양(R열 −LA) → 기본 PS, 바꿀 수 있음
-    return 'SKIP';
-}
-function pwsMapInfo(val,U){
-    if(!val||val==='SKIP')return {division:null,code:null};
-    if(val.startsWith('FIX:'))return {division:val.slice(4),code:null,fixed:true};
-    const u=U.units.find(x=>x.unitCode===val.slice(2));return u?{division:u.division,code:u.unitCode,name:u.unitName}:{division:null,code:null};
-}
-const PWS_STD_COLS=[['lineCode','호기코드'],['lineName','호기명'],['processName','공정'],['prodUnit','생산량단위'],['productivityValue','생산성'],['productivityBasis','생산성기준(일당/시간당)'],['productivityUnit','생산성단위'],['dayBasisHours','1일기준시간(h)'],['runKw','가동kW'],['idleKw','운휴kW'],['fixedKwh','고정사용량(kWh/월)'],['fixedNote','고정사용량근거'],['refQty','참고생산량'],['refRunHours','참고가동시간(h)'],['scopeMemo','평균전력 포함범위 메모']];
-function pwsDownloadTemplate(){
-    const wb=XLSX.utils.book_new();
-    const ws=XLSX.utils.aoa_to_sheet([PWS_STD_COLS.map(c=>c[1])]);ws['!cols']=PWS_STD_COLS.map(()=>({wch:16}));
-    XLSX.utils.book_append_sheet(wb,ws,'전력기준정보');
-    const guide=[['항목','설명'],['호기코드','필수 · 생산계획 호기코드와 같게 쓰면 [생산계획 생산량 불러오기]가 자동 반영됩니다'],['생산량단위','제지·화장지 = ton, 가공·패드 = ea — 생산성 단위와 같아야 합니다 (생산계획 톤과 바로 연결하려면 ton)'],['생산성기준','일당 또는 시간당 · 일당이면 1일기준시간(h) 필수 (24로 간주하지 않음)'],['가동kW / 운휴kW','시간당 평균 전력사용량 (kW) — 전력팀 통보값'],['고정사용량','생산과 무관한 월 사용량 kWh (음수 가능: 다른 호기로 분리한 양) · 넣으면 근거 필수'],['참고생산량 / 참고가동시간','시뮬 화면의 기준 생산량·가동시간 초기값 (선택)'],['빈칸','미입력 — 0으로 바꾸지 않습니다. 생산량이 있는 호기는 생산성 또는 가동시간이 있어야 계산됩니다']];
-    const wg=XLSX.utils.aoa_to_sheet(guide);wg['!cols']=[{wch:22},{wch:90}];XLSX.utils.book_append_sheet(wb,wg,'설명');
-    XLSX.writeFile(wb,'전력기준정보_표준양식.xlsx');
-}
 function pwsCell(v){if(v==null)return '';return String(v).replace(/\s+/g,' ').trim();}
 function pwsNum(v){if(v==null||v==='')return null;const n=typeof v==='number'?v:Number(String(v).replace(/,/g,''));return isFinite(n)?n:null;}
-function pwsParseMovePlan(ws){
-    // 시트 범위가 B1부터 시작해도 배열 index = 실제 열 번호(A=0)·행 번호(1행=0)가 되도록 A1부터 읽음
+function ppInvalidate(){PP.res=null;PP.key='';if(typeof PWPL!=='undefined'){PWPL.res=null;PWPL.key='';PWPL.pending=null;}if(typeof PE!=='undefined'){PE.res=null;PE.key='';PE.pending=null;}}
+function ppBody(){const cost=hasCostSteps();return {division:getDiv(),ym:getYm(),machine:cost?getMc():'ALL',products:cost?PL_PROD.map(x=>({product:x.p,plan:x.plan,sim:x.sim})):[]};}
+function pwsOnShow(){ppLoad(false);}
+async function ppLoad(force){
+    {const y=document.getElementById('pwsYm');if(y)y.textContent=pwsYmDot(getYm());const dv=document.getElementById('pwsDiv');if(dv)dv.textContent=getDiv();}
+    const body=ppBody(),key=JSON.stringify(body);
+    if(!force&&PP.res&&PP.key===key){ppRender();return;}
+    if(!force&&PWPL.res&&PWPL.res.available&&PWPL.key===key){PP.res=PWPL.res;PP.key=key;PP.err=null;ppRender();return;} // P/L 에서 같은 조건으로 계산한 결과 재사용
+    PP.loading=true;ppRender();
+    try{PP.res=await purSend(PP_API+'/calculate','POST',body);PP.key=key;PP.err=null;}
+    catch(e){PP.res=null;PP.key='';PP.err=e.message;}
+    PP.loading=false;ppRender();
+}
+function ppBadge(txt,bg,fg,icon){return '<span style="font-size:10px;padding:2px 8px;border-radius:6px;background:'+bg+';color:'+fg+';font-weight:700;margin-right:4px;">'+(icon?'<i class="fas '+icon+' mr-1"></i>':'')+txt+'</span>';}
+function ppRender(){
+    const box=document.getElementById('ppRes'),st=document.getElementById('ppStatus');if(!box)return;
+    if(PP.loading){box.innerHTML='<div class="sc" style="padding:16px;color:#94a3b8;font-size:11px;"><i class="fas fa-spinner fa-spin mr-1"></i>공장 전체(PS·HL) 전력비 계산 중</div>';return;}
+    if(PP.err){if(st)st.innerHTML='';box.innerHTML='<div class="sc" style="padding:14px;color:#b91c1c;font-size:11px;"><i class="fas fa-times-circle mr-1"></i>전력비 계산 실패: '+purEsc(PP.err)
+        +'<div style="color:#64748b;margin-top:4px;">DB 확인: rpsim_pw_month_basis 테이블, rpsim_pw_line_kw.PROD_UNIT 컬럼 (sql/module-rolling-planning-simulation/40_power_month_basis.sql)</div></div>';return;}
+    const d=PP.res;if(!d){box.innerHTML='';if(st)st.innerHTML='';return;}
+    const s=d.sim||{},t=s.totals||{},div=d.division||getDiv(),dv=(d.divisions||{})[div]||{},mb=s.mainBill||{},eb=s.essBill||{},es=s.ess||{},cal=s.calendar||{},ld=s.loads||{},lam=s.laminating||{};
+    if(st)st.innerHTML=(d.provisional?ppBadge('미확정','#fef3c7','#b45309','fa-unlock'):ppBadge('생산계획 확정','#dcfce7','#15803d','fa-lock'))
+        +(d.hasBasis?'':ppBadge('월 전력 기준정보 없음','#fee2e2','#b91c1c','fa-exclamation-triangle'))
+        +(s.complete?'':ppBadge('미등록 항목 0 계산','#fee2e2','#b91c1c'));
+    const share=Number(t.totalKwh)>0?Number(dv.kwh||0)/Number(t.totalKwh):null;
+    const pct=v=>v==null?'-':(Number(v)*100).toFixed(2)+'%';
+    let h='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">'
+        +pwsCard('공장 전력사용량',pwsN(t.totalKwh)+' kWh','PS·HL 호기 + 라미네이팅 '+pwsN(lam.kwh)+' kWh','#0f172a')
+        +pwsCard('한전 고지서 ①+②',peM(t.kepco)+' 백만원',pwsN(t.kepcoUnitPrice,2)+' 원/kWh · 모고객 + ESS','#d97706')
+        +pwsCard('SPC 포함 ①+②+③',peM(t.withSpc)+' 백만원',pwsN(t.spcUnitPrice,2)+' 원/kWh','#7c3aed')
+        +pwsCard('공장 회계비용',peM(t.accounting)+' 백만원',pwsN(t.accountingUnitPrice,2)+' 원/kWh · −DR −복합보일러 −기타','#4f46e5')
+        +pwsCard(purEsc(div)+' 전력비 (회계비용)',peM(dv.accounting)+' 백만원','사용비율 '+pct(share)+' · 호기 '+(dv.machines||0)+'개'+(dv.includesLaminating?' + 라미네이팅':''),'#16a34a')
+        +'</div>';
+    const warns=(d.warnings||[]);
+    if(warns.length)h+='<div class="sc" style="padding:8px 14px;margin-bottom:12px;font-size:10px;color:#b45309;background:#fffbeb;line-height:1.7;">'+warns.map(w=>'<div><i class="fas fa-exclamation-triangle mr-1"></i>'+purEsc(w)+'</div>').join('')+'</div>';
+    if((d.notes||[]).length)h+='<div style="font-size:10px;color:#64748b;margin:-6px 0 10px 4px;">'+d.notes.map(w=>'<div><i class="fas fa-info-circle mr-1"></i>'+purEsc(w)+'</div>').join('')+'</div>';
+    // 한전 요금 · 회계비용 구성
+    const bill=[['기본요금',mb.base,null,'(최대수요전력 − 4) × 기본요금 단가'],['중부하',mb.mid,null,''],['최대부하',mb.peak,null,''],['경부하',mb.light,eb.light,'ESS = 경부하 충전'],['기후환경',mb.climate,eb.climate,''],['연료비 조정',mb.fuelAdj,eb.fuelAdj,''],['지상역률 가산·감액',mb.powerFactor,null,'기본요금 × 역률 구간 비율'],['감액 (ESS 최대수요전력 감축)',mb.reduction,null,'기본요금 단가 × 차등적용률 × 감축량'],['전력기금 (2.7%)',mb.fund,eb.fund,'10원 미만 버림']];
+    const sum=(a,b)=>a==null&&b==null?null:Number(a||0)+Number(b||0);
+    h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px;margin-bottom:12px;">'
+        +'<div class="sc" style="overflow:hidden;"><div style="padding:9px 16px;border-bottom:1px solid #f1f5f9;font-size:12px;font-weight:700;color:#1e293b;"><i class="fas fa-file-invoice text-amber-500 mr-1"></i>한전 요금 계산 (원)</div><div style="overflow-x:auto;"><table class="st" style="font-size:11px;white-space:nowrap;"><thead><tr><th>항목</th><th class="r">① 모고객</th><th class="r">② ESS</th><th class="r">합계</th><th>비고</th></tr></thead><tbody>'
+        +bill.map(r=>'<tr><td>'+r[0]+'</td><td class="r">'+pwsN(r[1])+'</td><td class="r">'+pwsN(r[2])+'</td><td class="r">'+pwsN(sum(r[1],r[2]))+'</td><td style="color:#94a3b8;font-size:10px;">'+r[3]+'</td></tr>').join('')
+        +'<tr style="font-weight:700;background:#fffbeb;"><td>합계</td><td class="r">'+pwsN(mb.total)+'</td><td class="r">'+pwsN(eb.total)+'</td><td class="r">'+pwsN(t.kepco)+'</td><td></td></tr></tbody></table></div></div>'
+        +'<div class="sc" style="overflow:hidden;"><div style="padding:9px 16px;border-bottom:1px solid #f1f5f9;font-size:12px;font-weight:700;color:#1e293b;"><i class="fas fa-calculator text-indigo-500 mr-1"></i>회계비용 구성 (원)</div><table class="st" style="font-size:11px;white-space:nowrap;"><tbody>'
+        +'<tr><td>① 모고객 요금</td><td class="r">'+pwsN(t.mainBill)+'</td><td style="color:#94a3b8;font-size:10px;">사용량 '+pwsN(t.mainKwh)+' kWh</td></tr>'
+        +'<tr><td>② ESS 요금</td><td class="r">'+pwsN(t.essBill)+'</td><td style="color:#94a3b8;font-size:10px;">충전 '+pwsN(t.essKwh)+' kWh</td></tr>'
+        +'<tr style="font-weight:700;background:#fffbeb;"><td>= 한전 고지서</td><td class="r">'+pwsN(t.kepco)+'</td><td>'+pwsN(t.kepcoUnitPrice,2)+' 원/kWh</td></tr>'
+        +'<tr><td>③ SPC 지급금</td><td class="r">'+pwsSigned(t.spc)+'</td><td style="color:#94a3b8;font-size:10px;">'+(t.spcManual?'직접 입력값':'ESS 절감액 '+pwsN(es.savingKrw)+' × 96%')+'</td></tr>'
+        +'<tr style="font-weight:700;background:#f5f3ff;"><td>= SPC 포함</td><td class="r">'+pwsN(t.withSpc)+'</td><td>'+pwsN(t.spcUnitPrice,2)+' 원/kWh</td></tr>'
+        +'<tr><td>④ DR 정산금</td><td class="r">'+pwsSigned(t.dr==null?null:-t.dr)+'</td><td></td></tr>'
+        +'<tr><td>⑤ 복합보일러 차감비</td><td class="r">'+pwsSigned(t.boilerDeduct==null?null:-t.boilerDeduct)+'</td><td></td></tr>'
+        +'<tr><td>⑥ 삼성보상금(기타)</td><td class="r">'+pwsSigned(t.otherComp==null?null:-t.otherComp)+'</td><td></td></tr>'
+        +'<tr style="font-weight:800;background:#eef2ff;"><td>= 회계비용</td><td class="r">'+pwsN(t.accounting)+'</td><td>'+pwsN(t.accountingUnitPrice,2)+' 원/kWh</td></tr></tbody></table>'
+        +'<div style="padding:8px 14px;font-size:10px;color:#475569;line-height:1.7;border-top:1px solid #f1f5f9;">일수: 평일 '+(cal.weekdays??'-')+' · 토요일 '+(cal.saturdays??'-')+' · 휴일 '+(cal.holidays??'-')+' (월 '+pwsN(cal.monthHours)+'h)'
+        +'<br>부하 시간: 경부하 '+pwsN(ld.lightHours)+'h · 중부하 '+pwsN(ld.midHours)+'h · 최대부하 '+pwsN(ld.peakHours)+'h → 사용량 비율 '+pct(ld.lightRatio)+' / '+pct(ld.midRatio)+' / '+pct(ld.peakRatio)
+        +'<br>ESS (SOC 90%): 충전(경부하) '+pwsN(es.chargeLightKwh)+' kWh · 방전 중부하 '+pwsN(es.dischargeMidKwh)+' / 최대부하 '+pwsN(es.dischargePeakKwh)+' kWh · 최대수요전력 감축 '+pwsN(es.peakReductionKw,1)+' kW</div></div></div>';
+    // 호기별 배분
+    const bMap={};((d.base&&d.base.machines)||[]).forEach(m=>{bMap[m.division+'|'+m.code]=m;});
+    const ms=s.machines||[],divs=PURCHASE_DIVS_FOR_POWER();
+    const dec=m=>m.prodUnit==='EA'?2:1;
+    const row=m=>{const b=bMap[m.division+'|'+m.code]||{},me=m.division===div;
+        return '<tr'+(me?'':' style="color:#64748b;"')+'><td>'+purEsc(m.division)+'</td><td style="font-weight:700;">'+purEsc(m.name||m.code)+' <span style="font-weight:400;color:#94a3b8;">'+purEsc(m.code)+'</span>'+((m.warnings||[]).length?' <i class="fas fa-exclamation-triangle" style="color:#f59e0b;" title="'+purEsc(m.warnings.join(' / '))+'"></i>':'')+'</td>'
+        +'<td class="r">'+pwsN(m.runHours,1)+'</td><td class="r">'+pwsN(m.idleHours,1)+'</td><td class="r">'+pwsN(m.runKw,1)+'</td><td class="r">'+pwsN(m.idleKw,1)+'</td><td class="r">'+pwsN(m.kwh)+'</td><td class="r">'+pct(m.ratio)+'</td>'
+        +'<td class="r">'+peM(m.kepcoCost,2)+'</td><td class="r">'+peM(m.spcCost,2)+'</td><td class="r" style="font-weight:700;">'+peM(m.accountingCost,2)+'</td>'
+        +'<td class="r">'+pwsN(m.prodQty,m.prodUnit==='EA'?0:1)+'</td><td>'+(m.prodUnit||'<span style="color:#dc2626;">미지정</span>')+'</td><td class="r">'+pwsN(m.kwhPerUnit,m.prodUnit==='EA'?4:1)+'</td>'
+        +'<td class="r" style="font-weight:700;background:#eef2ff;">'+pwsN(m.costPerUnit,dec(m))+'</td><td class="r">'+pwsN(b.costPerUnit,dec(m))+'</td><td style="font-size:10px;color:#94a3b8;">'+purEsc(m.costUnitLabel||'')+'</td></tr>';};
+    let body='';
+    divs.forEach(z=>{const list=ms.filter(m=>m.division===z),zt=(d.divisions||{})[z];if(!list.length&&!(zt&&zt.includesLaminating))return;
+        body+=list.map(row).join('');
+        if(z===d.laminatingDivision&&Number(lam.kwh)>0)body+='<tr style="color:#64748b;"><td>'+purEsc(z)+'</td><td style="font-weight:700;">라미네이팅 <span style="font-weight:400;color:#94a3b8;">월 고정 사용량</span></td><td colspan="4"></td><td class="r">'+pwsN(lam.kwh)+'</td><td class="r">'+pct(lam.ratio)+'</td><td class="r">'+peM(lam.kepcoCost,2)+'</td><td class="r">'+peM(lam.spcCost,2)+'</td><td class="r" style="font-weight:700;">'+peM(lam.accountingCost,2)+'</td><td colspan="6"></td></tr>';
+        if(zt)body+='<tr style="font-weight:700;background:'+(z===div?'#eef2ff':'#f8fafc')+';"><td colspan="6">'+purEsc(z)+' 합계</td><td class="r">'+pwsN(zt.kwh)+'</td><td class="r">'+pct(Number(t.totalKwh)>0?Number(zt.kwh)/Number(t.totalKwh):null)+'</td><td class="r">'+peM(zt.kepco,2)+'</td><td class="r">'+peM(zt.withSpc,2)+'</td><td class="r">'+peM(zt.accounting,2)+'</td><td colspan="6"></td></tr>';});
+    if(!body)body='<tr><td colspan="17" style="text-align:center;color:#94a3b8;padding:14px;">전력 kW가 등록된 호기가 없습니다 — [기준정보 › 호기별 전력 kW]에 '+pwsYmDot(getYm())+' 호기를 등록하세요</td></tr>';
+    const src=d.sources||{};
+    h+='<div class="sc" style="overflow:hidden;margin-bottom:12px;"><div style="padding:9px 16px;border-bottom:1px solid #f1f5f9;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><h3 style="font-size:12px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-industry text-indigo-500 mr-1"></i>호기별 배분 · 원단위 <span style="font-size:10px;color:#94a3b8;font-weight:400;">금액 백만원 · 배분 = 호기 사용량 ÷ 공장 사용량 · 원단위 = 회계비용 기준 (TON 천원/ton · EA 원/EA)</span></h3>'
+        +'<span style="margin-left:auto;font-size:10px;color:#64748b;">생산량 출처: '+Object.keys(src).map(k=>'<b>'+purEsc(k)+'</b> '+purEsc((src[k]&&src[k].label)||'-')).join(' · ')+'</span></div>'
+        +'<div style="overflow-x:auto;"><table class="st" style="font-size:11px;white-space:nowrap;"><thead><tr><th>사업부</th><th>호기</th><th class="r">가동h</th><th class="r">운휴h</th><th class="r">가동kW</th><th class="r">운휴kW</th><th class="r">사용량 kWh</th><th class="r">사용비율</th><th class="r">한전 ①+②</th><th class="r">SPC 포함</th><th class="r">회계비용</th><th class="r">생산량'+(hasCostSteps()?' (시뮬)':'')+'</th><th>단위</th><th class="r">kWh/단위</th><th class="r" style="background:#eef2ff;">원단위'+(hasCostSteps()?' (시뮬)':'')+'</th><th class="r">원단위 (생산계획)</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div></div>';
+    if(d.notice)h+='<div style="font-size:10px;color:#64748b;margin:0 4px 12px;"><i class="fas fa-info-circle mr-1"></i>'+purEsc(d.notice)+'</div>';
+    box.innerHTML=h;
+}
+function PURCHASE_DIVS_FOR_POWER(){return PWS_DIVISIONS.slice();}
+
+// ================================================================
+// 기준정보 › 월 전력 기준정보 (공장 공통, 년월 1행) — 항목 × 12개월 표에서 바로 입력
+//   「전력비 이동계획」 05.이동계획 시트를 올리면 요금 단가·최대수요전력·역률·부하별 사용량·ESS·라미네이팅·DR 등을 채움 (저장은 [저장])
+// ================================================================
+const PM_API=API+'/pw-month-basis';
+let PM={year:'',rows:{},edit:{},msg:''};
+// [key, 항목, 단위, 소수/형식, 필수]  ['g', 구역 제목]
+const PM_FIELDS=[
+ ['g','달력 (평일 = 월 일수 − 토요일 − 휴일)'],
+ ['saturdays','토요일 일수','일',0,1],['holidays','휴일 일수 (일요일·공휴일·대체휴일)','일',0,1],
+ ['g','요금 단가'],
+ ['baseRate','기본요금','원/kW',2,1],['lightRate','경부하','원/kWh',2,1],['midRate','중부하','원/kWh',2,1],['peakRate','최대부하','원/kWh',2,1],['climateRate','기후환경','원/kWh',2,1],['fuelAdjRate','연료비 조정','원/kWh',2,1],['rateIncrease','단가 인상 (예상, 비우면 0)','원/kWh',2,0],
+ ['g','최대수요전력 · 역률'],
+ ['peakDemandKw','최대수요전력','kW',0,1],['diffRate','차등적용률','',4,1],['powerFactor','지상역률 (0~1, 예: 0.92)','',4,1],
+ ['g','부하별 시간당 사용량 (부하 비율 계산용)'],
+ ['lightHourlyKwh','경부하','kWh',2,1],['midHourlyKwh','중부하','kWh',2,1],['peakHourlyKwh','최대부하','kWh',2,1],
+ ['g','ESS (SOC 90%)'],
+ ['essChargeKwh','충전 보증량','kWh/1cycle',2,1],['essDischargeKwh','방전 보증량','kWh/1cycle',2,1],['essPeakReductionYn','최대수요전력 감축 적용','Y/N','yn',0],
+ ['g','라미네이팅 · 정산금'],
+ ['laminatingKwh','라미네이팅 전력사용량','kWh',0,1],
+ ['spcManualKrw','③ SPC 지급금 직접 입력 (비우면 ESS 절감액 × 96%)','원',0,0],
+ ['drKrw','④ DR 정산금','원',0,1],['boilerDeductKrw','⑤ 복합보일러 차감비','원',0,1],['otherCompKrw','⑥ 삼성보상금(기타)','원',0,1],
+ ['memo','비고','','text',0]];
+const PM_KEYS=PM_FIELDS.filter(f=>f[0]!=='g').map(f=>f[0]);
+function pmYms(){return Array.from({length:12},(_,i)=>PM.year+String(i+1).padStart(2,'0'));}
+function pmGet(ym,k){const e=PM.edit[ym];if(e&&k in e)return e[k];const r=PM.rows[ym];if(!r||r[k]==null)return '';return String(r[k]);}
+async function pmLoad(){
+    const wrap=document.getElementById('refWrap');PM.year=getYm().substring(0,4);
+    wrap.innerHTML='<div style="padding:20px;color:#64748b;font-size:11px;"><i class="fas fa-spinner fa-spin mr-1"></i>불러오는 중...</div>';
+    let list=[];
+    try{list=await purGet(PM_API+'?year='+PM.year)||[];}
+    catch(e){wrap.innerHTML='<div style="padding:16px;color:#b91c1c;font-size:11px;"><i class="fas fa-times-circle mr-1"></i>월 전력 기준정보를 불러오지 못했습니다: '+purEsc(e.message)+'<div style="color:#64748b;margin-top:4px;">rpsim_pw_month_basis 테이블이 없으면 sql/module-rolling-planning-simulation/40_power_month_basis.sql 을 실행하세요</div></div>';return;}
+    PM.rows={};(Array.isArray(list)?list:[]).forEach(r=>{PM.rows[r.ym]=r;});PM.edit={};pmRender();
+}
+function pmMissing(ym){if(!PM.rows[ym]&&!PM.edit[ym])return null;return PM_FIELDS.filter(f=>f[0]!=='g'&&f[4]&&pmGet(ym,f[0])==='').length;}
+function pmRender(){
+    const wrap=document.getElementById('refWrap'),yms=pmYms(),cur=getYm(),dirty=Object.keys(PM.edit).length;
+    const th=ym=>{const r=PM.rows[ym],m=Number(ym.slice(4));return '<th class="r" style="min-width:92px;'+(ym===cur?'background:#eef2ff;color:#4f46e5;':'')+'">'+m+'월'+(r?' <i class="fas fa-trash-alt" style="color:#cbd5e1;cursor:pointer;font-size:9px;" title="'+pwsYmDot(ym)+' 삭제" onclick="pmDelete(\''+ym+'\')"></i>':'')+'</th>';};
+    const inp=(ym,f)=>{const k=f[0],v=pmGet(ym,k),ed=PM.edit[ym]&&k in PM.edit[ym],bg=ed?'#fef9c3':(v===''&&f[4]&&PM.rows[ym]?'#fef2f2':'#fff');
+        if(f[3]==='yn')return '<select data-ym="'+ym+'" data-k="'+k+'" onchange="pmSet(this)" style="width:84px;padding:2px 3px;border:1px solid #e2e8f0;border-radius:4px;font-size:10px;background:'+bg+';"><option value=""'+(v===''?' selected':'')+'>-</option><option value="Y"'+(v==='Y'?' selected':'')+'>Y 적용</option><option value="N"'+(v==='N'?' selected':'')+'>N 미적용</option></select>';
+        return '<input data-ym="'+ym+'" data-k="'+k+'" value="'+purEsc(v)+'" oninput="pmSet(this)" style="width:84px;padding:2px 4px;border:1px solid #e2e8f0;border-radius:4px;font-size:10px;text-align:'+(f[3]==='text'?'left':'right')+';background:'+bg+';">';};
+    let rows='';
+    PM_FIELDS.forEach(f=>{
+        if(f[0]==='g'){rows+='<tr><td colspan="'+(yms.length+2)+'" style="background:#f8fafc;font-weight:700;color:#475569;font-size:10px;">'+f[1]+'</td></tr>';return;}
+        rows+='<tr><td style="white-space:nowrap;">'+f[1]+(f[4]?'':' <span style="color:#94a3b8;font-size:9px;">(선택)</span>')+'</td><td style="color:#94a3b8;font-size:10px;white-space:nowrap;">'+f[2]+'</td>'+yms.map(ym=>'<td style="padding:2px 3px;'+(ym===cur?'background:#f5f7ff;':'')+'">'+inp(ym,f)+'</td>').join('')+'</tr>';
+        if(f[0]==='holidays')rows+='<tr><td style="color:#64748b;">평일 일수 (자동)</td><td style="color:#94a3b8;font-size:10px;">일</td>'+yms.map(ym=>{const s=pwsNum(pmGet(ym,'saturdays')),hd=pwsNum(pmGet(ym,'holidays'));const dd=new Date(Number(ym.slice(0,4)),Number(ym.slice(4)),0).getDate();return '<td class="r" style="color:#64748b;font-size:10px;">'+(s==null||hd==null?'-':(dd-s-hd)+' / '+dd)+'</td>';}).join('')+'</tr>';
+    });
+    rows+='<tr style="font-weight:700;"><td>미등록 필수 항목</td><td></td>'+yms.map(ym=>{const n=pmMissing(ym);return '<td class="r" style="font-size:10px;color:'+(n==null?'#cbd5e1':n?'#dc2626':'#16a34a')+';">'+(n==null?'미등록':n?n+'개':'완료')+'</td>';}).join('')+'</tr>';
+    wrap.innerHTML='<div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">'
+        +'<span style="font-size:11px;color:#64748b;">'+PM.year+'년 · 공장 공통 (PS·HL 합산 한전 요금) · 빈칸 = 미등록 (계산 시 0 + 경고) · 「전력비 이동계획」 05.이동계획 시트의 월 입력 칸과 같습니다</span>'
+        +'<div style="display:flex;gap:5px;flex-wrap:wrap;">'
+        +'<label class="btn-g" style="font-size:10px;padding:4px 10px;cursor:pointer;margin:0;"><i class="fas fa-file-excel mr-1"></i>엑셀 가져오기 (전력비 이동계획)<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="pmImport(this)"></label>'
+        +'<button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="pmDownload()"><i class="fas fa-download mr-1"></i>데이터 다운로드</button>'
+        +'<button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="PM.edit={};PM.msg=\'\';pmRender()"'+(dirty?'':' disabled')+'><i class="fas fa-undo mr-1"></i>되돌리기</button>'
+        +'<button class="btn-p" style="font-size:10px;padding:4px 12px;" onclick="pmSave()"><i class="fas fa-save mr-1"></i>저장'+(dirty?' ('+dirty+'개월)':'')+'</button></div></div>'
+        +(PM.msg?'<div style="padding:8px 16px;font-size:11px;border-bottom:1px solid #f1f5f9;background:#ecfdf5;color:#065f46;line-height:1.6;">'+PM.msg+'</div>':'')
+        +'<div style="overflow:auto;max-height:560px;"><table class="st" style="font-size:11px;"><thead><tr><th style="min-width:200px;">항목</th><th>단위</th>'+yms.map(th).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
+        +'<div style="padding:8px 16px;font-size:10px;color:#64748b;line-height:1.7;border-top:1px solid #f1f5f9;"><i class="fas fa-info-circle mr-1"></i>호기 가동·운휴 kW = [호기별 전력 kW] · 가동시간 = [일별 가동시간] (호기별 · 사업부별) · 결과 = STEP 4 › 전력비 시뮬레이션. 노란 칸 = 저장 전 변경값, 붉은 칸 = 필수 항목 미등록.</div>';
+}
+function pmSet(el){const ym=el.dataset.ym,k=el.dataset.k;PM.edit[ym]=PM.edit[ym]||{};PM.edit[ym][k]=el.value.trim();el.style.background='#fef9c3';
+    const b=[...document.querySelectorAll('#refWrap .btn-p')].find(x=>x.textContent.includes('저장'));if(b)b.innerHTML='<i class="fas fa-save mr-1"></i>저장 ('+Object.keys(PM.edit).length+'개월)';}
+async function pmSave(){
+    const yms=Object.keys(PM.edit).sort();if(!yms.length){alert('변경된 값이 없습니다');return;}
+    const done=[],errs=[],skip=[];
+    for(const ym of yms){
+        const body={ym};PM_KEYS.forEach(k=>{const v=pmGet(ym,k);body[k]=v===''?null:v;});
+        if(!PM.rows[ym]&&PM_KEYS.every(k=>body[k]==null)){skip.push(pwsYmDot(ym));continue;}
+        try{await purSend(PM_API,'POST',body);done.push(pwsYmDot(ym));}catch(e){errs.push(pwsYmDot(ym)+': '+e.message);}
+    }
+    ppInvalidate();
+    if(errs.length)alert('저장하지 못한 달이 있습니다:\n\n'+errs.join('\n')+(done.length?'\n\n저장됨: '+done.join(', '):''));
+    await pmLoad();
+    PM.msg=(done.length?'<i class="fas fa-check-circle mr-1"></i>저장했습니다: '+done.join(', '):'')+(skip.length?' · 값이 없어 건너뜀: '+skip.join(', '):'');pmRender();
+}
+async function pmDelete(ym){
+    const r=PM.rows[ym];if(!r)return;
+    if(!confirm(pwsYmDot(ym)+' 월 전력 기준정보를 삭제할까요?\n(삭제하면 그 달 전력비는 미등록 항목 0으로 계산됩니다)'))return;
+    try{await purSend(PM_API+'/'+r.basisId,'DELETE');}catch(e){alert('삭제 실패: '+e.message);return;}
+    ppInvalidate();delete PM.edit[ym];await pmLoad();
+}
+function pmDownload(){
+    const yms=pmYms(),aoa=[['항목','단위'].concat(yms.map(pwsYmDot))];
+    PM_FIELDS.forEach(f=>{if(f[0]==='g')return;aoa.push([f[1],f[2]].concat(yms.map(ym=>{const v=pmGet(ym,f[0]);const n=f[3]==='text'||f[3]==='yn'?null:pwsNum(v);return v===''?null:(n==null?v:n);})));});
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:40},{wch:12}].concat(yms.map(()=>({wch:14})));
+    XLSX.utils.book_append_sheet(wb,ws,'월전력기준정보');XLSX.writeFile(wb,'월전력기준정보_'+PM.year+'.xlsx');
+}
+// 05.이동계획 시트 — 28행 구역 제목 + 29행 항목명으로 열을 찾음 (열 위치가 바뀌어도 동작) · 30행~ B열 'yyyy년 m월'
+function pmParseMovePlan(ws){
     const rg=XLSX.utils.decode_range(ws['!ref']||'A1');rg.s.r=0;rg.s.c=0;
     const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:true,range:rg});
     let r28=-1;for(let r=0;r<Math.min(A.length,80);r++){if((A[r]||[]).some(c=>pwsCell(c).startsWith('호기 별 가동시간'))){r28=r;break;}}
     if(r28<0)throw new Error('05.이동계획 시트에서 "호기 별 가동시간 [Hr]" 제목 행을 찾지 못했습니다');
-    const H=A[r28]||[],N=A[r28+1]||[],W=Math.max(H.length,N.length);
-    const secStart=t=>{for(let c=0;c<W;c++)if(pwsCell(H[c]).startsWith(t))return c;return -1;};
-    const secCols=t=>{const s=secStart(t);if(s<0)return null;const m={};for(let c=s;c<W;c++){if(c>s&&pwsCell(H[c]))break;const n=pwsCell(N[c]);if(n)m[n]=c;}return m;};
-    const S={run:secCols('호기 별 가동시간'),idle:secCols('호기 별 운휴시간'),rk:secCols('호기 별 시간 당 전력사용량 [kWh] (가동'),ik:secCols('호기 별 시간 당 전력사용량 [kWh] (운휴'),qty:secCols('호기 별 생산량'),use:secCols('호기 별 전력사용량'),lam:secCols('라미네이팅')};
-    const miss=Object.entries(S).filter(([k,v])=>!v&&k!=='lam').map(([k])=>({run:'가동시간',idle:'운휴시간',rk:'시간당 전력사용량(가동)',ik:'시간당 전력사용량(운휴)',qty:'생산량',use:'호기 별 전력사용량'}[k]));
-    if(miss.length)throw new Error('구역을 찾지 못했습니다: '+miss.join(', '));
-    const top={};for(let c=0;c<W;c++){const n=pwsCell(N[c]);if(n&&!(n in top))top[n]=c;}
-    const col=k=>{const key=Object.keys(top).find(n=>n.startsWith(k));return key==null?-1:top[key];};
-    const C={E:col('합계 [①+②]'),O:col('전력단가 (한전고지서'),Q:col('전력단가 (회계비용'),H:col('③ SPC'),I:col('④ DR'),J:col('⑤ 복합보일러'),K:col('⑥ 삼성보상금'),N:col('회계비용')};
-    const lines=Object.keys(S.run);
+    const H=A[r28]||[],N=A[r28+1]||[],W=Math.max(H.length,N.length),nm=v=>pwsCell(v).replace(/\s+/g,'');
+    const sec=t=>{let s=-1;for(let c=0;c<W;c++)if(nm(H[c]).startsWith(t)){s=c;break;}if(s<0)return null;const m={__start:s};for(let c=s;c<W;c++){if(c>s&&pwsCell(H[c]))break;const n=nm(N[c]);if(n&&!(n in m))m[n]=c;}return m;};
+    const pick=(m,k)=>{if(!m)return -1;const key=Object.keys(m).find(n=>n!=='__start'&&n.startsWith(k));return key==null?-1:m[key];};
+    const top=t=>{const m=sec(t);return m?m.__start:-1;};
+    const sub=k=>{for(let c=0;c<W;c++)if(nm(N[c]).startsWith(k))return c;return -1;};
+    const rate=sec('요금단가'),load=sec('부하별시간당사용량'),ess=sec('ESS충/방전보증량'),day=sec('일수'),lamS=sec('라미네이팅');
+    const C={saturdays:pick(day,'토요일'),holidays:pick(day,'휴일'),baseRate:pick(rate,'기본요금'),lightRate:pick(rate,'경부하'),midRate:pick(rate,'중부하'),peakRate:pick(rate,'최대부하'),
+        climateRate:pick(rate,'기후환경'),fuelAdjRate:pick(rate,'연료비'),rateIncrease:pick(rate,'단가인상'),peakDemandKw:top('최대수요전력['),diffRate:top('차등적용률'),powerFactor:top('지상역률'),
+        lightHourlyKwh:pick(load,'경부하'),midHourlyKwh:pick(load,'중부하'),peakHourlyKwh:pick(load,'최대부하'),essChargeKwh:pick(ess,'충전'),essDischargeKwh:pick(ess,'방전'),
+        laminatingKwh:lamS?lamS.__start:-1,drKrw:sub('④DR'),boilerDeductKrw:sub('⑤복합보일러'),otherCompKrw:sub('⑥삼성보상금'),_reduction:top('최대수요전력감축량')};
     const months=[];
     for(let r=r28+2;r<A.length;r++){
-        const m=/^(\d{4})\s*년\s*(\d{1,2})\s*월$/.exec(pwsCell((A[r]||[])[1]));if(!m){if(months.length)break;continue;} // B열 'yyyy년 m월' 연속 구간만
-        const row=A[r],g=c=>c>=0?pwsNum(row[c]):null,ym=m[1]+String(m[2]).padStart(2,'0');
-        const days=new Date(Number(m[1]),Number(m[2]),0).getDate(),mh=days*24;
-        const ls=lines.map(n=>{
-            const h=pwsNum(row[S.run[n]]),ih=pwsNum(row[S.idle[n]]),rk=pwsNum(row[S.rk[n]]),ik=pwsNum(row[S.ik[n]]),q=S.qty[n]!=null?pwsNum(row[S.qty[n]]):null,u=S.use[n]!=null?pwsNum(row[S.use[n]]):null;
-            const mass=/^(제지|화장지)/.test(n);
-            const fixed=u!=null?u-((h||0)*(rk||0)+(ih!=null?ih:mh-(h||0))*(ik||0)):null;
-            const qt=q==null?null:(mass?q/1000:q);   // 엑셀 kg → ton (가공·패드는 EA 그대로)
-            const prod=qt!=null&&qt>0&&h>0?qt/(h/24):null;
-            const warn=[];if(ih!=null&&Math.abs((h||0)+ih-mh)>0.01)warn.push('가동h+운휴h('+((h||0)+ih)+')≠월 전체시간('+mh+')');
-            return {lineCode:n,lineName:n,processName:n.replace(/\d+$/,''),prodUnit:mass?'ton':'ea',productivityValue:prod,productivityBasis:prod!=null?'DAY':null,productivityUnit:prod!=null?(mass?'ton':'ea'):null,dayBasisHours:prod!=null?24:null,
-                runKw:rk,idleKw:ik,fixedKwh:fixed!=null&&Math.abs(fixed)>=0.5?Math.round(fixed*1000)/1000:null,refQty:qt,refRunHours:h==null?0:h,use:u,warn};
-        });
-        const lamCol=S.lam?Object.values(S.lam)[0]:null,lam=lamCol!=null?pwsNum(row[lamCol]):null;
-        months.push({ym,label:pwsCell(row[1]),days,lines:ls,lam,E:g(C.E),O:g(C.O),Q:g(C.Q),SPC:g(C.H),DR:g(C.I),BOILER:g(C.J),SAMSUNG:g(C.K),N:g(C.N)});
+        const m=/^(\d{4})\s*년\s*(\d{1,2})\s*월$/.exec(pwsCell((A[r]||[])[1]));if(!m){if(months.length)break;continue;}
+        const row=A[r],v={};
+        Object.entries(C).forEach(([k,c])=>{if(k.startsWith('_')||c<0)return;const n=pwsNum(row[c]);if(n!=null)v[k]=n;});
+        if(C._reduction>=0){const n=pwsNum(row[C._reduction]);v.essPeakReductionYn=n!=null&&n>0?'Y':'N';}
+        months.push({ym:m[1]+String(m[2]).padStart(2,'0'),label:pwsCell(row[1]),v});
     }
     if(!months.length)throw new Error('월별 데이터 행(B열 "yyyy년 m월")을 찾지 못했습니다');
-    return {lines,months,colsFound:C};
+    const LBL={};PM_FIELDS.forEach(f=>{if(f[0]!=='g')LBL[f[0]]=f[1];});
+    return {months,missing:Object.entries(C).filter(([k,c])=>!k.startsWith('_')&&c<0&&k!=='rateIncrease').map(([k])=>LBL[k]||k)};
 }
-function pwsParseStd(ws){
-    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});const hd=(rows[0]||[]).map(pwsCell);
-    const idx={};PWS_STD_COLS.forEach(([k,l])=>{const i=hd.indexOf(l);if(i>=0)idx[k]=i;});
-    if(idx.lineCode==null)throw new Error('[전력기준정보] 시트 1행에 "호기코드" 열이 없습니다 — 표준 양식을 사용하세요');
-    const out=[];rows.slice(1).forEach((r,i)=>{if(!r||r.every(c=>c==null||pwsCell(c)===''))return;const o={row:i+2};Object.entries(idx).forEach(([k,c])=>{const v=r[c];o[k]=v==null?null:(typeof v==='number'?v:pwsCell(v));});out.push(o);});
-    return out;
-}
-async function pwsImport(input){
+async function pmImport(input){
     const file=input.files&&input.files[0];input.value='';if(!file)return;
-    const box=document.getElementById('pwsImportRes');box.innerHTML='<div style="padding:8px;font-size:11px;color:#94a3b8;"><i class="fas fa-spinner fa-spin mr-1"></i>엑셀 읽는 중</div>';
-    let wb;try{wb=XLSX.read(await file.arrayBuffer(),{type:'array'});}catch(e){box.innerHTML='<div style="color:#dc2626;font-size:11px;padding:8px;">엑셀 읽기 실패: '+purEsc(e.message)+'</div>';return;}
-    const mp=wb.SheetNames.find(n=>n.replace(/\s/g,'')==='05.이동계획');
     try{
-        if(mp){const data=pwsParseMovePlan(wb.Sheets[mp]);const U=await pwsLoadUnitMap();const map={};
-            data.lines.forEach(n=>map[n]=pwsDefaultMap(n,false,U));map['__LAM__']=pwsDefaultMap('라미네이팅',true,U);
-            PWS.imp={file:file.name,kind:'move',data,U,map};pwsRenderImport();}
-        else if(wb.SheetNames.includes('전력기준정보')){PWS.imp={file:file.name,kind:'std',rows:pwsParseStd(wb.Sheets['전력기준정보'])};pwsRenderImport();}
-        else throw new Error('"05.이동계획" 시트(전력비 이동계획) 또는 "전력기준정보" 시트(표준 양식)가 없습니다. 시트: '+wb.SheetNames.join(', '));
-    }catch(e){box.innerHTML='<div style="color:#dc2626;font-size:11px;padding:8px;"><i class="fas fa-times-circle mr-1"></i>'+purEsc(e.message)+'</div>';}
+        const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+        const sn=wb.SheetNames.find(n=>n.replace(/\s/g,'')==='05.이동계획');
+        if(!sn)throw new Error('"05.이동계획" 시트가 없습니다. 시트: '+wb.SheetNames.join(', '));
+        const p=pmParseMovePlan(wb.Sheets[sn]),filled=[],other=[];
+        p.months.forEach(m=>{if(m.ym.slice(0,4)!==PM.year){other.push(m.label);return;}
+            const e={};Object.entries(m.v).forEach(([k,v])=>{if(String(v)!==pmGet(m.ym,k))e[k]=String(v);});
+            if(Object.keys(e).length){PM.edit[m.ym]=Object.assign(PM.edit[m.ym]||{},e);filled.push(m.label);}});
+        PM.msg='<i class="fas fa-file-excel mr-1"></i><b>'+purEsc(file.name)+'</b> · 05.이동계획 '+p.months.length+'개월 읽음 → '+(filled.length?'표에 채움(노란 칸): '+filled.join(', ')+' — 확인 후 <b>[저장]</b>을 누르세요':'바뀐 값 없음')
+            +(other.length?'<br><span style="color:#b45309;">'+PM.year+'년이 아닌 달은 건너뜀: '+purEsc(other.join(', '))+' (상단 기준월을 그 해로 바꾸고 다시 가져오세요)</span>':'')
+            +(p.missing.length?'<br><span style="color:#b45309;">엑셀에서 찾지 못한 항목 (직접 입력): '+purEsc(p.missing.join(', '))+'</span>':'')
+            +'<br><span style="color:#64748b;">SPC 지급금은 가져오지 않습니다 (ESS 절감액 × 96%로 자동 계산 · 다르면 직접 입력) · ESS 감축 적용 = 엑셀 「최대수요전력 감축량」이 0보다 크면 Y</span>';
+        pmRender();
+    }catch(e){alert('엑셀 가져오기 실패: '+e.message);}
 }
-// ── 엑셀에만 있고 호기 마스터에 없는 호기 → 확인 후 호기 마스터(rpsim_unit)에 등록 (판매계획 미등록 값 등록과 같은 방식) ──
-//   기본값: 호기코드·호기명 = 엑셀 호기명, 사업부 = 상단 사업부 — 모두 화면에서 고칠 수 있음. 등록은 사용자가 [등록]을 눌렀을 때만
-function pwsRegHtml(names,div){
-    const I=PWS.imp;I.reg=I.reg||{};I.regNames=names;
-    names.forEach(n=>{if(!I.reg[n]){const px=pwsPrefix(n),same=px?I.U.units.filter(u=>pwsPrefix(u.unitName)===px):[];const dvs=[...new Set(same.map(u=>u.division))];
-        I.reg[n]={on:false,code:n,name:n,division:dvs.length===1?dvs[0]:''};}});
-    const inp=(ix,f,w)=>'<input value="'+purEsc(I.reg[names[ix]][f])+'" oninput="pwsRegSet('+ix+',\''+f+'\',this.value)" maxlength="'+(f==='code'?20:100)+'" style="width:'+w+'px;padding:2px 5px;border:1px solid #fcd34d;background:#fffbeb;border-radius:4px;font-size:10px;">';
-    return '<div style="margin-top:8px;padding:8px 10px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;">'
-        +'<div style="font-weight:700;color:#1d4ed8;"><i class="fas fa-plus-circle mr-1"></i>호기 마스터에 없는 호기 등록 <span style="font-weight:400;color:#64748b;">'+names.length+'개 · 등록할 호기만 체크하고 사업부를 고르세요 · 기존 호기와 같은 설비면 등록하지 말고 위 표에서 그 호기를 고르세요</span></div>'
-        +'<div style="margin-top:2px;color:#475569;">현재 호기 마스터: '+(I.U.units.length?I.U.units.map(u=>'<b>'+purEsc(u.unitCode)+'</b>('+purEsc(u.unitName)+'·'+purEsc(u.division)+')').join(', '):'없음')+'</div>'
-        +'<table class="st" style="font-size:10px;white-space:nowrap;background:#fff;margin-top:4px;"><thead><tr><th>등록</th><th>엑셀 호기</th><th>호기코드 *</th><th>호기명 *</th><th>사업부 *</th></tr></thead><tbody>'
-        +names.map((n,ix)=>{const r=I.reg[n];return '<tr><td style="text-align:center;"><input type="checkbox"'+(r.on?' checked':'')+' onchange="pwsRegSet('+ix+',\'on\',this.checked)"></td><td style="font-weight:700;">'+purEsc(n)+'</td><td>'+inp(ix,'code',90)+'</td><td>'+inp(ix,'name',110)+'</td><td><select onchange="pwsRegSet('+ix+',\'division\',this.value)" style="padding:2px 4px;border:1px solid #fcd34d;background:#fffbeb;border-radius:4px;font-size:10px;">'+'<option value="">(선택)</option>'+PWS_DIVISIONS.map(d=>'<option value="'+d+'"'+(r.division===d?' selected':'')+'>'+d+'</option>').join('')+'</select></td></tr>';}).join('')
-        +'</tbody></table>'
-        +'<div style="margin-top:4px;color:#64748b;">호기코드는 생산계획·SAP 생산호기 코드와 같게 쓰는 것이 좋습니다 (나중에 생산량이 자동 연결됨). 등록 후에도 [기준정보 › 호기 마스터]에서 고칠 수 있습니다.</div>'
-        +'<div style="margin-top:6px;text-align:right;"><button class="btn-p" style="font-size:10px;padding:4px 12px;" onclick="pwsRegisterUnits()"><i class="fas fa-check mr-1"></i>선택한 호기를 호기 마스터에 등록하고 연결</button></div></div>';
+
+// ================================================================
+// 기준정보 › 일별 가동시간 — 호기 × 1~31일 표 (PS·HL 각각, 상단 사업부·기준월)
+//   빈칸 = 미등록 (전력비·에너지비 계산 시 24시간 가동) · 0 = 운휴 · 0~24 시간. 엑셀에서 한 줄 복사 → 칸에 붙여넣기 가능
+// ================================================================
+let DG={rows:[],units:[],edit:{},ym:'',div:'',msg:''};
+function dgDays(){return new Date(Number(DG.ym.slice(0,4)),Number(DG.ym.slice(4)),0).getDate();}
+function dgMap(){const m={};DG.rows.forEach(o=>{if(o&&o.day)(m[o.machineCode]=m[o.machineCode]||{})[o.day]=o;});return m;}
+function dgOrig(o){return o?(o.isShutdown?'0':(o.operationHours==null?'24':String(Number(o.operationHours)))):'';}
+function dgCodes(){const seen=new Set(),out=[];const add=(c,n)=>{if(c&&!seen.has(c)){seen.add(c);out.push({code:c,name:n||c});}};
+    DG.units.forEach(u=>add(u.unitCode,u.unitName));DG.rows.forEach(o=>add(o.machineCode));Object.keys(DG.edit).forEach(k=>add(k.split('|')[0]));return out;}
+function dgVal(code,d,map){const k=code+'|'+d;if(k in DG.edit)return DG.edit[k];return dgOrig((map[code]||{})[d]);}
+async function dgLoad(){
+    const wrap=document.getElementById('refWrap');DG.ym=getYm();DG.div=getDiv();
+    wrap.innerHTML='<div style="padding:20px;color:#64748b;font-size:11px;"><i class="fas fa-spinner fa-spin mr-1"></i>불러오는 중...</div>';
+    const y=Number(DG.ym.slice(0,4)),m=Number(DG.ym.slice(4));
+    try{const [ops,units]=await Promise.all([purGet(API+'/daily-operations?year='+y+'&month='+m+'&division='+DG.div),purGet(API+'/units?division='+DG.div)]);
+        DG.rows=Array.isArray(ops)?ops:[];DG.units=(Array.isArray(units)?units:(units&&units.content)||[]).filter(u=>u.isActive!==false&&(!u.division||u.division===DG.div));}
+    catch(e){wrap.innerHTML='<div style="padding:16px;color:#b91c1c;font-size:11px;"><i class="fas fa-times-circle mr-1"></i>일별 가동시간을 불러오지 못했습니다: '+purEsc(e.message)+'</div>';return;}
+    DG.edit={};dgRender();
 }
-function pwsRegSet(ix,f,v){const I=PWS.imp;if(!I||!I.regNames)return;const r=I.reg[I.regNames[ix]];if(!r)return;r[f]=v;if(f==='division'&&v)r.on=true;if(f==='division'||f==='on')pwsRenderImport();}
-async function pwsRegisterUnits(){
-    const I=PWS.imp;if(!I)return;
-    const names=(I.regNames||[]).filter(n=>I.reg[n]&&I.reg[n].on);
-    if(!names.length){alert('등록할 호기를 선택하세요');return;}
-    const errs=[],seen=new Set();
-    names.forEach(n=>{const r=I.reg[n];r.code=String(r.code||'').trim();r.name=String(r.name||'').trim();const lc=r.code.toLowerCase();
-        if(!r.code)errs.push(n+': 호기코드를 입력하세요');else if(r.code.length>20)errs.push(n+': 호기코드는 20자 이하입니다');
-        if(!r.name)errs.push(n+': 호기명을 입력하세요');
-        if(!PWS_DIVISIONS.includes(r.division))errs.push(n+': 사업부를 선택하세요');
-        if(r.code&&seen.has(lc))errs.push(n+': 같은 호기코드를 두 번 입력했습니다 ('+r.code+')');seen.add(lc);
-        {const ex=(I.U.all||I.U.units).find(u=>String(u.unitCode).toLowerCase()===lc);if(r.code&&ex)errs.push(n+': 호기 마스터에 이미 있는 코드입니다 ('+r.code+(ex.isActive===false?', 비활성':'')+') — 위 표에서 그 호기를 고르거나 다른 코드를 쓰세요');}});
-    if(errs.length){alert('등록할 수 없습니다:\n\n'+errs.join('\n'));return;}
-    if(!confirm('호기 마스터에 '+names.length+'개 호기를 등록합니다.\n\n'+names.map(n=>{const r=I.reg[n];return '· '+n+' → '+r.code+' ('+r.name+') · '+r.division;}).join('\n')+'\n\n계속할까요?'))return;
-    const done=[];
+function dgRowSum(code,map,days){let s=0,sd=0,reg=0;for(let d=1;d<=days;d++){const v=dgVal(code,d,map);if(v===''){s+=24;continue;}reg++;const n=Number(v);if(isFinite(n)){s+=Math.min(24,Math.max(0,n));if(n===0)sd++;}}return {s,sd,reg};}
+function dgRender(){
+    const wrap=document.getElementById('refWrap'),days=dgDays(),map=dgMap(),codes=dgCodes(),y=Number(DG.ym.slice(0,4)),m=Number(DG.ym.slice(4)),dirty=Object.keys(DG.edit).length;
+    const dow=d=>new Date(y,m-1,d).getDay();
+    let head='<th style="position:sticky;left:0;background:#f8fafc;z-index:2;min-width:120px;">호기</th>';
+    for(let d=1;d<=days;d++){const w=dow(d);head+='<th style="text-align:center;padding:4px 1px;min-width:36px;color:'+(w===0?'#dc2626':w===6?'#2563eb':'#475569')+';">'+d+'<div style="font-size:8px;font-weight:400;">'+'일월화수목금토'[w]+'</div></th>';}
+    head+='<th class="r">월 가동h</th><th class="r">운휴일</th><th class="r">등록일</th>';
+    let body='';
+    codes.forEach((c,ci)=>{
+        let tds='';
+        for(let d=1;d<=days;d++){const k=c.code+'|'+d,v=dgVal(c.code,d,map),ed=k in DG.edit,w=dow(d);
+            const bg=ed?'#fef9c3':v==='0'?'#fee2e2':v===''?(w===0||w===6?'#f8fafc':'#fff'):'#ecfdf5';
+            tds+='<td style="padding:1px;"><input data-k="'+purEsc(k)+'" data-ci="'+ci+'" data-d="'+d+'" value="'+purEsc(v)+'" placeholder="24" oninput="dgSet(this)" onpaste="dgPaste(event,this)" style="width:34px;padding:2px 1px;border:1px solid #e2e8f0;border-radius:3px;font-size:10px;text-align:center;background:'+bg+';"></td>';}
+        const r=dgRowSum(c.code,map,days);
+        body+='<tr><td style="position:sticky;left:0;background:#fff;z-index:1;font-weight:700;white-space:nowrap;">'+purEsc(c.name)+' <span style="font-weight:400;color:#94a3b8;">'+purEsc(c.code)+'</span></td>'+tds
+            +'<td class="r" id="dgSum_'+ci+'" style="font-weight:700;">'+pwsN(r.s,1)+'</td><td class="r" id="dgSd_'+ci+'">'+r.sd+'</td><td class="r" id="dgReg_'+ci+'" style="color:'+(r.reg?'#475569':'#b45309')+';">'+(r.reg?r.reg+'/'+days:'미등록')+'</td></tr>';
+    });
+    if(!codes.length)body='<tr><td colspan="'+(days+4)+'" style="text-align:center;color:#94a3b8;padding:14px;">'+purEsc(DG.div)+' 호기가 없습니다 — [기준정보 › 호기 마스터]에 호기를 등록하세요</td></tr>';
+    wrap.innerHTML='<div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">'
+        +'<span style="font-size:11px;color:#64748b;"><b style="color:#4f46e5;">'+purEsc(DG.div)+' · '+pwsYmDot(DG.ym)+'</b> · 칸 = 그날 가동시간(h, 0~24) · <span style="background:#fee2e2;padding:0 4px;border-radius:3px;">0 = 운휴</span> · 빈칸 = 미등록 (24시간 가동으로 계산) · 엑셀 한 줄을 복사해 첫 칸에 붙여넣기 가능</span>'
+        +'<div style="display:flex;gap:5px;flex-wrap:wrap;">'
+        +'<button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="dgFill24()" title="빈칸을 모두 24로 채움 (저장해야 반영)"><i class="fas fa-fill mr-1"></i>빈칸 24 채우기</button>'
+        +'<button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="dgDownload()"><i class="fas fa-file-download mr-1"></i>양식·데이터 다운로드</button>'
+        +'<label class="btn-g" style="font-size:10px;padding:4px 10px;cursor:pointer;margin:0;"><i class="fas fa-file-upload mr-1"></i>엑셀 업로드<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="dgUpload(this)"></label>'
+        +'<button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="DG.edit={};DG.msg=\'\';dgRender()"'+(dirty?'':' disabled')+'><i class="fas fa-undo mr-1"></i>되돌리기</button>'
+        +'<button class="btn-p" id="dgSaveBtn" style="font-size:10px;padding:4px 12px;" onclick="dgSave()"><i class="fas fa-save mr-1"></i>저장'+(dirty?' ('+dirty+'칸)':'')+'</button></div></div>'
+        +(DG.msg?'<div style="padding:8px 16px;font-size:11px;border-bottom:1px solid #f1f5f9;background:#ecfdf5;color:#065f46;line-height:1.6;">'+DG.msg+'</div>':'')
+        +'<div style="overflow:auto;max-height:560px;"><table class="st" style="font-size:11px;white-space:nowrap;"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>'
+        +'<div style="padding:8px 16px;font-size:10px;color:#64748b;border-top:1px solid #f1f5f9;line-height:1.7;"><i class="fas fa-info-circle mr-1"></i>월 가동h = 전력비(가동시간 × 가동kW + 운휴시간 × 운휴kW)와 에너지비(스팀 배분)에 같이 쓰입니다. 전력비는 PS·HL을 합쳐 한전 요금을 계산하므로 한 사업부 가동시간을 바꾸면 다른 사업부 전력비도 바뀝니다.</div>';
+}
+function dgSet(el){DG.edit[el.dataset.k]=el.value.trim();el.style.background='#fef9c3';
+    const ci=Number(el.dataset.ci),c=dgCodes()[ci];if(c){const r=dgRowSum(c.code,dgMap(),dgDays());const a=document.getElementById('dgSum_'+ci),b=document.getElementById('dgSd_'+ci),g=document.getElementById('dgReg_'+ci);if(a)a.textContent=r.s.toLocaleString('ko-KR',{maximumFractionDigits:1});if(b)b.textContent=r.sd;if(g)g.textContent=r.reg?r.reg+'/'+dgDays():'미등록';}
+    const btn=document.getElementById('dgSaveBtn');if(btn)btn.innerHTML='<i class="fas fa-save mr-1"></i>저장 ('+Object.keys(DG.edit).length+'칸)';}
+function dgPaste(ev,el){
+    const t=(ev.clipboardData||window.clipboardData).getData('text');if(!t||!/[\t\n]/.test(t))return;
+    ev.preventDefault();const codes=dgCodes(),days=dgDays(),ci0=Number(el.dataset.ci),d0=Number(el.dataset.d);
+    t.replace(/\r/g,'').split('\n').filter((l,i,a)=>!(i===a.length-1&&l==='')).forEach((line,ri)=>{const c=codes[ci0+ri];if(!c)return;
+        line.split('\t').forEach((v,j)=>{const d=d0+j;if(d>days)return;DG.edit[c.code+'|'+d]=String(v).replace(/,/g,'').trim();});});
+    dgRender();
+}
+function dgFill24(){const map=dgMap(),days=dgDays();let n=0;dgCodes().forEach(c=>{for(let d=1;d<=days;d++)if(dgVal(c.code,d,map)===''){DG.edit[c.code+'|'+d]='24';n++;}});DG.msg=n?'빈칸 '+n+'개를 24로 채웠습니다 — [저장]을 눌러야 반영됩니다':'빈칸이 없습니다';dgRender();}
+async function dgSave(){
+    const map=dgMap(),y=Number(DG.ym.slice(0,4)),m=Number(DG.ym.slice(4)),days=dgDays(),ups=[],dels=[],errs=[];
+    Object.entries(DG.edit).forEach(([k,v])=>{const i=k.lastIndexOf('|'),code=k.slice(0,i),d=Number(k.slice(i+1));if(!(d>=1&&d<=days))return;const o=(map[code]||{})[d];
+        if(v===''){if(o&&o.dailyOpId!=null)dels.push(o.dailyOpId);return;}
+        const n=Number(v);if(!isFinite(n)||n<0||n>24){errs.push(code+' '+d+'일: "'+v+'" — 0~24 숫자를 입력하세요');return;}
+        if(o&&dgOrig(o)===String(n))return;
+        ups.push({division:DG.div,machineCode:code,year:y,month:m,day:d,operationHours:n,isShutdown:n===0,shutdownReason:o?o.shutdownReason||null:null,memo:o?o.memo||null:null});});
+    if(errs.length){alert('저장할 수 없습니다:\n\n'+errs.slice(0,15).join('\n')+(errs.length>15?'\n… 외 '+(errs.length-15)+'건':''));return;}
+    if(!ups.length&&!dels.length){DG.edit={};DG.msg='변경된 값이 없습니다';dgRender();return;}
+    try{if(ups.length)await purSend(API+'/daily-operations/batch','POST',ups);for(const id of dels)await purSend(API+'/daily-operations/'+id,'DELETE');}
+    catch(e){alert('저장 실패: '+e.message);return;}
+    ppInvalidate();await dgLoad();
+    DG.msg='<i class="fas fa-check-circle mr-1"></i>저장했습니다 — 등록·수정 '+ups.length+'칸'+(dels.length?' · 삭제(미등록으로) '+dels.length+'칸':'');dgRender();
+}
+function dgDownload(){
+    const map=dgMap(),days=dgDays(),hd=['호기코드','호기명'];for(let d=1;d<=days;d++)hd.push(d);
+    const aoa=[hd].concat(dgCodes().map(c=>{const r=[c.code,c.name];for(let d=1;d<=days;d++){const v=dgVal(c.code,d,map);r.push(v===''?null:Number(v));}return r;}));
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:12},{wch:16}].concat(Array.from({length:days},()=>({wch:5})));
+    XLSX.utils.book_append_sheet(wb,ws,'일별가동시간');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['설명'],['칸 = 그날 가동시간(시간, 0~24) · 0 = 운휴 · 빈칸 = 미등록(24시간 가동으로 계산)'],['호기코드는 [기준정보 › 호기 마스터] 코드 · 업로드 시 빈칸은 기존 값을 지우지 않습니다']]),'설명');
+    XLSX.writeFile(wb,'일별가동시간_'+DG.div+'_'+DG.ym+'.xlsx');
+}
+async function dgUpload(input){
+    const file=input.files&&input.files[0];input.value='';if(!file)return;
     try{
-        for(const n of names){const r=I.reg[n];
-            await purSend(API+'/units','POST',{unitCode:r.code,unitName:r.name,division:r.division,description:'전력비 이동계획 엑셀 호기 「'+n+'」에서 등록 ('+I.file+')',isActive:true});
-            done.push(n);I.map[n]='U:'+r.code;delete I.reg[n];}
-    }catch(e){alert('등록 실패: '+e.message+(done.length?'\n\n이미 등록됨: '+done.join(', '):''));}
-    try{I.U.all=(await purGet(API+'/units'))||[];I.U.units=I.U.all.filter(u=>u.isActive!==false);}catch(_){}
-    done.forEach(n=>{const c=I.map[n].slice(2);if(!I.U.units.some(u=>u.unitCode===c))I.map[n]='SKIP';});
-    try{await loadMasterOptions();}catch(_){} // 다른 화면의 호기 선택 목록도 갱신
-    pwsRenderImport();
-    if(done.length)alert(done.length+'개 호기를 호기 마스터에 등록하고 연결했습니다. 아래 내용을 확인하고 [가져오기]를 누르세요.');
-}
-function pwsSetMap(ix,val){const I=PWS.imp;if(!I)return;const keys=I.data.lines.concat(['__LAM__']);I.map[keys[ix]]=val;pwsRenderImport();}
-function pwsRenderImport(){
-    const box=document.getElementById('pwsImportRes'),I=PWS.imp;if(!I){box.innerHTML='';return;}
-    if(I.kind==='std'){
-        box.innerHTML='<div style="margin:8px 0;padding:10px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:8px;font-size:11px;"><b>'+purEsc(I.file)+'</b> · 표준 양식 '+I.rows.length+'개 호기 → 새 검토용 버전<div style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;"><label>버전 이름</label><input id="pwsImpName" value="'+purEsc(I.file.replace(/\.xlsx?$/i,''))+'" style="padding:3px 6px;border:1px solid #d1d5db;border-radius:5px;font-size:11px;width:240px;"><label>적용월</label><input id="pwsImpYm" value="'+pwsYmDot(getYm())+'" style="padding:3px 6px;border:1px solid #d1d5db;border-radius:5px;font-size:11px;width:80px;"><button class="btn-p" style="font-size:10px;padding:4px 10px;" onclick="pwsDoImport()">가져오기</button><button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="PWS.imp=null;pwsRenderImport()">취소</button></div></div>';
-        return;
-    }
-    const d=I.data,cur=getYm(),div=getDiv(),U=I.U;const mi=Math.max(0,d.months.findIndex(m=>m.ym===cur));I.mi=I.mi==null?mi:I.mi;const m0=d.months[I.mi];
-    const info=n=>pwsMapInfo(I.map[n],U),lamInfo=pwsMapInfo(I.map['__LAM__'],U);
-    const unmapped=d.lines.filter(n=>!info(n).division);
-    const codes={};d.lines.forEach(n=>{const c=info(n).code;if(c)(codes[c]=codes[c]||[]).push(n);});if(lamInfo.code)(codes[lamInfo.code]=codes[lamInfo.code]||[]).push('라미네이팅');
-    const dup=Object.entries(codes).filter(([c,ns])=>ns.length>1).map(([c,ns])=>c+' ← '+ns.join(', '));
-    const withLam=lamInfo.division===div&&m0.lam!=null&&m0.lam!==0;
-    // 이 사업부 호기만 — 호기코드 = 호기 마스터 코드, 호기명 = 엑셀 호기명(다음 가져오기 때 매칭에 사용)
-    const m=Object.assign({},m0,{lines:m0.lines.filter(l=>info(l.lineCode).division===div).map(l=>{const f=info(l.lineCode);return Object.assign({},l,{lineCode:f.code,lineName:l.lineCode,processName:f.name||l.processName});}),
-        lam:withLam?m0.lam:null,lamCode:lamInfo.code||'라미네이팅'});
-    const mh=m.days*24;
-    const xlsUse=m.lines.reduce((a,l)=>a+(l.use||0),0)+(m.lam||0);   // 엑셀 호기별 전력사용량 합 (이 사업부) — 공장 공통 금액 배부 비율용
-    const share=m0.E>0?xlsUse/m0.E:null;                             // 공장 전체 사용량 중 이 사업부 비율
-    m.share=share;
-    const warns=[];m.lines.forEach(l=>l.warn.forEach(w=>warns.push(l.lineCode+': '+w)));
-    m.lines.filter(l=>(l.refQty||0)>0&&!(l.refRunHours>0)).forEach(l=>warns.push(l.lineCode+': 생산량이 있는데 가동시간이 0 — 생산성을 만들 수 없음'));
-    if(m.O==null)warns.push('전력단가(한전고지서 기준) 열을 찾지 못했습니다 — 단가는 등록하지 않습니다');
-    if(!U.units.length)warns.push('호기 마스터를 불러오지 못했거나 비어 있습니다 — [기준정보 › 호기 마스터]에 호기(코드·이름·사업부)를 먼저 등록하세요');
-    if(unmapped.length)warns.push('호기 마스터와 연결 안 된 엑셀 호기 — 어느 사업부에도 가져오지 않음: '+unmapped.join(', ')+' ([호기 마스터 연결]에서 기존 호기를 고르거나, [호기 마스터에 없는 호기 등록]에서 새로 등록)');
-    if(share==null)warns.push('엑셀 사용량 합계(E열)가 없어 공장 공통 금액(SPC·DR 등)을 나눌 수 없습니다 — 가산·차감은 등록하지 않습니다');
-    const sh=v=>v==null||share==null?null:v*share;
-    const adj=[['SPC지급금','ADD','OTHER',sh(m.SPC),'엑셀 H열 ③ SPC지급금 (에너지K ESS 비용 대금)'],['DR정산금','DEDUCT','SETTLEMENT',sh(m.DR),'엑셀 I열 ④ DR정산금 (신뢰성 수요반응 환급)'],['복합보일러 차감비','DEDUCT','SETTLEMENT',sh(m.BOILER),'엑셀 J열 ⑤ 복합보일러 차감비 (대기전력 × 월 일수 × 단가)'],['삼성보상금(기타)','DEDUCT','OTHER',sh(m.SAMSUNG),'엑셀 K열 ⑥ 기타 보상금 (고객부하차단 계약금 등)']].filter(a=>a[3]!=null&&a[3]!==0);
-    I.adj=adj;I.month=m;
-    // 기준정보 › 호기별 전력 kW (월별) — 이 사업부 호기 × 엑셀 전체 월. 빈칸은 미입력(0으로 바꾸지 않음)
-    I.kwRows=[];d.months.forEach(mm=>mm.lines.forEach(l=>{const f=info(l.lineCode);if(f.division!==div||!f.code)return;if(l.runKw==null&&l.idleKw==null)return;
-        I.kwRows.push({year:Number(mm.ym.substring(0,4)),month:Number(mm.ym.substring(4)),machineCode:f.code,runKw:l.runKw,idleKw:l.idleKw,memo:I.file+' · 05.이동계획 '+mm.label+' · 엑셀 호기 '+l.lineCode});}));
-    let h='<div style="margin:8px 0;padding:10px 12px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:8px;font-size:11px;line-height:1.6;">'
-        +'<div style="font-weight:700;"><i class="fas fa-file-excel text-emerald-600 mr-1"></i>'+purEsc(I.file)+' · 05.이동계획 · 월 '+d.months.length+'개 → <span style="color:#4f46e5;">'+purEsc(div)+'</span> 호기 '+m.lines.length+'개'+(withLam?' + 라미네이팅':'')+' <span style="font-weight:400;color:#64748b;">(사업부는 호기 마스터 기준)</span></div>'
-        +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;"><label>가져올 월</label><select onchange="PWS.imp.mi=Number(this.value);pwsRenderImport()" style="padding:3px 6px;border:1px solid #d1d5db;border-radius:5px;font-size:11px;">'+d.months.map((x,i)=>'<option value="'+i+'"'+(i===I.mi?' selected':'')+'>'+purEsc(x.label)+'</option>').join('')+'</select>'
-        +'<label>버전 이름</label><input id="pwsImpName" value="'+purEsc(pwsYmDot(m.ym)+' '+div+' 전력비 이동계획')+'" style="padding:3px 6px;border:1px solid #d1d5db;border-radius:5px;font-size:11px;width:200px;">'
-        +(m.ym!==cur?'<span style="color:#dc2626;"><i class="fas fa-calendar-times mr-1"></i>상단 기준월('+pwsYmDot(cur)+')과 다른 월입니다 — 단가·가산차감은 '+pwsYmDot(m.ym)+'로 등록됩니다</span>':'')+'</div>'
-        +'<div style="margin-top:6px;"><b><i class="fas fa-link mr-1"></i>호기 마스터 연결</b> <span style="color:#64748b;">엑셀 호기 → [기준정보 › 호기 마스터] 호기코드·사업부 · 사업부 '+purEsc(div)+' 행만 이번에 등록됩니다 · 다른 사업부는 상단 사업부를 바꿔 같은 파일을 다시 가져오세요</span>'
-        +'<div style="overflow-x:auto;margin-top:4px;"><table class="st" style="font-size:10px;white-space:nowrap;background:#fff;"><thead><tr><th>엑셀 호기</th><th>호기 마스터</th><th>사업부</th><th class="r">엑셀 사용량 kWh</th></tr></thead><tbody>'
-        +d.lines.concat(['__LAM__']).map((n,ix)=>{const isLam=n==='__LAM__',f=isLam?lamInfo:info(n),use=isLam?m0.lam:(m0.lines.find(l=>l.lineCode===n)||{}).use;const cur=I.map[n];
-            const opts=(isLam?['FIX:PS','FIX:HL'].map(v=>'<option value="'+v+'"'+(cur===v?' selected':'')+'>고정 사용량 → '+v.slice(4)+' (호기 아님)</option>').join(''):'')
-                +U.units.map(u=>'<option value="U:'+purEsc(u.unitCode)+'"'+(cur==='U:'+u.unitCode?' selected':'')+'>'+purEsc(u.unitCode)+' ('+purEsc(u.unitName)+') · '+purEsc(u.division)+'</option>').join('')
-                +'<option value="SKIP"'+(cur==='SKIP'?' selected':'')+'>(가져오지 않음)</option>';
-            return '<tr'+(f.division===div?' style="background:#eef2ff;"':'')+'><td style="font-weight:700;">'+(isLam?'라미네이팅':purEsc(n))+'</td><td><select onchange="pwsSetMap('+ix+',this.value)" style="padding:2px 4px;border:1px solid '+(f.division?'#d1d5db':'#fca5a5')+';border-radius:4px;font-size:10px;">'+opts+'</select></td><td>'+(f.division?'<b'+(f.division===div?' style="color:#4f46e5;"':'')+'>'+purEsc(f.division)+'</b>':'<span style="color:#dc2626;">미연결</span>')+'</td><td class="r">'+pwsN(use)+'</td></tr>';}).join('')
-        +'</tbody></table></div></div>'
-        +(unmapped.length?pwsRegHtml(unmapped,div):'')
-        +'<div style="margin-top:4px;">공장 전체 사용량(E열) '+pwsN(m0.E)+' kWh 중 '+purEsc(div)+' <b>'+(share!=null?(share*100).toFixed(2)+'%':'-')+'</b> <span style="color:#64748b;">— SPC·DR·복합보일러·삼성보상금(공장 공통 금액)을 이 비율로 나눕니다</span></div>'
-        +'<div style="overflow-x:auto;margin-top:6px;"><table class="st" style="font-size:10px;white-space:nowrap;background:#fff;"><thead><tr><th>호기</th><th class="r">생산량</th><th class="r">가동h</th><th class="r">생산성(/일, 역산)</th><th class="r">가동kW</th><th class="r">운휴kW</th><th class="r">고정kWh</th></tr></thead><tbody>'
-        +m.lines.map(l=>'<tr><td style="font-weight:700;">'+purEsc(l.lineCode)+' <span style="font-weight:400;color:#94a3b8;">'+purEsc(l.lineName)+'</span></td><td class="r">'+pwsN(l.refQty)+' '+l.prodUnit+'</td><td class="r">'+pwsN(l.refRunHours,1)+'</td><td class="r">'+(l.productivityValue!=null?pwsN(l.productivityValue,2)+' '+l.productivityUnit:'-')+'</td><td class="r">'+pwsN(l.runKw,2)+'</td><td class="r">'+pwsN(l.idleKw,2)+'</td><td class="r">'+pwsN(l.fixedKwh)+'</td></tr>').join('')
-        +(withLam?'<tr><td style="font-weight:700;">'+purEsc(m.lamCode)+' <span style="font-weight:400;color:#94a3b8;">라미네이팅</span></td><td colspan="5" style="color:#94a3b8;">생산과 무관한 월 고정 사용량</td><td class="r">'+pwsN(m.lam)+'</td></tr>':'')+'</tbody></table></div>'
-        +'<div style="margin-top:6px;"><b>같이 등록할 값 ('+pwsYmDot(m.ym)+' · '+getDiv()+')</b><br>· 월 평균단가: '+(m.O!=null?pwsN(m.O,4)+' 원/kWh (O열 한전 고지서 기준 = (모고객 요금 + ESS 요금) ÷ 사용량)':'없음')
-        +'<br>· 기타 가산·차감 (공장 금액 × '+purEsc(div)+' 사용량 비율 '+(share!=null?(share*100).toFixed(2)+'%':'-')+'): '+(adj.length?adj.map(a=>a[0]+' '+(a[1]==='ADD'?'+':'−')+pwsN(Math.abs(a[3]))).join(' / '):'없음')+' <span style="color:#64748b;">(같은 이름 항목이 있으면 덮어씀)</span></div>'
-        +(warns.length?'<div style="color:#b45309;margin-top:4px;">'+warns.map(w=>'<div><i class="fas fa-exclamation-triangle mr-1"></i>'+purEsc(w)+'</div>').join('')+'</div>':'')
-        +(dup.length?'<div style="color:#dc2626;margin-top:4px;font-weight:700;"><i class="fas fa-times-circle mr-1"></i>같은 호기 마스터 코드에 엑셀 호기가 여러 개 연결됨 — 가져올 수 없습니다: '+purEsc(dup.join(' / '))+'</div>':'')
-        +(!m.lines.length&&!withLam?'<div style="color:#dc2626;margin-top:4px;font-weight:700;"><i class="fas fa-times-circle mr-1"></i>'+purEsc(div)+' 사업부에 연결된 엑셀 호기가 없습니다</div>':'')
-        +'<div style="color:#64748b;margin-top:4px;"><i class="fas fa-info-circle mr-1"></i>호기코드는 호기 마스터 코드로 등록됩니다 (생산계획 생산량과 자동 연결). 연결 결과는 다음 달 가져올 때 그대로 다시 씁니다. 가져온 기준정보는 <b>검토용(미승인)</b>으로 시작합니다.</div>'
-        +'<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;"><label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="pwsImpPrice" '+(m.O!=null?'checked':'disabled')+'> 단가 등록</label><label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="pwsImpAdj" '+(adj.length?'checked':'disabled')+'> 가산·차감 등록</label><label style="display:flex;align-items:center;gap:4px;" title="[기준정보 › 호기별 전력 kW]에 엑셀 전체 월의 가동·운휴 kW를 등록 (같은 연도·월·호기는 덮어씀)"><input type="checkbox" id="pwsImpKw" '+(I.kwRows.length?'checked':'disabled')+'> 호기별 전력 kW 등록 (월 '+d.months.length+'개 × 호기, '+I.kwRows.length+'건)</label>'
-        +'<button class="btn-p" style="font-size:10px;padding:4px 12px;margin-left:auto;'+(dup.length||(!m.lines.length&&!withLam)?'opacity:.5;':'')+'" onclick="pwsDoImport()"'+(dup.length||(!m.lines.length&&!withLam)?' disabled':'')+'><i class="fas fa-check mr-1"></i>가져오기</button><button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="PWS.imp=null;pwsRenderImport()">취소</button></div></div>';
-    box.innerHTML=h;
-}
-// 적용 kW 출처 — MONTH=[기준정보 › 호기별 전력 kW] 계산월 값 / VERSION=전력 기준정보 버전 값 / OVERRIDE=화면 임시 변경
-const PWS_KW_SRC={MONTH:['월별','#dcfce7','#15803d','기준정보 › 호기별 전력 kW (계산월)'],VERSION:['버전','#f1f5f9','#64748b','전력 기준정보 버전 값 (월별 kW 없음)'],OVERRIDE:['임시','#fef3c7','#b45309','화면 임시 변경 (이 계산만)']};
-function pwsKwBadge(i,k){if(!i||!i[k+'KwSource'])return '';const x=PWS_KW_SRC[i[k+'KwSource']];if(!x)return '';return ' <span style="font-size:8px;padding:0 4px;border-radius:4px;background:'+x[1]+';color:'+x[2]+';">'+x[0]+'</span>';}
-function pwsKwTip(i,k){if(!i||!i[k+'KwSource'])return '';const x=PWS_KW_SRC[i[k+'KwSource']]||['','','',''];return purEsc((k==='run'?'가동':'운휴')+' kW '+(i[k+'KwApplied']!=null?pwsN(i[k+'KwApplied'],2):'미입력')+' — '+x[3]);}
-async function pwsDoImport(){
-    const I=PWS.imp;if(!I)return;const name=(document.getElementById('pwsImpName')||{}).value||'';
-    const box=document.getElementById('pwsImportRes');const done=[];
-    try{
-        if(I.kind==='std'){
-            {const us=UNIT_OPTIONS.map(u=>String(u.unitCode).toLowerCase());const no=I.rows.map(r=>r.lineCode).filter(c=>c&&!us.includes(String(c).toLowerCase()));
-                if(no.length&&!confirm(getDiv()+' 호기 마스터에 없는 호기코드: '+no.join(', ')+'\n(고정 사용량 행이면 괜찮습니다. 호기라면 생산계획 생산량이 연결되지 않습니다)\n계속 가져올까요?'))return;}
-            const r=await purSend(PWS_API+'/versions/import','POST',{division:getDiv(),versionName:name,applyYm:(document.getElementById('pwsImpYm')||{}).value||null,sourceFile:I.file,lines:I.rows});
-            if(!r.ok){box.innerHTML='<div style="margin:8px 0;padding:10px;border:1px solid #fecaca;background:#fef2f2;border-radius:8px;font-size:11px;color:#dc2626;"><b>가져오지 못했습니다</b> (아무것도 저장 안 됨)'+(r.errors||[]).map(e=>'<div>· '+purEsc(e)+'</div>').join('')+'</div>';return;}
-            done.push('기준정보 '+r.lineCount+'개 호기');PWS.editVid=r.version.versionId;
-        }else{
-            const m=I.month,lines=m.lines.map((l,i)=>({row:i+1,lineCode:l.lineCode,lineName:l.lineName,processName:l.processName,prodUnit:l.prodUnit,productivityValue:l.productivityValue,productivityBasis:l.productivityBasis,productivityUnit:l.productivityUnit,dayBasisHours:l.dayBasisHours,runKw:l.runKw,idleKw:l.idleKw,fixedKwh:l.fixedKwh,fixedNote:l.fixedKwh!=null?'엑셀 05.이동계획 호기 사용량 − (가동h×가동kW + 운휴h×운휴kW) — 유틸리티 배분·라미네이팅 분리 등':null,refQty:l.refQty,refRunHours:l.refRunHours,sourceNote:I.file+' · '+m.label+(l.productivityValue!=null?' · 생산성 = 생산량 ÷ (가동h ÷ 24) 역산':'')}));
-            if(m.lam!=null&&m.lam!==0)lines.push({row:lines.length+1,lineCode:m.lamCode,lineName:'라미네이팅',processName:'라미네이팅',prodUnit:'ea',runKw:0,idleKw:0,fixedKwh:m.lam,fixedNote:'엑셀 05.이동계획 라미네이팅 월 전력사용량',refQty:0,refRunHours:0,sourceNote:I.file+' · '+m.label});
-            const r=await purSend(PWS_API+'/versions/import','POST',{division:getDiv(),versionName:name,applyYm:m.ym,sourceFile:I.file,memo:'05.이동계획 '+m.label+' · '+getDiv()+' 호기만(호기 마스터 기준) · 공장 사용량 중 '+(m.share!=null?(m.share*100).toFixed(2)+'%':'-')+' · 공장 회계비용 '+Math.round(m.N||0).toLocaleString('ko-KR')+'원',lines});
-            if(!r.ok){box.innerHTML='<div style="margin:8px 0;padding:10px;border:1px solid #fecaca;background:#fef2f2;border-radius:8px;font-size:11px;color:#dc2626;"><b>가져오지 못했습니다</b> (아무것도 저장 안 됨)'+(r.errors||[]).map(e=>'<div>· '+purEsc(e)+'</div>').join('')+'</div>';return;}
-            done.push('기준정보 '+r.lineCount+'개 호기 (검토용)');PWS.editVid=r.version.versionId;
-            if(document.getElementById('pwsImpPrice')?.checked&&m.O!=null){
-                await purSend(PWS_API+'/prices','POST',{division:getDiv(),ym:m.ym,priceKrwPerKwh:m.O,vatIncludedYn:'N',baseFeeIncludedYn:'Y',essIncludedYn:'Y',settlementIncludedYn:'N',scopeDesc:'엑셀 05.이동계획 O열 = (한전 모고객 요금 F + ESS 요금 G) ÷ 사용량 E — 기본요금·부하별 요금·역률·전력기금·ESS 요금 포함, 부가세 별도, SPC·DR·복합보일러·기타보상금 별도(가산·차감)',memo:I.file+' · '+m.label});
-                done.push('단가 '+pwsN(m.O,2)+'원/kWh');
-            }
-            if(document.getElementById('pwsImpKw')?.checked&&I.kwRows&&I.kwRows.length){
-                const kr=await purSend(API+'/pw-line-kws/bulk','POST',{division:getDiv(),rows:I.kwRows});
-                done.push('호기별 전력 kW '+(kr&&kr.saved!=null?kr.saved:I.kwRows.length)+'건'+(kr&&kr.overwritten?' (덮어씀 '+kr.overwritten+')':''));
-            }
-            if(document.getElementById('pwsImpAdj')?.checked&&I.adj.length){
-                const ex=await purGet(PWS_API+'/adjusts?division='+getDiv()+'&ym='+m.ym)||[];
-                for(const a of I.adj){
-                    const amt=Math.abs(a[3]),dir=a[3]<0?(a[1]==='ADD'?'DEDUCT':'ADD'):a[1];
-                    const body={division:getDiv(),ym:m.ym,itemName:a[0],direction:dir,amountKrw:Math.round(amt),category:a[2],vatIncludedYn:'N',memo:a[4]+' × '+getDiv()+' 사용량 비율 '+(m.share*100).toFixed(4)+'% · '+I.file+' '+m.label};
-                    const same=ex.find(x=>x.itemName===a[0]);
-                    await purSend(PWS_API+'/adjusts'+(same?'/'+same.adjustId:''),same?'PUT':'POST',body);
-                }
-                done.push('가산·차감 '+I.adj.length+'건');
-            }
-        }
-    }catch(e){box.innerHTML='<div style="margin:8px 0;padding:10px;border:1px solid #fecaca;background:#fef2f2;border-radius:8px;font-size:11px;color:#dc2626;">가져오기 실패: '+purEsc(e.message)+(done.length?'<div>이미 저장됨: '+purEsc(done.join(', '))+'</div>':'')+'</div>';return;}
-    PWS.imp=null;box.innerHTML='<div style="margin:8px 0;padding:8px 10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;font-size:11px;color:#15803d;"><i class="fas fa-check-circle mr-1"></i>가져왔습니다: '+purEsc(done.join(' · '))+' — 아래 호기 값을 현업과 확인한 뒤 [승인]하세요</div>';
-    pwsLoadVersions(false);
+        const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+        const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+        const hr=A.findIndex(r=>(r||[]).some(c=>pwsCell(c)==='호기코드'));if(hr<0)throw new Error('"호기코드" 머리글이 있는 행을 찾지 못했습니다 — [양식·데이터 다운로드] 양식을 사용하세요');
+        const H=A[hr],cc=H.findIndex(c=>pwsCell(c)==='호기코드'),days=dgDays(),dayCol={};
+        H.forEach((c,i)=>{const n=pwsNum(c);if(n!=null&&Number.isInteger(n)&&n>=1&&n<=days)dayCol[n]=i;});
+        if(!Object.keys(dayCol).length)throw new Error('일자(1~'+days+') 머리글을 찾지 못했습니다');
+        const known=new Set(dgCodes().map(c=>c.code.toLowerCase())),unknown=[],bad=[];let n=0;
+        A.slice(hr+1).forEach((r,ri)=>{const code=pwsCell((r||[])[cc]);if(!code)return;
+            const k0=dgCodes().find(c=>c.code.toLowerCase()===code.toLowerCase());const mc=k0?k0.code:code;if(!known.has(code.toLowerCase()))unknown.push(code);
+            Object.entries(dayCol).forEach(([d,i])=>{const v=r[i];if(v==null||pwsCell(v)==='')return;const x=pwsNum(v);if(x==null||x<0||x>24){bad.push(code+' '+d+'일('+v+')');return;}DG.edit[mc+'|'+d]=String(x);n++;});});
+        DG.msg='<i class="fas fa-file-excel mr-1"></i><b>'+purEsc(file.name)+'</b> · '+n+'칸을 표에 채웠습니다 (노란 칸) — 확인 후 <b>[저장]</b>을 누르세요 · 엑셀 빈칸은 기존 값 유지'
+            +(unknown.length?'<br><span style="color:#b45309;">호기 마스터에 없는 호기코드: '+purEsc([...new Set(unknown)].join(', '))+'</span>':'')
+            +(bad.length?'<br><span style="color:#dc2626;">0~24 숫자가 아니어서 건너뜀: '+purEsc(bad.slice(0,10).join(', '))+(bad.length>10?' 외 '+(bad.length-10)+'건':'')+'</span>':'');
+        dgRender();
+    }catch(e){alert('엑셀 업로드 실패: '+e.message);}
 }
 
 </script>
