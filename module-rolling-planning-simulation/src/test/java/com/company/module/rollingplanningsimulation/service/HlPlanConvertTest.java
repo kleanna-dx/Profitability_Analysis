@@ -79,4 +79,11 @@ class HlPlanConvertTest {
         assertEquals(0, d("1").compareTo(p.totalTon()));
         assertTrue(p.warnings().stream().anyMatch(w -> w.contains("기저귀 1호기")), p.warnings().toString());
     }
+
+    @Test void eaByMachine_summedPerMachine_evenWithoutWeight() {
+        var p = PowerSimService.convertHlPlan(List.of(row("가공 3호기", "M1", "롤", "1000"), row("RP3", "M9", "롤", "500"), row("기저귀 1호기", "M1", "기저귀", "9000")),
+                Map.of("M1", d("0.1")), Map.of(), true);
+        assertEquals(0, d("1500").compareTo(p.eaByMachine().get("RP3")));
+        assertEquals(1, p.eaByMachine().size());
+    }
 }

@@ -412,7 +412,7 @@ public class HlSalesService {
                 String key = r.getMaterialCode().trim().toUpperCase(Locale.ROOT);
                 if (!kg.containsKey(key)) miss.add(r.getMaterialCode() + (issue.containsKey(key) ? "(" + issue.get(key) + ")" : "(미등록)"));
             }
-            if (!miss.isEmpty()) warnings.add("1EA 중량을 구할 수 없는 자재 " + miss.size() + "건은 전력비·에너지비에 0톤으로 계산됩니다: "
+            if (!miss.isEmpty()) warnings.add("1EA 중량을 구할 수 없는 자재 " + miss.size() + "건은 에너지비(스팀) 톤 환산에서 0톤으로 계산됩니다 (전력비는 EA 기준이라 영향 없음): "
                     + String.join(", ", miss) + " — [STEP1 › 기준정보 관리 › HL 자재 마스터]에 등록하세요");
         } catch (org.springframework.dao.DataAccessException e) {
             warnings.add("HL 자재 마스터 테이블(rpsim_hl_material_master)을 읽지 못했습니다 — 테이블을 만들었는지 확인하세요");
