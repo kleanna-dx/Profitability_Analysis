@@ -43,7 +43,7 @@ public class HlSalesService {
     private final HlMaterialMasterRepository materialRepo;
     private final AuditSupport auditSupport;
 
-    static final String[] UK_PLAN = {"ym", "salesTeam", "customerCode", "materialCode"};
+    static final String[] UK_PLAN = {"ym", "salesTeam", "site", "customer7", "materialCode"};
     static final String[] UK_EXPENSE = {"ym", "customerCode"};
     static final String[] UK_PROD = {"ym", "machine", "materialCode"};
     static final List<String> CLOSE_TYPES = List.of(HlSalesClose.SALES, HlSalesClose.EXPENSE, HlSalesClose.PRODUCTION);
@@ -120,7 +120,10 @@ public class HlSalesService {
         return (no != null ? no + "행" : (i + 1) + "번째 행") + ": ";
     }
 
-    /** 판매계획 행 검사 */
+    /**
+     * 판매계획 행 검사 — 필수: 사업장·고객7·자재코드·판매수량(BAG)·총매출판가(BAG당). 장려금%는 0~100 (비어 있으면 0).
+     * 같은 사업장·고객7·자재코드가 두 줄이면 오류 (팀·년월은 화면에서 고른 값)
+     */
     public static Checked<HlSalesPlan> checkPlans(String ym, String team, List<Map<String, Object>> rows) {
         List<String> errors = new ArrayList<>();
         List<HlSalesPlan> out = new ArrayList<>();
@@ -131,23 +134,27 @@ public class HlSalesService {
             String at = rowAt(r, i);
             int before = errors.size();
             checkScope(r, ym, team, at, errors);
-            String cust = maxLen(r.get("customerCode"), 30, "거래처코드", at, errors);
+            String site = maxLen(r.get("site"), 100, "사업장", at, errors);
+            String cust = maxLen(r.get("customer7"), 200, "고객7", at, errors);
             String mat = maxLen(r.get("materialCode"), 50, "자재코드", at, errors);
-            if (str(r.get("customerCode")) == null) errors.add(at + "거래처코드를 입력하세요");
+            if (str(r.get("site")) == null) errors.add(at + "사업장을 입력하세요");
+            if (str(r.get("customer7")) == null) errors.add(at + "고객7을 입력하세요");
             if (str(r.get("materialCode")) == null) errors.add(at + "자재코드를 입력하세요");
-            String custName = maxLen(r.get("customerName"), 200, "거래처명", at, errors);
-            String cat = maxLen(r.get("category"), 100, "카테고리", at, errors);
-            String note = maxLen(r.get("note"), 500, "비고", at, errors);
-            BigDecimal qty = nonNegative(r.get("boxQty"), "BOX 수량", at, errors, true);
-            BigDecimal price = nonNegative(r.get("boxPrice"), "BOX당 단가", at, errors, true);
-            if (cust != null && mat != null) {
-                String key = cust + "|" + mat;
+            String cat = maxLen(r.get("category"), 100, "카테고리구분", at, errors);
+            String matName = maxLen(r.get("materialName"), 200, "자재명", at, errors);
+            BigDecimal qty = nonNegative(r.get("bagQty"), "판매수량(BAG)", at, errors, true);
+            BigDecimal price = nonNegative(r.get("bagPrice"), "총매출판가", at, errors, true);
+            BigDecimal pct = nonNegative(r.get("incentivePct"), "장려금%", at, errors, false);
+            if (pct != null && pct.compareTo(BigDecimal.valueOf(100)) > 0)
+                errors.add(at + "장려금%는 0~100 사이입니다 (5% → 5): " + pct.stripTrailingZeros().toPlainString());
+            if (site != null && cust != null && mat != null) {
+                String key = site + "|" + cust + "|" + mat;
                 String prev = seen.putIfAbsent(key, at);
-                if (prev != null) errors.add(at + "거래처 " + cust + " · 자재 " + mat + " 가 " + prev.replace(": ", "") + "과 중복입니다");
+                if (prev != null) errors.add(at + "사업장 " + site + " · 고객7 " + cust + " · 자재 " + mat + " 가 " + prev.replace(": ", "") + "과 중복입니다");
             }
             if (errors.size() == before)
-                out.add(HlSalesPlan.builder().ym(ym).salesTeam(team).customerCode(cust).customerName(custName)
-                        .category(cat).materialCode(mat).boxQty(qty).boxPrice(price).note(note).build());
+                out.add(HlSalesPlan.builder().ym(ym).salesTeam(team).site(site).customer7(cust).category(cat)
+                        .materialCode(mat).materialName(matName).bagQty(qty).bagPrice(price).incentivePct(pct).build());
         }
         return new Checked<>(out, errors);
     }
@@ -214,7 +221,7 @@ public class HlSalesService {
         }
         if (close) {
             if (c.closed()) throw new IllegalStateException(HlSalesClose.PRODUCTION.equals(type) ? "이미 확정되었습니다" : "이미 마감되었습니다");
-            if (HlSalesClose.SALES.equals(type) && planRepo.findByYmAndSalesTeamOrderByCustomerCodeAscMaterialCodeAsc(ym, team).isEmpty())
+            if (HlSalesClose.SALES.equals(type) && planRepo.findByYmAndSalesTeamOrderBySiteAscCustomer7AscMaterialCodeAsc(ym, team).isEmpty())
                 throw new IllegalStateException("판매계획이 한 건도 없어 마감할 수 없습니다");
             if (HlSalesClose.EXPENSE.equals(type) && expenseRepo.findByYmOrderByCustomerCodeAsc(ym).isEmpty())
                 throw new IllegalStateException("장려금·마케팅비가 한 건도 없어 마감할 수 없습니다");
@@ -237,8 +244,8 @@ public class HlSalesService {
     public List<HlSalesPlan> plans(Object ymRaw, Object teamRaw) {
         String ym = requireYm(ymRaw);
         String team = str(teamRaw);
-        return team == null ? planRepo.findByYmOrderBySalesTeamAscCustomerCodeAscMaterialCodeAsc(ym)
-                : planRepo.findByYmAndSalesTeamOrderByCustomerCodeAscMaterialCodeAsc(ym, team);
+        return team == null ? planRepo.findByYmOrderBySalesTeamAscSiteAscCustomer7AscMaterialCodeAsc(ym)
+                : planRepo.findByYmAndSalesTeamOrderBySiteAscCustomer7AscMaterialCodeAsc(ym, team);
     }
 
     /** 화면에서 한 행 등록(id=null) 또는 수정 */
@@ -274,16 +281,19 @@ public class HlSalesService {
         if (c.rows().isEmpty()) { res.put("ok", false); res.put("errors", List.of("올릴 행이 없습니다")); return res; }
 
         Set<String> keep = new HashSet<>();
-        for (HlSalesPlan p : c.rows()) { auditSupport.upsert(planRepo, p, UK_PLAN); keep.add(p.getCustomerCode() + "|" + p.getMaterialCode()); }
+        for (HlSalesPlan p : c.rows()) { auditSupport.upsert(planRepo, p, UK_PLAN); keep.add(planKey(p)); }
         int removed = 0;
-        for (HlSalesPlan old : planRepo.findByYmAndSalesTeamOrderByCustomerCodeAscMaterialCodeAsc(ym, team))
-            if (!keep.contains(old.getCustomerCode() + "|" + old.getMaterialCode())) { auditSupport.softDelete(planRepo, old.getPlanId()); removed++; }
+        for (HlSalesPlan old : planRepo.findByYmAndSalesTeamOrderBySiteAscCustomer7AscMaterialCodeAsc(ym, team))
+            if (!keep.contains(planKey(old))) { auditSupport.softDelete(planRepo, old.getPlanId()); removed++; }
         res.put("ok", true);
         res.put("saved", c.rows().size());
         res.put("removed", removed);
+        res.put("grossSales", c.rows().stream().map(HlSalesPlan::getGrossSales).reduce(BigDecimal.ZERO, BigDecimal::add));
         res.put("netSales", c.rows().stream().map(HlSalesPlan::getNetSales).reduce(BigDecimal.ZERO, BigDecimal::add));
         return res;
     }
+
+    static String planKey(HlSalesPlan p) { return p.getSite() + "|" + p.getCustomer7() + "|" + p.getMaterialCode(); }
 
     // ================================================================ 장려금·마케팅비
 
@@ -474,22 +484,27 @@ public class HlSalesService {
     /** 년월 요약 — 순매출·장려금·마케팅비(년월 전체), 영업팀별 순매출(판매계획 마감 여부 포함)·카테고리별 */
     public Map<String, Object> summary(Object ymRaw) {
         String ym = requireYm(ymRaw);
-        List<HlSalesPlan> ps = planRepo.findByYmOrderBySalesTeamAscCustomerCodeAscMaterialCodeAsc(ym);
+        List<HlSalesPlan> ps = planRepo.findByYmOrderBySalesTeamAscSiteAscCustomer7AscMaterialCodeAsc(ym);
         List<HlCustomerExpense> es = expenseRepo.findByYmOrderByCustomerCodeAsc(ym);
         return summarize(ym, ps, es, closeRepo.findByYmOrderBySalesTeamAsc(ym));
     }
 
+    /**
+     * 요약 — 판매계획: BAG 수량·총매출·판매 장려금(장려금%)·순매출 / STEP2 장려금·마케팅비(판매 무관)
+     * netAfter = 순매출 − 장려금(판매 무관) − 마케팅비
+     */
     static Map<String, Object> summarize(String ym, List<HlSalesPlan> ps, List<HlCustomerExpense> es, List<HlSalesClose> closes) {
         Map<String, Map<String, Object>> byTeam = new TreeMap<>();
         Map<String, Map<String, Object>> byCat = new TreeMap<>();
-        BigDecimal box = BigDecimal.ZERO, net = BigDecimal.ZERO, inc = BigDecimal.ZERO, mkt = BigDecimal.ZERO;
+        BigDecimal bag = BigDecimal.ZERO, gross = BigDecimal.ZERO, sInc = BigDecimal.ZERO, net = BigDecimal.ZERO, inc = BigDecimal.ZERO, mkt = BigDecimal.ZERO;
         for (HlSalesPlan p : ps) {
-            box = box.add(p.getBoxQty()); net = net.add(p.getNetSales());
-            add(team(byTeam, p.getSalesTeam()), "boxQty", p.getBoxQty());
-            add(team(byTeam, p.getSalesTeam()), "netSales", p.getNetSales());
+            bag = bag.add(p.getBagQty()); gross = gross.add(p.getGrossSales()); sInc = sInc.add(p.getIncentiveAmt()); net = net.add(p.getNetSales());
+            Map<String, Object> t = team(byTeam, p.getSalesTeam());
+            add(t, "bagQty", p.getBagQty()); add(t, "grossSales", p.getGrossSales()); add(t, "salesIncentiveAmt", p.getIncentiveAmt()); add(t, "netSales", p.getNetSales());
             String cat = p.getCategory() == null ? "(미입력)" : p.getCategory();
-            Map<String, Object> c = byCat.computeIfAbsent(cat, k -> { Map<String, Object> m = new LinkedHashMap<>(); m.put("category", k); m.put("boxQty", BigDecimal.ZERO); m.put("netSales", BigDecimal.ZERO); return m; });
-            add(c, "boxQty", p.getBoxQty()); add(c, "netSales", p.getNetSales());
+            Map<String, Object> c = byCat.computeIfAbsent(cat, k -> { Map<String, Object> m = new LinkedHashMap<>(); m.put("category", k);
+                m.put("bagQty", BigDecimal.ZERO); m.put("grossSales", BigDecimal.ZERO); m.put("salesIncentiveAmt", BigDecimal.ZERO); m.put("netSales", BigDecimal.ZERO); return m; });
+            add(c, "bagQty", p.getBagQty()); add(c, "grossSales", p.getGrossSales()); add(c, "salesIncentiveAmt", p.getIncentiveAmt()); add(c, "netSales", p.getNetSales());
         }
         for (HlCustomerExpense e : es) { inc = inc.add(e.getIncentiveAmt()); mkt = mkt.add(e.getMarketingAmt()); }
         boolean expenseClosed = false;
@@ -500,7 +515,9 @@ public class HlSalesService {
         }
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("ym", ym);
-        r.put("boxQty", box);
+        r.put("bagQty", bag);
+        r.put("grossSales", gross);
+        r.put("salesIncentiveAmt", sInc);
         r.put("netSales", net);
         r.put("incentiveAmt", inc);
         r.put("marketingAmt", mkt);
@@ -517,7 +534,7 @@ public class HlSalesService {
         return byTeam.computeIfAbsent(t, k -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("salesTeam", k);
-            for (String f : List.of("boxQty", "netSales")) m.put(f, BigDecimal.ZERO);
+            for (String f : List.of("bagQty", "grossSales", "salesIncentiveAmt", "netSales")) m.put(f, BigDecimal.ZERO);
             m.put("salesClosed", false);
             return m;
         });

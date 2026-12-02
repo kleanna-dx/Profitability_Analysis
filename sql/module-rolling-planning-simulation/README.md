@@ -77,6 +77,9 @@
 37_hl_material_master.sql                         -- HL 자재 마스터 (SAP 양식) + 이전 rpsim_hl_material_conv 삭제
 38_alter_hl_customer_expense_drop_sales_team.sql  -- 이전 버전으로 만든 HL 장려금 테이블의 SALES_TEAM 삭제
 39_update_boiler_division_plant.sql               -- 보일러 기준정보 PS → PLANT (공장 공통) 전환
+40_power_month_basis.sql                          -- 월 전력 기준정보 + 호기별 전력 kW 생산량 단위(PROD_UNIT)
+41_sales_price.sql                                -- PS 판매단가 (STEP5 돈의 흐름 매출)
+42_hl_sales_plan_new_form.sql                     -- HL 판매계획 새 양식 (팀·사업장·고객7·BAG·총매출판가·장려금%) — 기존 HL 판매계획 삭제 후 재업로드
 ```
 
 - 29 ~ 39 는 여러 번 실행해도 안전합니다 (IF NOT EXISTS / IF EXISTS).
