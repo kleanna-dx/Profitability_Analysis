@@ -15,8 +15,9 @@ import java.util.*;
  * 전월 = 전월 <b>계획</b>으로 같은 계산을 다시 돌린 값 (실적 아님). 저장하지 않음.
  *
  * <ul>
- *   <li>매출액: PS = 판매계획 판매량(톤) × 판매단가(원/톤) / HL = 판매계획 BOX 수량 × BOX 단가</li>
- *   <li>장려금·마케팅비: HL 거래처별 장려금·마케팅비 (PS 없음)</li>
+ *   <li>매출액: PS = 판매계획 판매량(톤) × 판매단가(원/톤) / HL = 총매출 (판매수량 BAG × 총매출판가)</li>
+ *   <li>판매 장려금: HL 판매계획 총매출 × 장려금% (PS 없음)</li>
+ *   <li>장려금·마케팅비(판매 무관): HL STEP2 장려금·마케팅비 (PS 없음)</li>
  *   <li>원·부재료비: PS = 계획 생산량 × 원단위 (P/L 시뮬레이터와 같은 계산) / HL = 연결 전 (0 + 경고)</li>
  *   <li>전력비: 공장 통합 전력비(엑셀 방식)의 사업부 회계비용 · 에너지비: 공장 통합 스팀 배분의 사업부 몫</li>
  * </ul>
@@ -56,7 +57,7 @@ public class ResultFlowService {
         res.put("bridge", r.bridge());
         res.put("warnings", curW);
         res.put("prevWarnings", prevW);
-        res.put("notice", "전월 = " + dot(prevYm) + " 계획으로 같은 계산을 다시 한 값입니다 (실적 아님). 한계이익 = 매출 − 장려금·마케팅 − 원·부재료 − 전력 − 에너지 "
+        res.put("notice", "전월 = " + dot(prevYm) + " 계획으로 같은 계산을 다시 한 값입니다 (실적 아님). 한계이익 = 매출 − 판매 장려금 − 장려금·마케팅(판매 무관) − 원·부재료 − 전력 − 에너지 "
                 + "(인건비·감가상각·물류비 등 고정비는 아직 연결 전).");
         return res;
     }
@@ -74,14 +75,15 @@ public class ResultFlowService {
     /** 한 달 값 모으기 — 항목별로 실패해도 0 + 경고로 계속 */
     Month month(String ym, String div, List<String> w, Map<String, Object> info) {
         String t = dot(ym) + " " + div + " ";
-        BigDecimal revenue = BigDecimal.ZERO, incentive = BigDecimal.ZERO, marketing = BigDecimal.ZERO, qty = BigDecimal.ZERO;
+        BigDecimal revenue = BigDecimal.ZERO, salesInc = BigDecimal.ZERO, incentive = BigDecimal.ZERO, marketing = BigDecimal.ZERO, qty = BigDecimal.ZERO;
         BigDecimal material = BigDecimal.ZERO, sub = BigDecimal.ZERO, power = BigDecimal.ZERO, energy = BigDecimal.ZERO;
         boolean hl = "HL".equals(div);
         // ── 매출
         try {
             if (hl) {
                 Map<String, Object> s = hlSales.summary(ym);
-                revenue = bd(s.get("netSales")); incentive = bd(s.get("incentiveAmt")); marketing = bd(s.get("marketingAmt")); qty = bd(s.get("boxQty"));
+                revenue = bd(s.get("grossSales")); salesInc = bd(s.get("salesIncentiveAmt"));
+                incentive = bd(s.get("incentiveAmt")); marketing = bd(s.get("marketingAmt")); qty = bd(s.get("bagQty"));
                 if (((Number) s.getOrDefault("planRows", 0)).intValue() == 0) w.add(t + "판매계획이 없습니다 — 매출 0 ([STEP 2 › 판매계획])");
                 if (((Number) s.getOrDefault("expenseRows", 0)).intValue() == 0) w.add(t + "장려금·마케팅비가 없습니다 — 0 ([STEP 2 › 장려금·마케팅비])");
             } else {
@@ -117,7 +119,7 @@ public class ResultFlowService {
             info.put("energyProvisional", e.get("provisional"));
             if (energy.signum() == 0) w.add(t + "에너지비 0 — 스팀 원단위·보일러 기준정보를 확인하세요 (STEP 4 › 에너지비)");
         } catch (RuntimeException ex) { w.add(t + "에너지비를 계산하지 못했습니다 — 0: " + ex.getMessage()); }
-        return new Month(ym, revenue, incentive, marketing, material, sub, power, energy, qty, hl ? "BOX" : "톤");
+        return new Month(ym, revenue, salesInc, incentive, marketing, material, sub, power, energy, qty, hl ? "BAG" : "톤");
     }
 
     /** PS 매출 = Σ 판매계획 판매량 × 판매단가 → [매출, 판매량] */

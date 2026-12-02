@@ -3,42 +3,62 @@ import org.hibernate.annotations.SQLRestriction;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 /**
- * HL 판매계획 (SKU별) — 년월 × 영업팀 × 거래처 × 자재코드 = BOX 수량 · BOX당 단가(장려금 제외)
- * 순매출 = BOX 수량 × BOX당 단가 (서버 계산, 직접 입력 안 받음)
+ * HL 판매계획 (SKU별) — 년월 × 팀 × 사업장 × 고객7(이름) × 자재코드 = 판매수량(BAG) · 총매출판가(BAG당) · 장려금%
+ * <pre>
+ * 총매출   = 판매수량(BAG) × 총매출판가          (서버 계산)
+ * 장려금액 = 총매출 × 장려금% ÷ 100             (판매에 붙는 장려금 — STEP2 장려금·마케팅비(판매 무관)와 별개)
+ * 순매출   = 총매출 − 장려금액
+ * </pre>
  */
 @SQLRestriction("DELETED_YN = 'N'")
 @Entity @Table(name="rpsim_hl_sales_plan") @Getter @NoArgsConstructor(access=AccessLevel.PROTECTED)
 public class HlSalesPlan extends BaseAuditEntity {
+    static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY) @Column(name="PLAN_ID") private Long planId;
     @Column(name="YM",nullable=false,length=6) private String ym;
     @Column(name="SALES_TEAM",nullable=false,length=100) private String salesTeam;
-    @Column(name="CUSTOMER_CODE",nullable=false,length=30) private String customerCode;
-    @Column(name="CUSTOMER_NAME",length=200) private String customerName;
+    @Column(name="SITE",nullable=false,length=100) private String site;
+    @Column(name="CUSTOMER7",nullable=false,length=200) private String customer7;
     @Column(name="CATEGORY",length=100) private String category;
     @Column(name="MATERIAL_CODE",nullable=false,length=50) private String materialCode;
-    @Column(name="BOX_QTY",nullable=false,precision=14,scale=2) private BigDecimal boxQty;
-    @Column(name="BOX_PRICE",nullable=false,precision=14,scale=2) private BigDecimal boxPrice;
+    @Column(name="MATERIAL_NAME",length=200) private String materialName;
+    @Column(name="BAG_QTY",nullable=false,precision=14,scale=2) private BigDecimal bagQty;
+    @Column(name="BAG_PRICE",nullable=false,precision=14,scale=2) private BigDecimal bagPrice;
+    @Column(name="INCENTIVE_PCT",nullable=false,precision=7,scale=4) private BigDecimal incentivePct;
+    @Column(name="GROSS_SALES",nullable=false,precision=18,scale=2) private BigDecimal grossSales;
+    @Column(name="INCENTIVE_AMT",nullable=false,precision=18,scale=2) private BigDecimal incentiveAmt;
     @Column(name="NET_SALES",nullable=false,precision=18,scale=2) private BigDecimal netSales;
-    @Column(name="NOTE",length=500) private String note;
 
     @Builder
-    public HlSalesPlan(String ym, String salesTeam, String customerCode, String customerName, String category,
-                       String materialCode, BigDecimal boxQty, BigDecimal boxPrice, String note) {
-        this.ym = ym; this.salesTeam = salesTeam; this.customerCode = customerCode; this.materialCode = materialCode;
-        change(customerName, category, boxQty, boxPrice, note);
+    public HlSalesPlan(String ym, String salesTeam, String site, String customer7, String category, String materialCode,
+                       String materialName, BigDecimal bagQty, BigDecimal bagPrice, BigDecimal incentivePct) {
+        this.ym = ym; this.salesTeam = salesTeam; this.site = site; this.customer7 = customer7; this.materialCode = materialCode;
+        change(category, materialName, bagQty, bagPrice, incentivePct);
     }
 
-    /** 키(년월·영업팀·거래처코드·자재코드)를 뺀 값만 바꿈. 순매출은 다시 계산 */
-    public void change(String customerName, String category, BigDecimal boxQty, BigDecimal boxPrice, String note) {
-        this.customerName = customerName; this.category = category;
-        this.boxQty = boxQty; this.boxPrice = boxPrice; this.note = note;
-        this.netSales = netSales(boxQty, boxPrice);
+    /** 키(년월·팀·사업장·고객7·자재코드)를 뺀 값만 바꿈. 총매출·장려금액·순매출은 다시 계산 */
+    public void change(String category, String materialName, BigDecimal bagQty, BigDecimal bagPrice, BigDecimal incentivePct) {
+        this.category = category; this.materialName = materialName;
+        this.bagQty = bagQty == null ? BigDecimal.ZERO : bagQty;
+        this.bagPrice = bagPrice == null ? BigDecimal.ZERO : bagPrice;
+        this.incentivePct = incentivePct == null ? BigDecimal.ZERO : incentivePct;
+        this.grossSales = gross(this.bagQty, this.bagPrice);
+        this.incentiveAmt = incentive(this.grossSales, this.incentivePct);
+        this.netSales = this.grossSales.subtract(this.incentiveAmt);
     }
 
-    public static BigDecimal netSales(BigDecimal qty, BigDecimal price) {
+    public static BigDecimal gross(BigDecimal qty, BigDecimal price) {
         if (qty == null || price == null) return BigDecimal.ZERO;
-        return qty.multiply(price).setScale(2, java.math.RoundingMode.HALF_UP);
+        return qty.multiply(price).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /** 장려금액 = 총매출 × 장려금% ÷ 100 */
+    public static BigDecimal incentive(BigDecimal gross, BigDecimal pct) {
+        if (gross == null || pct == null) return BigDecimal.ZERO;
+        return gross.multiply(pct).divide(HUNDRED, 2, RoundingMode.HALF_UP);
     }
 }

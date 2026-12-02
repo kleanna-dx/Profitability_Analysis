@@ -15,47 +15,61 @@ class HlSalesServiceTest {
     static BigDecimal d(String v) { return new BigDecimal(v); }
     static Map<String, Object> row(Object... kv) { Map<String, Object> m = new HashMap<>(); for (int i = 0; i < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]); return m; }
 
-    @Test void netSales_isQtyTimesPrice() {
-        HlSalesPlan p = HlSalesPlan.builder().ym("202701").salesTeam("A팀").customerCode("C1").materialCode("M1")
-                .boxQty(d("1200")).boxPrice(d("15000")).build();
-        assertEquals(0, d("18000000").compareTo(p.getNetSales()));
-        p.change(null, null, d("10"), d("2.5"), null);
+    @Test void grossIncentiveNet_fromBagQtyPricePct() {
+        HlSalesPlan p = HlSalesPlan.builder().ym("202701").salesTeam("A팀").site("청주").customer7("이마트").materialCode("M1")
+                .bagQty(d("1200")).bagPrice(d("15000")).incentivePct(d("5")).build();
+        assertEquals(0, d("18000000").compareTo(p.getGrossSales()));
+        assertEquals(0, d("900000").compareTo(p.getIncentiveAmt()));
+        assertEquals(0, d("17100000").compareTo(p.getNetSales()));
+        p.change(null, null, d("10"), d("2.5"), null);   // 장려금% 비움 = 0
         assertEquals(0, d("25").compareTo(p.getNetSales()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(p.getIncentiveAmt()));
     }
 
     @Test void checkPlans_ok_commaNumbers_blankScopeUsesSelected() {
         var c = HlSalesService.checkPlans("202701", "A팀", List.of(
-                row("customerCode", "C1", "materialCode", "M1", "boxQty", "1,200", "boxPrice", 15000, "category", "화장지"),
-                row("ym", "2027-01", "salesTeam", "A팀", "customerCode", "C1", "materialCode", "M2", "boxQty", 0, "boxPrice", "0")));
+                row("site", "청주", "customer7", "이마트", "materialCode", "M1", "materialName", "롤화장지", "bagQty", "1,200", "bagPrice", 15000, "incentivePct", "3.5", "category", "화장지"),
+                row("ym", "2027-01", "salesTeam", "A팀", "site", "청주", "customer7", "이마트", "materialCode", "M2", "bagQty", 0, "bagPrice", "0")));
         assertTrue(c.ok(), c.errors().toString());
         assertEquals(2, c.rows().size());
-        assertEquals("A팀", c.rows().get(0).getSalesTeam());
-        assertEquals("202701", c.rows().get(0).getYm());
-        assertEquals(0, d("18000000").compareTo(c.rows().get(0).getNetSales()));
+        HlSalesPlan r0 = c.rows().get(0);
+        assertEquals("A팀", r0.getSalesTeam());
+        assertEquals("202701", r0.getYm());
+        assertEquals("롤화장지", r0.getMaterialName());
+        assertEquals(0, d("18000000").compareTo(r0.getGrossSales()));
+        assertEquals(0, d("630000").compareTo(r0.getIncentiveAmt()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(c.rows().get(1).getIncentivePct()));
     }
 
     @Test void checkPlans_otherTeamOrMonth_rejected() {
         var c = HlSalesService.checkPlans("202701", "A팀", List.of(
-                row("rowNo", 2, "salesTeam", "B팀", "customerCode", "C1", "materialCode", "M1", "boxQty", 1, "boxPrice", 1),
-                row("rowNo", 3, "ym", "202702", "customerCode", "C2", "materialCode", "M1", "boxQty", 1, "boxPrice", 1)));
+                row("rowNo", 2, "salesTeam", "B팀", "site", "청주", "customer7", "C1", "materialCode", "M1", "bagQty", 1, "bagPrice", 1),
+                row("rowNo", 3, "ym", "202702", "site", "청주", "customer7", "C2", "materialCode", "M1", "bagQty", 1, "bagPrice", 1)));
         assertFalse(c.ok());
         assertTrue(c.errors().get(0).startsWith("2행:") && c.errors().get(0).contains("B팀"));
         assertTrue(c.errors().get(1).startsWith("3행:") && c.errors().get(1).contains("202702"));
         assertTrue(c.rows().isEmpty());
     }
 
-    @Test void checkPlans_requiredNegativeNotNumberDuplicate() {
+    @Test void checkPlans_requiredNegativeNotNumberDuplicatePct() {
         var c = HlSalesService.checkPlans("202701", "A팀", List.of(
-                row("rowNo", 2, "materialCode", "M1", "boxQty", 1, "boxPrice", 1),
-                row("rowNo", 3, "customerCode", "C1", "materialCode", "M1", "boxQty", -1, "boxPrice", "abc"),
-                row("rowNo", 4, "customerCode", "C1", "materialCode", "M1", "boxPrice", 1),
-                row("rowNo", 5, "customerCode", "C1", "materialCode", "M1", "boxQty", 1, "boxPrice", 1)));
+                row("rowNo", 2, "site", "청주", "materialCode", "M1", "bagQty", 1, "bagPrice", 1),
+                row("rowNo", 3, "site", "청주", "customer7", "C1", "materialCode", "M1", "bagQty", -1, "bagPrice", "abc"),
+                row("rowNo", 4, "site", "청주", "customer7", "C1", "materialCode", "M1", "bagPrice", 1),
+                row("rowNo", 5, "site", "청주", "customer7", "C1", "materialCode", "M1", "bagQty", 1, "bagPrice", 1),
+                row("rowNo", 6, "site", "청주", "customer7", "C1", "materialCode", "M1", "bagQty", 1, "bagPrice", 1),
+                row("rowNo", 7, "site", "청주", "customer7", "C9", "materialCode", "M9", "bagQty", 1, "bagPrice", 1, "incentivePct", 150),
+                row("rowNo", 8, "customer7", "C8", "materialCode", "M8", "bagQty", 1, "bagPrice", 1),
+                row("rowNo", 9, "site", "대전", "customer7", "C1", "materialCode", "M1", "bagQty", 1, "bagPrice", 1)));
         String all = String.join("\n", c.errors());
-        assertTrue(all.contains("2행: 거래처코드를 입력하세요"), all);
-        assertTrue(all.contains("3행: BOX 수량는 0 이상"), all);
-        assertTrue(all.contains("3행: BOX당 단가가 숫자가 아닙니다"), all);
-        assertTrue(all.contains("4행: BOX 수량를 입력하세요"), all);
-        assertTrue(all.contains("5행: 거래처 C1 · 자재 M1 가 3행과 중복"), all);
+        assertTrue(all.contains("2행: 고객7을 입력하세요"), all);
+        assertTrue(all.contains("3행: 판매수량(BAG)는 0 이상"), all);
+        assertTrue(all.contains("3행: 총매출판가가 숫자가 아닙니다"), all);
+        assertTrue(all.contains("4행: 판매수량(BAG)를 입력하세요"), all);
+        assertTrue(all.contains("6행: 사업장 청주 · 고객7 C1 · 자재 M1 가 3행과 중복"), all);
+        assertTrue(all.contains("7행: 장려금%는 0~100"), all);
+        assertTrue(all.contains("8행: 사업장을 입력하세요"), all);
+        assertFalse(all.contains("9행"), "사업장이 다르면 같은 고객·자재도 다른 줄: " + all);
     }
 
     @Test void checkExpenses_noTeam_blankAmountsZero_duplicateCustomer() {
@@ -91,20 +105,24 @@ class HlSalesServiceTest {
 
     @Test void summarize_netAfter_byTeam_byCategory_closed() {
         List<HlSalesPlan> ps = List.of(
-                HlSalesPlan.builder().ym("202701").salesTeam("A팀").customerCode("C1").materialCode("M1").category("화장지").boxQty(d("10")).boxPrice(d("1000")).build(),
-                HlSalesPlan.builder().ym("202701").salesTeam("B팀").customerCode("C2").materialCode("M1").boxQty(d("5")).boxPrice(d("1000")).build());
+                HlSalesPlan.builder().ym("202701").salesTeam("A팀").site("청주").customer7("C1").materialCode("M1").category("화장지").bagQty(d("10")).bagPrice(d("1000")).incentivePct(d("10")).build(),
+                HlSalesPlan.builder().ym("202701").salesTeam("B팀").site("청주").customer7("C2").materialCode("M1").bagQty(d("5")).bagPrice(d("1000")).build());
         List<HlCustomerExpense> es = List.of(
                 HlCustomerExpense.builder().ym("202701").customerCode("C1").incentiveAmt(d("1000")).marketingAmt(d("500")).build());
         HlSalesClose cl = HlSalesClose.builder().ym("202701").salesTeam("A팀").closeType(HlSalesClose.SALES).build();
         cl.close("u1");
         Map<String, Object> s = HlSalesService.summarize("202701", ps, es, List.of(cl));
-        assertEquals(0, d("15000").compareTo((BigDecimal) s.get("netSales")));
-        assertEquals(0, d("1000").compareTo((BigDecimal) s.get("incentiveAmt")));
-        assertEquals(0, d("13500").compareTo((BigDecimal) s.get("netAfter")));
+        assertEquals(0, d("15000").compareTo((BigDecimal) s.get("grossSales")));
+        assertEquals(0, d("1000").compareTo((BigDecimal) s.get("salesIncentiveAmt")));   // A팀 10000 × 10%
+        assertEquals(0, d("14000").compareTo((BigDecimal) s.get("netSales")));
+        assertEquals(0, d("15").compareTo((BigDecimal) s.get("bagQty")));
+        assertEquals(0, d("1000").compareTo((BigDecimal) s.get("incentiveAmt")));       // STEP2 판매 무관
+        assertEquals(0, d("12500").compareTo((BigDecimal) s.get("netAfter")));          // 14000 − 1000 − 500
         assertEquals(false, s.get("expenseClosed"));
         @SuppressWarnings("unchecked") List<Map<String, Object>> teams = (List<Map<String, Object>>) s.get("teams");
         assertEquals("A팀", teams.get(0).get("salesTeam"));
-        assertEquals(0, d("10000").compareTo((BigDecimal) teams.get(0).get("netSales")));
+        assertEquals(0, d("9000").compareTo((BigDecimal) teams.get(0).get("netSales")));
+        assertEquals(0, d("10000").compareTo((BigDecimal) teams.get(0).get("grossSales")));
         assertEquals(true, teams.get(0).get("salesClosed"));
         assertFalse(teams.get(0).containsKey("incentiveAmt"));
         assertEquals(false, teams.get(1).get("salesClosed"));

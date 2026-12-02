@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ResultFlowCalculatorTest {
     static BigDecimal d(String s) { return new BigDecimal(s); }
     static Month m(String ym, String rev, String inc, String mkt, String mat, String sub, String pw, String en, String qty) {
-        return new Month(ym, d(rev), d(inc), d(mkt), d(mat), d(sub), d(pw), d(en), d(qty), "톤");
+        return new Month(ym, d(rev), BigDecimal.ZERO, d(inc), d(mkt), d(mat), d(sub), d(pw), d(en), d(qty), "톤");
     }
     static BigDecimal step(List<Step> s, String k) { return s.stream().filter(x -> x.key().equals(k)).findFirst().orElseThrow().value(); }
 
@@ -55,7 +55,7 @@ class ResultFlowCalculatorTest {
         Item rev = r.items().get(0);
         assertEquals(0, d("10").compareTo(rev.diffPct()));
         assertEquals(0, d("100").compareTo(rev.curPerQty()));
-        assertEquals(9, r.items().size());
+        assertEquals(10, r.items().size());
     }
 
     @Test void psRevenue_missingPrice_warnsAndZero() {
@@ -70,5 +70,18 @@ class ResultFlowCalculatorTest {
         assertEquals(0, d("150").compareTo(rq[1]));
         assertEquals(1, w.size());
         assertTrue(w.get(0).contains("수출·제품·IV"), w.get(0));
+    }
+
+    @Test void hl_salesIncentive_inFlowAndBridge() {
+        Month prev = new Month("202610", d("1000"), d("50"), d("0"), d("0"), d("0"), d("0"), d("0"), d("0"), d("10"), "BAG");
+        Month cur = new Month("202611", d("1000"), d("80"), d("20"), d("10"), d("0"), d("0"), d("0"), d("0"), d("10"), "BAG");
+        Result r = ResultFlowCalculator.calculate(cur, prev);
+        assertEquals(0, d("890").compareTo(step(r.flow(), "netSales")), "1000 − 80 − 20 − 10");
+        assertEquals(0, d("-80").compareTo(step(r.flow(), "salesIncentive")));
+        assertEquals(0, d("-30").compareTo(step(r.bridge(), "salesIncentive")));
+        assertEquals(0, d("-30").compareTo(step(r.bridge(), "expense")));
+        BigDecimal run = step(r.bridge(), "prevMargin");
+        for (Step s : r.bridge()) if (!s.total()) run = run.add(s.value());
+        assertEquals(0, run.compareTo(step(r.bridge(), "margin")));
     }
 }
