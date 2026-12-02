@@ -389,6 +389,7 @@
             <div class="ref-tab active" onclick="salTab('plan')"><i class="fas fa-chart-line mr-1"></i>판매계획 업로드·결과</div>
             <div class="ref-tab" onclick="salTab('code')"><i class="fas fa-list-ul mr-1"></i>판매 코드</div>
             <div class="ref-tab" onclick="salTab('grade')"><i class="fas fa-tags mr-1"></i>판매 지종</div>
+            <div class="ref-tab" onclick="salTab('price')"><i class="fas fa-won-sign mr-1"></i>판매단가</div>
         </div>
         <div id="sal-plan">
             <div class="sc" style="padding:14px 18px;margin-bottom:14px;">
@@ -432,6 +433,22 @@
                     <button class="btn-p" style="font-size:10px;padding:4px 10px;" onclick="salGradeModal(null)"><i class="fas fa-plus mr-1"></i>등록</button>
                 </div>
                 <div style="overflow-x:auto;max-height:560px;"><table class="st"><thead><tr><th>제품유형</th><th>지종명</th><th>연결 생산 지종</th><th class="r">정렬</th><th>사용</th><th>메모</th><th style="width:90px;">관리</th></tr></thead><tbody id="salGradeTb"></tbody></table></div>
+            </div>
+        </div>
+        <div id="sal-price" style="display:none;">
+            <div class="sc" style="overflow:hidden;">
+                <div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-won-sign text-indigo-500 mr-1"></i>판매단가 <span class="sal-div" style="font-size:9px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:600;"></span> <span id="spYm" style="font-size:9px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:600;"></span> <span style="font-size:10px;color:#94a3b8;font-weight:400;">기준월 판매계획 줄마다 톤당 단가 · 매출액 = 판매량 × 단가 → STEP 5 돈의 흐름</span></h3>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                        <button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="spPrev()" title="빈칸에만 전월 단가를 채움 (저장해야 반영)"><i class="fas fa-copy mr-1"></i>전월 단가 가져오기</button>
+                        <button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="spDownload()"><i class="fas fa-file-download mr-1"></i>양식·데이터 다운로드</button>
+                        <label class="btn-g" style="font-size:10px;padding:4px 10px;cursor:pointer;margin:0;"><i class="fas fa-file-upload mr-1"></i>엑셀 업로드<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="spUpload(this)"></label>
+                        <button class="btn-g" style="font-size:10px;padding:4px 10px;" onclick="SP.msg='';spLoad()"><i class="fas fa-undo mr-1"></i>되돌리기</button>
+                        <button class="btn-p" id="spSaveBtn" style="font-size:10px;padding:4px 12px;" onclick="spSave()"><i class="fas fa-save mr-1"></i>저장</button>
+                    </div>
+                </div>
+                <div id="spMsg" style="display:none;padding:8px 16px;font-size:11px;border-bottom:1px solid #f1f5f9;background:#ecfdf5;color:#065f46;line-height:1.6;"></div>
+                <div id="spWrap"></div>
             </div>
         </div>
     </div>
@@ -875,40 +892,25 @@
 <!-- STEP 5: 결과 확인                                                 -->
 <!-- ================================================================ -->
 <div id="step-5" style="display:none;padding:20px;" class="fade-in">
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;">
-        <div class="sc" style="padding:16px;text-align:center;border-top:4px solid #4f46e5;">
-            <div style="font-size:11px;color:#94a3b8;font-weight:600;">총원가 (시뮬)</div>
-            <div style="font-size:24px;font-weight:800;color:#4f46e5;margin:6px 0;">-</div>
-            <div style="font-size:11px;color:#94a3b8;">데이터 준비 후 계산</div>
-        </div>
-        <div class="sc" style="padding:16px;text-align:center;border-top:4px solid #f59e0b;">
-            <div style="font-size:11px;color:#94a3b8;font-weight:600;">톤당 원가</div>
-            <div style="font-size:24px;font-weight:800;color:#d97706;margin:6px 0;">-</div>
-            <div style="font-size:11px;color:#94a3b8;">데이터 준비 후 계산</div>
-        </div>
-        <div class="sc" style="padding:16px;text-align:center;border-top:4px solid #16a34a;">
-            <div style="font-size:11px;color:#94a3b8;font-weight:600;">구매 단가 영향</div>
-            <div style="font-size:24px;font-weight:800;color:#16a34a;margin:6px 0;">-</div>
-            <div style="font-size:11px;color:#94a3b8;">원가 증감 (원·부재료 + 상품)</div>
-        </div>
-        <div class="sc" style="padding:16px;text-align:center;border-top:4px solid #8b5cf6;">
-            <div style="font-size:11px;color:#94a3b8;font-weight:600;">생산량</div>
-            <div style="font-size:24px;font-weight:800;color:#7c3aed;margin:6px 0;">-</div>
-            <div style="font-size:11px;color:#94a3b8;">기준월 생산량 기준</div>
+    <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span style="font-size:13px;font-weight:700;color:#1e293b;"><i class="fas fa-coins text-indigo-500 mr-1"></i>돈의 흐름 · <span id="rfYm" style="color:#4f46e5;"></span> <span id="rfDiv" style="color:#4f46e5;"></span> <span style="font-size:11px;font-weight:400;color:#64748b;">전월(<span id="rfPrevYm"></span>) 계획 대비</span></span>
+            <div style="margin-left:auto;display:flex;gap:6px;">
+                <button class="btn-g" style="font-size:11px;padding:5px 10px;" onclick="rfDownload()"><i class="fas fa-download mr-1"></i>엑셀 다운로드</button>
+                <button class="btn-p" style="font-size:11px;padding:5px 12px;" onclick="rfLoad(true)"><i class="fas fa-sync-alt mr-1"></i>다시 계산</button>
+            </div>
         </div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-        <div class="sc" style="padding:16px;"><h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0 0 10px;"><i class="fas fa-chart-line text-indigo-500 mr-1"></i>월별 총원가 추이 <span style="font-size:10px;font-weight:400;color:#94a3b8;">(계산 로직 준비 중)</span></h3><div style="height:220px;position:relative;"><canvas id="trendChart"></canvas></div></div>
-        <div class="sc" style="padding:16px;"><h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0 0 10px;"><i class="fas fa-chart-bar text-amber-500 mr-1"></i>원가 구성비 <span style="font-size:10px;font-weight:400;color:#94a3b8;">(시뮬 총원가 대비 %)</span></h3><div style="height:220px;position:relative;"><canvas id="compChart"></canvas></div></div>
+    <div id="rfCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px;"></div>
+    <div id="rfWarn"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:12px;margin-bottom:12px;">
+        <div class="sc" style="padding:14px 16px;"><h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0 0 8px;"><i class="fas fa-water text-indigo-500 mr-1"></i>이번 달 돈의 흐름 <span style="font-size:10px;font-weight:400;color:#94a3b8;">매출 → 차감 → 변동비 → 한계이익 (백만원)</span></h3><div style="height:280px;position:relative;"><canvas id="rfFlowChart"></canvas></div></div>
+        <div class="sc" style="padding:14px 16px;"><h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0 0 8px;"><i class="fas fa-exchange-alt text-purple-500 mr-1"></i>전월 대비 한계이익 증감 <span style="font-size:10px;font-weight:400;color:#94a3b8;">무엇 때문에 늘었나·줄었나 (초록 = 이익 증가)</span></h3><div style="height:280px;position:relative;"><canvas id="rfBridgeChart"></canvas></div></div>
     </div>
-    <div class="sc" style="padding:16px;margin-top:14px;">
-        <h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0 0 10px;"><i class="fas fa-exchange-alt text-purple-500 mr-1"></i>What-If 변수 민감도 <span style="font-size:10px;font-weight:400;color:#94a3b8;">(계산 로직 준비 중)</span></h3>
-        <div style="font-size:12px;color:#64748b;line-height:2;">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="width:100px;font-weight:600;">고지 단가</span><div style="flex:1;height:18px;background:#e2e8f0;border-radius:4px;position:relative;overflow:hidden;"><div style="height:100%;width:0%;background:linear-gradient(90deg,#ef4444,#f87171);border-radius:4px;"></div></div><span style="font-weight:700;color:#dc2626;">-</span></div>
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="width:100px;font-weight:600;">펄프 단가</span><div style="flex:1;height:18px;background:#e2e8f0;border-radius:4px;position:relative;overflow:hidden;"><div style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fbbf24);border-radius:4px;"></div></div><span style="font-weight:700;color:#d97706;">-</span></div>
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="width:100px;font-weight:600;">생산량</span><div style="flex:1;height:18px;background:#e2e8f0;border-radius:4px;position:relative;overflow:hidden;"><div style="height:100%;width:0%;background:linear-gradient(90deg,#4f46e5,#818cf8);border-radius:4px;"></div></div><span style="font-weight:700;color:#4f46e5;">-</span></div>
-            <div style="display:flex;align-items:center;gap:10px;"><span style="width:100px;font-weight:600;">가동률</span><div style="flex:1;height:18px;background:#e2e8f0;border-radius:4px;position:relative;overflow:hidden;"><div style="height:100%;width:0%;background:linear-gradient(90deg,#16a34a,#4ade80);border-radius:4px;"></div></div><span style="font-weight:700;color:#16a34a;">-</span></div>
-        </div>
+    <div class="sc" style="overflow:hidden;margin-bottom:12px;">
+        <div style="padding:9px 16px;border-bottom:1px solid #f1f5f9;"><h3 style="font-size:12px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-table text-indigo-500 mr-1"></i>항목별 전월 대비</h3></div>
+        <div style="overflow-x:auto;"><table class="st" id="rfTb" style="font-size:11px;white-space:nowrap;"></table></div>
+        <div id="rfNotice" style="padding:8px 16px;font-size:10px;color:#64748b;border-top:1px solid #f1f5f9;line-height:1.7;"></div>
     </div>
 </div>
 
@@ -990,7 +992,7 @@ function hasCostSteps(div){return COST_STEP_DIVISIONS.includes(div||getDiv());}
 const PWS_DIVISIONS=['PS','HL'];
 function hasPowerSim(div){return PWS_DIVISIONS.includes(div||getDiv());}
 // HL: STEP2 판매계획·장려금/마케팅비, STEP3 생산계획, STEP4 에너지비·전력비
-function stepAllowed(n){return n===1||hasCostSteps()||(n===4&&hasPowerSim())||(getDiv()==='HL'&&(n===2||n===3));}
+function stepAllowed(n){return n===1||hasCostSteps()||(n===4&&hasPowerSim())||(getDiv()==='HL'&&(n===2||n===3||n===5));}
 function applyDivisionLayout(){
     const on=hasCostSteps();
     const flow=document.getElementById('stepFlow');
@@ -1001,7 +1003,7 @@ function applyDivisionLayout(){
     // STEP 4 하위 탭: PS 전체 / HL 은 전력비 시뮬레이션만
     {const s4=document.getElementById('step-4');if(s4){const subs=SUB_MAP[4];s4.querySelectorAll('.sub-tabs .sub-tab').forEach((t,i)=>{t.style.display=on||subs[i]==='pwsim'||subs[i]==='energy'?'':'none';});}}
     const nt=document.getElementById('divScopeNote');
-    if(nt){nt.style.display=on?'none':'';nt.innerHTML='<i class="fas fa-info-circle mr-1"></i>'+getDiv()+' 사업부: STEP 2 판매계획·장려금/마케팅비 · STEP 3 생산계획 · STEP 4 에너지비·전력비 시뮬레이션 (원가 분석·결과 확인은 별도 개발 예정)';}
+    if(nt){nt.style.display=on?'none':'';nt.innerHTML='<i class="fas fa-info-circle mr-1"></i>'+getDiv()+' 사업부: STEP 2 판매계획·장려금/마케팅비 · STEP 3 생산계획 · STEP 4 에너지비·전력비 시뮬레이션 · STEP 5 결과 확인(돈의 흐름)';}
     // 기준정보 HL 전용 탭 (HL 자재 마스터)
     if(typeof REFS!=='undefined'&&typeof cRef!=='undefined'){if(REFS[cRef]&&!refVisible(REFS[cRef]))switchRef(0);else renderRefTabs();}
     // STEP2 장려금·마케팅비 탭 — HL 전용 / STEP3 = PS 생산 CAPA 분석 · HL 생산계획
@@ -1029,7 +1031,8 @@ async function onFilterChange(){
     {const he=document.getElementById('s2-hlexp');if(curStep===2&&he&&he.style.display!=='none')hlExpOnShow();} // STEP2 장려금·마케팅비 — HL
     {const hp=document.getElementById('s3-hlprod');if(curStep===3&&hp&&hp.style.display!=='none')hlProdOnShow();} // STEP3 생산계획 — HL
     {PP.res=null;PP.key='';PWPL.res=null;PWPL.key='';PWPL.pending=null;const pw=document.getElementById('s4-pwsim');if(pw&&pw.style.display!=='none'&&curStep===4)pwsOnShow();} // 전력비 — 사업부·월별
-    {PE.res=null;PE.key='';PE.pending=null;if(peShown())peLoad(true);} // 에너지비 — 공장 통합 (사업부 무관 계산, 보고 있는 사업부 강조)
+    {PE.res=null;PE.key='';PE.pending=null;if(peShown())peLoad(true);}
+    {RF.res=null;RF.key='';if(curStep===5)rfLoad(true);const spp=document.getElementById('sal-price');if(curStep===2&&spp&&spp.style.display!=='none'&&getDiv()==='PS'){SP.msg='';spLoad();}} // 에너지비 — 공장 통합 (사업부 무관 계산, 보고 있는 사업부 강조)
     if(!hasCostSteps())return; // HL 등: 데이터 준비(+전력비 시뮬레이션)만 — 원가·생산 데이터는 불러오지 않음
     if(document.getElementById('s4-matfc')&&document.getElementById('s4-matfc').style.display!=='none')loadMaterialForecast();
     await loadCostUnitRates();
@@ -1060,6 +1063,7 @@ function goStep(n){
     // STEP2 진입 = 보고 있는 탭(판매계획/장려금·마케팅비) 불러오기 · STEP3 진입(HL) = 생산계획 불러오기
     if(n===2){const he=document.getElementById('s2-hlexp');subTab(2,he&&he.style.display!=='none'&&getDiv()==='HL'?'hlexp':'sales');}
     if(n===3&&getDiv()==='HL')hlProdOnShow();
+    if(n===5)rfLoad(false);
     // STEP4 진입 시 STEP3 확정 데이터 자동 반영
     if(n===4&&!hasCostSteps())subTab(4,'pwsim'); // 에너지비는 [에너지비 시뮬레이션] 탭을 열 때 공장 통합으로 계산
 }
@@ -1820,6 +1824,7 @@ function invalidatePlanCaches(){
     if(typeof PE!=='undefined'){PE.res=null;PE.key='';PE.pending=null;}
     if(typeof PWPL!=='undefined'){PWPL.res=null;PWPL.key='';PWPL.pending=null;}
     if(typeof PP!=='undefined'){PP.res=null;PP.key='';}
+    if(typeof RF!=='undefined'){RF.res=null;RF.key='';}
 }
 
 async function loadCapaPlan(){
@@ -4168,8 +4173,6 @@ async function rerunItfHist(histId){
 function initCharts(){
     const matSrc=MAT_API.length?MAT_API:[];
     matChart=new Chart(document.getElementById('matChart').getContext('2d'),{type:'doughnut',data:{labels:matSrc.map(m=>m.p),datasets:[{data:matSrc.map(m=>m.pct),backgroundColor:['#4f46e5','#7c3aed','#f59e0b','#10b981','#ef4444','#8b5cf6','#06b6d4','#ec4899'],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:10,family:'Noto Sans KR'}}}}}});
-    trendChart=new Chart(document.getElementById('trendChart').getContext('2d'),{type:'line',data:{labels:[],datasets:[{label:'총원가(백만원)',data:[],borderColor:'#4f46e5',backgroundColor:'rgba(79,70,229,.1)',fill:true,tension:.3,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:10}}}},scales:{y:{beginAtZero:false}}}});
-    compChart=new Chart(document.getElementById('compChart').getContext('2d'),{type:'bar',data:{labels:['원재료비','전력비','물류비','인건비','감가상각','판관비'],datasets:[{label:'구성비(%)',data:[],backgroundColor:['#f59e0b','#ef4444','#3b82f6','#10b981','#8b5cf6','#64748b'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,max:50}}}});
 }
 
 // ── matChart / STEP5 동적 갱신 ──
@@ -4180,24 +4183,6 @@ function updateMatChart(){
     matChart.data.datasets[0].data=src.map(m=>m.pct);
     matChart.update();
 }
-function updateStep5(){
-    const s5=document.getElementById('step-5');if(!s5)return;
-    const cards=s5.querySelectorAll('.sc[style*="border-top"]');if(cards.length<4)return;
-    const P=PL_SIM,has=P&&P.total>0;
-    const sgT=v=>Math.abs(v)<0.05?'0':(v>0?'+':'△')+fmt(Math.abs(v));
-    cards[0].querySelector('div:nth-child(2)').textContent=has?fmt(P.total)+' 백만원':'–';
-    cards[0].querySelector('div:nth-child(3)').innerHTML=has?'기준월 '+fmt(P.planTotal)+' 대비 '+sgT(P.total-P.planTotal):'<span style="color:#94a3b8">데이터 준비 후 계산</span>';
-    cards[1].querySelector('div:nth-child(2)').textContent=has?fmt(P.perTon)+' 천원':'–';
-    cards[1].querySelector('div:nth-child(3)').textContent=has?'총원가 ÷ 시뮬 생산량':'데이터 준비 후 계산';
-    const pv=P?P.purMS+P.purG:0;const e=cards[2].querySelector('div:nth-child(2)');
-    e.textContent=P?sgT(pv)+' 백만원':'–';e.style.color=pv>0.05?'#dc2626':pv<-0.05?'#16a34a':'#475569';
-    cards[2].querySelector('div:nth-child(3)').textContent=P?'원·부재료 '+sgT(P.purMS)+' · 상품(전월대비) '+sgT(P.purG):'원가 증감';
-    cards[3].querySelector('div:nth-child(2)').textContent=fmtI(P?P.sp:BP)+'톤';
-    cards[3].querySelector('div:nth-child(3)').textContent=getYm().slice(0,4)+'.'+getYm().slice(4)+' '+getDiv()+' · 시뮬';
-    if(compChart&&P){const items=[['원·부재료비',P.mat+P.sub+P.purMS],['전력비',P.pw],['에너지비',P.eng],['물류비',P.log],['인건비',P.lab],['감가상각',P.dep],['기타 판관비',P.etc],['상품 단가 영향',P.purG]];
-        const tot=P.total||0;compChart.data.labels=items.map(x=>x[0]);compChart.data.datasets[0].data=items.map(x=>tot>0?Math.round(x[1]/tot*1000)/10:0);compChart.options.scales.x.max=undefined;compChart.update();}
-}
-
 // ── 기준월 입력 초기화 (현재월, yyyy.mm) ──
 function initYmSelector(){
     const el=document.getElementById('selYm');
@@ -4806,17 +4791,17 @@ function salYm(v){if(typeof v==='number'&&v>20000&&v<80000&&window.XLSX&&XLSX.SS
 function salUseBadge(u){return u==='Y'?'사용':'<span style="color:#94a3b8;">미사용</span>';}
 function salTab(k){
     SAL.tab=k;
-    ['plan','code','grade'].forEach(x=>{const el=document.getElementById('sal-'+x);if(el)el.style.display=x===k?'':'none';});
-    document.querySelectorAll('#salTabs .ref-tab').forEach((t,i)=>t.classList.toggle('active',['plan','code','grade'][i]===k));
+    ['plan','code','grade','price'].forEach(x=>{const el=document.getElementById('sal-'+x);if(el)el.style.display=x===k?'':'none';});
+    document.querySelectorAll('#salTabs .ref-tab').forEach((t,i)=>t.classList.toggle('active',['plan','code','grade','price'][i]===k));
     document.querySelectorAll('.sal-div').forEach(e=>{e.textContent=getDiv();});
-    if(k==='plan')salLoadVersions();else if(k==='code')salLoadCodes();else salLoadGrades();
+    if(k==='plan')salLoadVersions();else if(k==='code')salLoadCodes();else if(k==='price')spLoad();else salLoadGrades();
 }
 function salOnShow(reset){
     // HL = SKU별 판매계획 화면 / PS = 표준 양식 업로드 화면
     const hl=getDiv()==='HL';
     const hs=document.getElementById('hlSales');if(hs)hs.style.display=hl?'':'none';
     const st=document.getElementById('salTabs');if(st)st.style.display=hl?'none':'';
-    if(hl){['plan','code','grade'].forEach(x=>{const el=document.getElementById('sal-'+x);if(el)el.style.display='none';});hlOnShow();return;}
+    if(hl){['plan','code','grade','price'].forEach(x=>{const el=document.getElementById('sal-'+x);if(el)el.style.display='none';});hlOnShow();return;}
     if(reset){SAL.detailId=null;SAL.pending=null;const r=document.getElementById('salResult');if(r)r.innerHTML='';}salTab(SAL.tab||'plan');
 }
 
@@ -5712,6 +5697,172 @@ async function dgUpload(input){
             +(bad.length?'<br><span style="color:#dc2626;">0~24 숫자가 아니어서 건너뜀: '+purEsc(bad.slice(0,10).join(', '))+(bad.length>10?' 외 '+(bad.length-10)+'건':'')+'</span>':'');
         dgRender();
     }catch(e){alert('엑셀 업로드 실패: '+e.message);}
+}
+
+// ================================================================
+// STEP 2 › 판매계획 › 판매단가 (PS) — 이번 달 판매계획 줄마다 톤당 판매단가(원/톤)
+//   매출액 = 판매량(톤) × 판매단가 → STEP 5 돈의 흐름. 빈칸 = 미등록 (매출 0 + 경고) · 다른 달 값으로 자동 채우지 않음
+// ================================================================
+const SP_API=API+'/sales-prices';
+let SP={rows:[],prices:{},edit:{},memo:{},msg:'',ym:'',div:'',found:false,err:null};
+function spKey(st,pt,g){const n=s=>String(s==null?'':s).replace(/\s+/g,'').toLowerCase();return n(st)+'|'+n(pt)+'|'+n(g);}
+function spVal(k){if(k in SP.edit)return SP.edit[k];const p=SP.prices[k];return p&&p.pricePerTon!=null?String(Number(p.pricePerTon)):'';}
+function spMemo(k){if(k in SP.memo)return SP.memo[k];const p=SP.prices[k];return p&&p.memo?p.memo:'';}
+async function spLoad(){
+    const wrap=document.getElementById('spWrap');if(!wrap)return;
+    SP.ym=getYm();SP.div=getDiv();SP.edit={};SP.memo={};SP.err=null;
+    {const y=document.getElementById('spYm');if(y)y.textContent=pwsYmDot(SP.ym);}
+    wrap.innerHTML='<div style="padding:20px;color:#64748b;font-size:11px;"><i class="fas fa-spinner fa-spin mr-1"></i>불러오는 중...</div>';
+    try{
+        const [cur,prices]=await Promise.all([purGet(SAL_API+'/current?ym='+SP.ym+'&division='+SP.div),purGet(SP_API+'?ym='+SP.ym+'&division='+SP.div)]);
+        SP.found=!!(cur&&cur.found);
+        const agg=new Map();(cur&&cur.rows||[]).forEach(r=>{const k=spKey(r.salesType,r.productType,r.gradeName);const a=agg.get(k)||{key:k,salesType:r.salesType,productType:r.productType,gradeName:r.gradeName,qty:0};a.qty+=Number(r.qtyTon)||0;agg.set(k,a);});
+        SP.rows=[...agg.values()];
+        SP.prices={};(prices||[]).forEach(p=>{SP.prices[spKey(p.salesType,p.productType,p.gradeName)]=p;});
+        SP.version=cur&&cur.version;
+    }catch(e){SP.err=e.message;SP.rows=[];}
+    spRender();
+}
+function spTotals(){let q=0,rev=0,n=0,qNo=0,qP=0;SP.rows.forEach(r=>{q+=r.qty;const p=pwsNum(spVal(r.key));if(p==null){if(r.qty>0)qNo+=r.qty;}else{rev+=r.qty*p;qP+=r.qty;n++;}});return {q,rev,n,qNo,qP};}
+function spRender(){
+    const wrap=document.getElementById('spWrap');if(!wrap)return;
+    const dirty=Object.keys(SP.edit).length+Object.keys(SP.memo).filter(k=>!(k in SP.edit)).length;
+    {const b=document.getElementById('spSaveBtn');if(b)b.innerHTML='<i class="fas fa-save mr-1"></i>저장'+(dirty?' ('+dirty+'줄)':'');}
+    {const m=document.getElementById('spMsg');if(m){m.innerHTML=SP.msg||'';m.style.display=SP.msg?'':'none';}}
+    if(SP.err){wrap.innerHTML='<div style="padding:16px;color:#b91c1c;font-size:11px;"><i class="fas fa-times-circle mr-1"></i>불러오기 실패: '+purEsc(SP.err)+'<div style="color:#64748b;margin-top:4px;">rpsim_sales_price 테이블이 없으면 sql/module-rolling-planning-simulation/41_sales_price.sql 을 실행하세요</div></div>';return;}
+    if(!SP.found||!SP.rows.length){wrap.innerHTML='<div style="padding:20px;text-align:center;color:#94a3b8;font-size:11px;">'+purEsc(SP.div)+' '+pwsYmDot(SP.ym)+' 판매계획이 없습니다 — [판매계획 업로드·결과]에서 판매계획을 먼저 올리세요 (판매단가는 판매계획 줄마다 넣습니다)</div>';return;}
+    const T=spTotals();
+    const body=SP.rows.map((r,i)=>{const v=spVal(r.key),ed=r.key in SP.edit,p=pwsNum(v),miss=v===''&&r.qty>0;
+        return '<tr><td>'+purEsc(r.salesType)+'</td><td>'+purEsc(r.productType)+'</td><td style="font-weight:700;">'+purEsc(r.gradeName)+'</td><td class="r">'+pwsN(r.qty,1)+'</td>'
+            +'<td style="padding:2px 4px;"><input data-i="'+i+'" value="'+purEsc(v)+'" oninput="spSet(this)" placeholder="미등록" style="width:120px;padding:3px 6px;border:1px solid '+(miss?'#fca5a5':'#e2e8f0')+';border-radius:4px;font-size:11px;text-align:right;background:'+(ed?'#fef9c3':miss?'#fef2f2':'#fff')+';"></td>'
+            +'<td class="r" id="spRev_'+i+'">'+(p==null?'<span style="color:#cbd5e1;">-</span>':peM(r.qty*p,1))+'</td>'
+            +'<td style="padding:2px 4px;"><input data-i="'+i+'" value="'+purEsc(spMemo(r.key))+'" oninput="spSetMemo(this)" maxlength="500" style="width:220px;padding:3px 6px;border:1px solid #e2e8f0;border-radius:4px;font-size:11px;background:'+(r.key in SP.memo?'#fef9c3':'#fff')+';"></td></tr>';}).join('');
+    wrap.innerHTML='<div style="overflow:auto;max-height:560px;"><table class="st" style="font-size:11px;white-space:nowrap;"><thead style="position:sticky;top:0;background:#fff;z-index:1;"><tr><th>판매구분</th><th>제품유형</th><th>지종</th><th class="r">판매량(톤)</th><th class="r">판매단가(원/톤)</th><th class="r">매출액(백만원)</th><th>비고</th></tr></thead><tbody>'+body+'</tbody>'
+        +'<tfoot><tr id="spFoot" style="font-weight:700;background:#f8fafc;">'+spFootHtml(T)+'</tr></tfoot></table></div>'
+        +'<div style="padding:8px 16px;font-size:10px;color:#64748b;border-top:1px solid #f1f5f9;line-height:1.7;"><i class="fas fa-info-circle mr-1"></i>판매계획 버전: '+purEsc(SP.version?(SP.version.fileName||'')+' · '+pwsYmDot(SP.version.startYm||'')+'~'+pwsYmDot(SP.version.endYm||''):'-')+' · 매출액 = 판매량 × 판매단가 → STEP 5 결과 확인(돈의 흐름)에 쓰입니다. 단가를 지우고 저장하면 그 줄은 미등록(매출 0)이 됩니다.</div>';
+}
+function spFootHtml(T){return '<td colspan="3">합계 · 단가 등록 '+T.n+' / '+SP.rows.length+'줄'+(T.qNo>0?' <span style="color:#dc2626;font-weight:400;">(미등록 '+pwsN(T.qNo,1)+'톤 = 매출 0)</span>':'')+'</td><td class="r">'+pwsN(T.q,1)+'</td><td class="r">'+(T.qP>0?pwsN(T.rev/T.qP,0)+' <span style="font-weight:400;color:#94a3b8;">평균(단가 등록 줄)</span>':'-')+'</td><td class="r">'+peM(T.rev,1)+'</td><td></td>';}
+function spSet(el){const r=SP.rows[Number(el.dataset.i)];if(!r)return;SP.edit[r.key]=el.value.replace(/,/g,'').trim();el.style.background='#fef9c3';
+    const p=pwsNum(SP.edit[r.key]),c=document.getElementById('spRev_'+el.dataset.i);if(c)c.innerHTML=p==null?'<span style="color:#cbd5e1;">-</span>':peM(r.qty*p,1);
+    const f=document.getElementById('spFoot');if(f)f.innerHTML=spFootHtml(spTotals());
+    const b=document.getElementById('spSaveBtn');if(b)b.innerHTML='<i class="fas fa-save mr-1"></i>저장 (변경 있음)';}
+function spSetMemo(el){const r=SP.rows[Number(el.dataset.i)];if(!r)return;SP.memo[r.key]=el.value;el.style.background='#fef9c3';const b=document.getElementById('spSaveBtn');if(b)b.innerHTML='<i class="fas fa-save mr-1"></i>저장 (변경 있음)';}
+async function spSave(){
+    const keys=[...new Set(Object.keys(SP.edit).concat(Object.keys(SP.memo)))];if(!keys.length){alert('변경된 값이 없습니다');return;}
+    const errs=[],rows=[];
+    keys.forEach(k=>{const r=SP.rows.find(x=>x.key===k);if(!r)return;const v=spVal(k);
+        if(v!==''){const n=pwsNum(v);if(n==null||n<0){errs.push(r.salesType+'·'+r.productType+'·'+r.gradeName+': "'+v+'" — 0 이상 숫자를 입력하세요');return;}}
+        rows.push({salesType:r.salesType,productType:r.productType,gradeName:r.gradeName,pricePerTon:v===''?null:v,memo:spMemo(k)||null});});
+    if(errs.length){alert('저장할 수 없습니다:\n\n'+errs.join('\n'));return;}
+    try{const d=await purSend(SP_API+'/bulk','POST',{ym:SP.ym,division:SP.div,rows});
+        if(typeof RF!=='undefined'){RF.res=null;RF.key='';}
+        await spLoad();SP.msg='<i class="fas fa-check-circle mr-1"></i>저장했습니다 — 등록·수정 '+(d&&d.saved||0)+'줄'+(d&&d.deleted?' · 삭제(미등록으로) '+d.deleted+'줄':'');spRender();}
+    catch(e){alert('저장 실패: '+e.message);}
+}
+async function spPrev(){
+    const prev=PurchaseYmAdd(SP.ym,-1);let list=[];
+    try{list=await purGet(SP_API+'?ym='+prev+'&division='+SP.div)||[];}catch(e){alert('전월 단가 불러오기 실패: '+e.message);return;}
+    const pm={};list.forEach(p=>{pm[spKey(p.salesType,p.productType,p.gradeName)]=p.pricePerTon;});
+    let n=0,skip=0;SP.rows.forEach(r=>{if(spVal(r.key)!==''){if(pm[r.key]!=null)skip++;return;}if(pm[r.key]!=null){SP.edit[r.key]=String(Number(pm[r.key]));n++;}});
+    SP.msg=list.length?'<i class="fas fa-copy mr-1"></i>'+pwsYmDot(prev)+' 단가를 빈칸 '+n+'줄에 채웠습니다 (노란 칸) — 확인 후 <b>[저장]</b>을 눌러야 반영됩니다'+(skip?' · 이미 값이 있는 '+skip+'줄은 그대로':''):pwsYmDot(prev)+' 판매단가가 없습니다';
+    spRender();
+}
+function PurchaseYmAdd(ym,n){const y=Number(ym.slice(0,4)),m=Number(ym.slice(4))-1+n;const d=new Date(y,m,1);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0');}
+const SP_HEAD=['년월','판매구분','제품유형','지종','판매량(톤)','판매단가(원/톤)','비고'];
+function spDownload(){
+    const aoa=[SP_HEAD].concat(SP.rows.map(r=>{const v=spVal(r.key);return [pwsYmDot(SP.ym),r.salesType,r.productType,r.gradeName,Math.round(r.qty*1000)/1000,v===''?null:Number(v),spMemo(r.key)||null];}));
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:9},{wch:10},{wch:10},{wch:16},{wch:12},{wch:16},{wch:30}];
+    XLSX.utils.book_append_sheet(wb,ws,'판매단가');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['설명'],['판매단가(원/톤) 열만 채워서 올리세요 · 판매계획에 있는 줄(판매구분·제품유형·지종)만 반영됩니다'],['빈칸 = 바꾸지 않음 · 판매량은 확인용 (업로드 시 무시)']]),'설명');
+    XLSX.writeFile(wb,'판매단가_'+SP.div+'_'+SP.ym+'.xlsx');
+}
+async function spUpload(input){
+    const file=input.files&&input.files[0];input.value='';if(!file)return;
+    try{
+        const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+        const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+        const hr=A.findIndex(r=>(r||[]).some(c=>pwsCell(c)==='판매단가(원/톤)'));if(hr<0)throw new Error('"판매단가(원/톤)" 머리글을 찾지 못했습니다 — [양식·데이터 다운로드] 파일을 사용하세요');
+        const H=A[hr].map(pwsCell),ci=n=>H.indexOf(n);
+        const cY=ci('년월'),cS=ci('판매구분'),cP=ci('제품유형'),cG=ci('지종'),cV=ci('판매단가(원/톤)'),cM=ci('비고');
+        if(cS<0||cP<0||cG<0)throw new Error('판매구분·제품유형·지종 열이 필요합니다');
+        let n=0;const unknown=[],bad=[],otherYm=[];
+        A.slice(hr+1).forEach((r,i)=>{if(!r||r.every(c=>c==null||pwsCell(c)===''))return;
+            if(cY>=0&&r[cY]!=null&&pwsCell(r[cY])!==''){const y=String(salYm(r[cY])||'').replace('.','');if(y&&y!==SP.ym){otherYm.push(hr+i+2);return;}}
+            const k=spKey(r[cS],r[cP],r[cG]);const row=SP.rows.find(x=>x.key===k);if(!row){unknown.push(pwsCell(r[cS])+'·'+pwsCell(r[cP])+'·'+pwsCell(r[cG]));return;}
+            const v=r[cV];if(v!=null&&pwsCell(v)!==''){const x=pwsNum(v);if(x==null||x<0){bad.push((hr+i+2)+'행('+v+')');}else{SP.edit[k]=String(x);n++;}}
+            if(cM>=0&&r[cM]!=null&&pwsCell(r[cM])!==''&&pwsCell(r[cM])!==spMemo(k))SP.memo[k]=pwsCell(r[cM]);});
+        SP.msg='<i class="fas fa-file-excel mr-1"></i><b>'+purEsc(file.name)+'</b> · '+n+'줄 단가를 표에 채웠습니다 (노란 칸) — 확인 후 <b>[저장]</b>을 누르세요'
+            +(unknown.length?'<br><span style="color:#b45309;">이번 달 판매계획에 없는 줄은 건너뜀: '+purEsc(unknown.slice(0,8).join(', '))+(unknown.length>8?' 외 '+(unknown.length-8)+'줄':'')+'</span>':'')
+            +(otherYm.length?'<br><span style="color:#b45309;">기준월('+pwsYmDot(SP.ym)+')이 아닌 행 '+otherYm.length+'개는 건너뜀</span>':'')
+            +(bad.length?'<br><span style="color:#dc2626;">0 이상 숫자가 아니어서 건너뜀: '+purEsc(bad.slice(0,8).join(', '))+'</span>':'');
+        spRender();
+    }catch(e){alert('엑셀 업로드 실패: '+e.message);}
+}
+
+// ================================================================
+// STEP 5 · 결과 확인 — 돈의 흐름 · 전월(계획) 대비 증감 (서버 ResultFlowService)
+//   매출 − 장려금·마케팅 = 차감 후 매출 − 원·부재료 − 전력 − 에너지 = 한계이익
+//   전월 = 전월 계획으로 같은 계산을 다시 한 값 (실적 아님)
+// ================================================================
+const RF_API=API+'/result-flow';
+let RF={res:null,key:'',err:null,loading:false};let rfFlowChart=null,rfBridgeChart=null;
+function rfShown(){const s=document.getElementById('step-5');return !!s&&s.style.display!=='none';}
+function updateStep5(){if(rfShown()&&!RF.loading&&RF.key!==getDiv()+'|'+getYm())rfLoad(false);}
+async function rfLoad(force){
+    const key=getDiv()+'|'+getYm();
+    {const a=document.getElementById('rfYm');if(a)a.textContent=pwsYmDot(getYm());const b=document.getElementById('rfDiv');if(b)b.textContent=getDiv();const c=document.getElementById('rfPrevYm');if(c)c.textContent=pwsYmDot(PurchaseYmAdd(getYm(),-1));}
+    if(!force&&RF.res&&RF.key===key){rfRender();return;}
+    RF.loading=true;rfRender();
+    try{RF.res=await purGet(RF_API+'?ym='+getYm()+'&division='+getDiv());RF.err=null;}catch(e){RF.res=null;RF.err=e.message;}
+    RF.key=key;RF.loading=false;rfRender();
+}
+function rfMil(v,d){return (Number(v||0)/1e6).toLocaleString('ko-KR',{minimumFractionDigits:d==null?1:d,maximumFractionDigits:d==null?1:d});}
+function rfSigned(v,good){const n=Number(v||0)/1e6;if(Math.abs(n)<0.05)return '<span style="color:#94a3b8;">0</span>';const up=n>0,ok=good==null?up:(good?up:!up);return '<span style="color:'+(ok?'#16a34a':'#dc2626')+';font-weight:600;">'+(up?'+':'△')+Math.abs(n).toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1})+'</span>';}
+function rfCard(lbl,cur,prev,sub,color,good){const d=Number(cur||0)-Number(prev||0);
+    return '<div class="sc" style="padding:14px;border-top:4px solid '+color+';"><div style="font-size:11px;color:#64748b;font-weight:600;">'+lbl+'</div><div style="font-size:22px;font-weight:800;color:'+color+';margin:4px 0;">'+rfMil(cur)+' <span style="font-size:11px;font-weight:600;">백만원</span></div>'
+        +'<div style="font-size:11px;color:#64748b;">전월 '+rfMil(prev)+' · '+rfSigned(d,good)+'</div>'+(sub?'<div style="font-size:10px;color:#94a3b8;margin-top:2px;">'+sub+'</div>':'')+'</div>';}
+function rfRender(){
+    const cards=document.getElementById('rfCards'),warn=document.getElementById('rfWarn'),tb=document.getElementById('rfTb'),nt=document.getElementById('rfNotice');if(!cards)return;
+    if(RF.loading){cards.innerHTML='<div class="sc" style="grid-column:1/-1;padding:16px;color:#94a3b8;font-size:11px;"><i class="fas fa-spinner fa-spin mr-1"></i>이번 달·전월 계획으로 계산 중 (판매·원부재료·전력·에너지)</div>';return;}
+    if(RF.err){cards.innerHTML='<div class="sc" style="grid-column:1/-1;padding:14px;color:#b91c1c;font-size:11px;"><i class="fas fa-times-circle mr-1"></i>결과를 계산하지 못했습니다: '+purEsc(RF.err)+'</div>';warn.innerHTML='';tb.innerHTML='';nt.innerHTML='';rfCharts(null);return;}
+    const d=RF.res;if(!d){cards.innerHTML='';return;}
+    const c=d.cur||{},p=d.prev||{},it={};(d.items||[]).forEach(x=>{it[x.key]=x;});
+    const unit=d.qtyUnit||'톤',rate=v=>Number(v.revenue)>0?(Number(v.margin)/Number(v.revenue)*100):null;
+    const R=it.revenue||{},cr=rate({revenue:R.cur,margin:c.margin}),pr=rate({revenue:R.prev,margin:p.margin});
+    cards.innerHTML=rfCard('매출액',R.cur,R.prev,'판매량 '+pwsN(c.qty,unit==='BOX'?0:1)+' '+unit+' (전월 '+pwsN(p.qty,unit==='BOX'?0:1)+')','#4f46e5',true)
+        +rfCard('차감 후 매출',c.netSales,p.netSales,'매출 − 장려금 − 마케팅비','#0891b2',true)
+        +rfCard('변동비 합계',c.variableCost,p.variableCost,'원·부재료 + 전력 + 에너지','#d97706',false)
+        +rfCard('한계이익',c.margin,p.margin,'한계이익률 '+(cr==null?'-':cr.toFixed(1)+'%')+' (전월 '+(pr==null?'-':pr.toFixed(1)+'%')+')','#16a34a',true);
+    const ws=(d.warnings||[]),pw=(d.prevWarnings||[]);
+    warn.innerHTML=(ws.length||pw.length)?'<div class="sc" style="padding:8px 14px;margin-bottom:12px;font-size:10px;color:#b45309;background:#fffbeb;line-height:1.7;">'+ws.map(w=>'<div><i class="fas fa-exclamation-triangle mr-1"></i>'+purEsc(w)+'</div>').join('')
+        +(pw.length?'<details style="margin-top:4px;color:#92400e;"><summary style="cursor:pointer;">전월('+pwsYmDot(d.prevYm)+') 계산 경고 '+pw.length+'건</summary>'+pw.map(w=>'<div>· '+purEsc(w)+'</div>').join('')+'</details>':'')+'</div>':'';
+    const per=(v,q)=>{if(v==null||!Number(q))return '-';const x=Number(v)/Number(q);return unit==='톤'?pwsN(x/1000,1):pwsN(x,1);};
+    tb.innerHTML='<thead><tr><th>항목</th><th class="r">전월 ('+pwsYmDot(d.prevYm)+')</th><th class="r">이번 달 ('+pwsYmDot(d.ym)+')</th><th class="r">증감</th><th class="r">증감률</th><th class="r">전월 '+(unit==='톤'?'천원/톤':'원/BOX')+'</th><th class="r">이번 달 '+(unit==='톤'?'천원/톤':'원/BOX')+'</th><th class="r">매출 대비</th></tr></thead><tbody>'
+        +(d.items||[]).map(x=>{const cost=x.sign<0,good=cost?false:true;
+            return '<tr style="'+(x.total?'font-weight:700;background:'+(x.key==='margin'?'#ecfdf5':'#f8fafc')+';':'')+'"><td>'+(cost?'<span style="color:#94a3b8;">(−) </span>':'')+purEsc(x.label)+'</td><td class="r">'+rfMil(x.prev)+'</td><td class="r">'+rfMil(x.cur)+'</td><td class="r">'+rfSigned(x.diff,good)+'</td>'
+            +'<td class="r">'+(x.diffPct==null?'<span style="color:#cbd5e1;">-</span>':(Number(x.diffPct)>0?'+':'')+Number(x.diffPct).toFixed(1)+'%')+'</td><td class="r">'+per(x.prev,p.qty)+'</td><td class="r">'+per(x.cur,c.qty)+'</td><td class="r">'+(x.curShare==null?'-':(Number(x.curShare)*100).toFixed(1)+'%')+'</td></tr>';}).join('')+'</tbody>';
+    nt.innerHTML='<i class="fas fa-info-circle mr-1"></i>'+purEsc(d.notice||'')+' 금액 단위 백만원 · 증감 색: 이익에 좋은 쪽 초록 / 나쁜 쪽 빨강.';
+    rfCharts(d);
+}
+function rfChart(old,id,steps){
+    const cv=document.getElementById(id);if(!cv||typeof Chart==='undefined')return old;
+    let run=0;const data=[],colors=[];
+    (steps||[]).forEach(s=>{const v=Number(s.value||0)/1e6;if(s.total){data.push([0,v]);colors.push(s.key==='margin'?'rgba(22,163,74,.75)':'rgba(79,70,229,.7)');run=v;}
+        else{data.push([run,run+v]);colors.push(v<0?'rgba(220,38,38,.65)':v>0?'rgba(22,163,74,.55)':'rgba(148,163,184,.5)');run+=v;}});
+    const labels=(steps||[]).map(s=>s.label),vals=(steps||[]).map(s=>Number(s.value||0)/1e6);
+    const opts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const s=steps[c.dataIndex],v=vals[c.dataIndex];return s.total?v.toLocaleString('ko-KR',{maximumFractionDigits:1})+' 백만원':(v>0?'+':'△')+Math.abs(v).toLocaleString('ko-KR',{maximumFractionDigits:1})+' 백만원';}}}},
+        scales:{y:{title:{display:true,text:'백만원',font:{size:10}}},x:{ticks:{font:{size:10,family:'Noto Sans KR'},maxRotation:0,autoSkip:false}}}};
+    if(old){old.data.labels=labels;old.data.datasets[0].data=data;old.data.datasets[0].backgroundColor=colors;old.options=opts;old.update();return old;}
+    return new Chart(cv.getContext('2d'),{type:'bar',data:{labels,datasets:[{data,backgroundColor:colors,borderRadius:3,maxBarThickness:48}]},options:opts});
+}
+function rfCharts(d){rfFlowChart=rfChart(rfFlowChart,'rfFlowChart',d?d.flow:[]);rfBridgeChart=rfChart(rfBridgeChart,'rfBridgeChart',d?d.bridge:[]);}
+function rfDownload(){
+    const d=RF.res;if(!d){alert('계산 결과가 없습니다');return;}
+    const aoa=[['항목','전월 '+pwsYmDot(d.prevYm)+' (원)','이번 달 '+pwsYmDot(d.ym)+' (원)','증감 (원)','증감률(%)']].concat((d.items||[]).map(x=>[x.label,Math.round(Number(x.prev)),Math.round(Number(x.cur)),Math.round(Number(x.diff)),x.diffPct==null?null:Math.round(Number(x.diffPct)*10)/10]));
+    aoa.push([]);aoa.push(['전월 대비 한계이익 증감 (원)']);(d.bridge||[]).forEach(s=>aoa.push([s.label,null,Math.round(Number(s.value))]));
+    aoa.push([]);aoa.push(['경고']);(d.warnings||[]).forEach(w=>aoa.push([w]));
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:24},{wch:18},{wch:18},{wch:16},{wch:10}];
+    XLSX.utils.book_append_sheet(wb,ws,'돈의 흐름');XLSX.writeFile(wb,'결과확인_돈의흐름_'+d.division+'_'+d.ym+'.xlsx');
 }
 
 </script>
