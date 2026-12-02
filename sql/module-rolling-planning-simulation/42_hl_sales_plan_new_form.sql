@@ -28,6 +28,8 @@ CREATE TABLE rpsim_hl_sales_plan (
     GROSS_SALES            DECIMAL(18,2) NOT NULL COMMENT '총매출 (원, BAG 수량 × 총매출판가 — 서버 계산)',
     INCENTIVE_AMT          DECIMAL(18,2) NOT NULL COMMENT '판매 장려금 (원, 총매출 × 장려금% — 서버 계산)',
     NET_SALES              DECIMAL(18,2) NOT NULL COMMENT '순매출 (원, 총매출 − 판매 장려금 — 서버 계산)',
+    VAR_COST               DECIMAL(16,4) NULL COMMENT '변동비 원가 (원/BAG, NULL = 미입력 → 0으로 계산 + 경고)',
+    GP_AMT                 DECIMAL(18,2) NOT NULL DEFAULT 0 COMMENT 'GP총액 (원, (순매출판가 − 변동비 원가/BAG) × 판매수량 — 서버 계산)',
     CREATED_BY             VARCHAR(50) NULL COMMENT '등록자 userId',
     CREATED_AT             DATETIME NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
     UPDATED_BY             VARCHAR(50) NULL COMMENT '수정자 userId',

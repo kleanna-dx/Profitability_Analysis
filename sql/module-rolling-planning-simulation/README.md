@@ -80,6 +80,7 @@
 40_power_month_basis.sql                          -- 월 전력 기준정보 + 호기별 전력 kW 생산량 단위(PROD_UNIT)
 41_sales_price.sql                                -- PS 판매단가 (STEP5 돈의 흐름 매출)
 42_hl_sales_plan_new_form.sql                     -- HL 판매계획 새 양식 (팀·사업장·고객7·BAG·총매출판가·장려금%) — 기존 HL 판매계획 삭제 후 재업로드
+43_hl_sales_plan_gp.sql                           -- HL 판매계획 변동비 원가/BAG(VAR_COST)·GP총액(GP_AMT) 추가 — 42번을 이미 실행한 DB용 (IF NOT EXISTS)
 ```
 
 - 29 ~ 39 는 여러 번 실행해도 안전합니다 (IF NOT EXISTS / IF EXISTS).
