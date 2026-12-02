@@ -21,9 +21,38 @@ class HlSalesServiceTest {
         assertEquals(0, d("18000000").compareTo(p.getGrossSales()));
         assertEquals(0, d("900000").compareTo(p.getIncentiveAmt()));
         assertEquals(0, d("17100000").compareTo(p.getNetSales()));
-        p.change(null, null, d("10"), d("2.5"), null);   // 장려금% 비움 = 0
+        p.change(null, null, d("10"), d("2.5"), null, null);   // 장려금% 비움 = 0
         assertEquals(0, d("25").compareTo(p.getNetSales()));
         assertEquals(0, BigDecimal.ZERO.compareTo(p.getIncentiveAmt()));
+    }
+
+    /** 기존 엑셀 한 줄 그대로: 판매수량 30 · 총매출판가 13,683 · 장려금 20.5% · 변동비 원가 5,956.53/BAG */
+    @Test void excelRow_perBagAndGp_sameAsExcel() {
+        HlSalesPlan p = HlSalesPlan.builder().ym("202701").salesTeam("A팀").site("청주").customer7("C1").materialCode("M1")
+                .bagQty(d("30")).bagPrice(d("13683")).incentivePct(d("20.5")).varCost(d("5956.53")).build();
+        assertEquals("2805", p.getIncentivePerBag().setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());   // 장려금(액)/BAG
+        assertEquals("10878", p.getNetPrice().setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());        // 순매출판가
+        assertEquals("4921", p.getGpPerBag().setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());         // GP/BAG
+        assertEquals("326340", p.getNetSales().setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());       // 순매출총액
+        assertEquals("147644", p.getGpAmt().setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());          // GP총액 (반올림 전 GP/BAG × 30)
+        assertEquals("45.2", p.getGpRate().setScale(1, java.math.RoundingMode.HALF_UP).toPlainString());           // GP율 %
+        assertEquals("84150", p.getIncentiveAmt().setScale(0, java.math.RoundingMode.HALF_UP).toPlainString());    // 장려금액
+        assertFalse(p.isVarCostMissing());
+    }
+
+    /** 변동비 원가 미입력 → 0으로 계산 (GP = 순매출) + 경고. 순매출판가 0이면 GP율 빈칸 */
+    @Test void varCostMissing_zeroAndWarning() {
+        HlSalesPlan p = HlSalesPlan.builder().ym("202701").salesTeam("A팀").site("청주").customer7("C1").materialCode("M1")
+                .bagQty(d("10")).bagPrice(d("1000")).build();
+        assertTrue(p.isVarCostMissing());
+        assertEquals(0, p.getNetSales().compareTo(p.getGpAmt()));
+        assertEquals(1, HlSalesService.varCostWarnings(List.of(p)).size());
+        HlSalesPlan z = HlSalesPlan.builder().ym("202701").salesTeam("A팀").site("청주").customer7("C1").materialCode("M2")
+                .bagQty(d("10")).bagPrice(d("0")).varCost(d("0")).build();
+        assertNull(z.getGpRate());
+        assertTrue(HlSalesService.varCostWarnings(List.of(z)).isEmpty());
+        var c = HlSalesService.checkPlans("202701", "A팀", List.of(row("rowNo", 2, "site", "청주", "customer7", "C1", "materialCode", "M1", "bagQty", 1, "bagPrice", 1, "varCost", -5)));
+        assertTrue(String.join("", c.errors()).contains("2행: 변동비 원가/BAG는 0 이상"), c.errors().toString());
     }
 
     @Test void checkPlans_ok_commaNumbers_blankScopeUsesSelected() {
@@ -118,6 +147,9 @@ class HlSalesServiceTest {
         assertEquals(0, d("15").compareTo((BigDecimal) s.get("bagQty")));
         assertEquals(0, d("1000").compareTo((BigDecimal) s.get("incentiveAmt")));       // STEP2 판매 무관
         assertEquals(0, d("12500").compareTo((BigDecimal) s.get("netAfter")));          // 14000 − 1000 − 500
+        assertEquals(0, d("14000").compareTo((BigDecimal) s.get("gpAmt")));             // 변동비 원가 미입력 2건 → 0 → GP = 순매출
+        assertEquals(2, s.get("varCostMissing"));
+        assertEquals(0, d("100").compareTo((BigDecimal) s.get("gpRate")));
         assertEquals(false, s.get("expenseClosed"));
         @SuppressWarnings("unchecked") List<Map<String, Object>> teams = (List<Map<String, Object>>) s.get("teams");
         assertEquals("A팀", teams.get(0).get("salesTeam"));

@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 /**
@@ -145,6 +146,7 @@ public class HlSalesService {
             BigDecimal qty = nonNegative(r.get("bagQty"), "판매수량(BAG)", at, errors, true);
             BigDecimal price = nonNegative(r.get("bagPrice"), "총매출판가", at, errors, true);
             BigDecimal pct = nonNegative(r.get("incentivePct"), "장려금%", at, errors, false);
+            BigDecimal varCost = nonNegative(r.get("varCost"), "변동비 원가/BAG", at, errors, false);
             if (pct != null && pct.compareTo(BigDecimal.valueOf(100)) > 0)
                 errors.add(at + "장려금%는 0~100 사이입니다 (5% → 5): " + pct.stripTrailingZeros().toPlainString());
             if (site != null && cust != null && mat != null) {
@@ -154,7 +156,7 @@ public class HlSalesService {
             }
             if (errors.size() == before)
                 out.add(HlSalesPlan.builder().ym(ym).salesTeam(team).site(site).customer7(cust).category(cat)
-                        .materialCode(mat).materialName(matName).bagQty(qty).bagPrice(price).incentivePct(pct).build());
+                        .materialCode(mat).materialName(matName).bagQty(qty).bagPrice(price).incentivePct(pct).varCost(varCost).build());
         }
         return new Checked<>(out, errors);
     }
@@ -290,7 +292,18 @@ public class HlSalesService {
         res.put("removed", removed);
         res.put("grossSales", c.rows().stream().map(HlSalesPlan::getGrossSales).reduce(BigDecimal.ZERO, BigDecimal::add));
         res.put("netSales", c.rows().stream().map(HlSalesPlan::getNetSales).reduce(BigDecimal.ZERO, BigDecimal::add));
+        res.put("gpAmt", c.rows().stream().map(HlSalesPlan::getGpAmt).reduce(BigDecimal.ZERO, BigDecimal::add));
+        res.put("warnings", varCostWarnings(c.rows()));
         return res;
+    }
+
+    /** 변동비 원가/BAG 미입력 행 — 0으로 계산했다는 경고 (가짜 값 넣지 않음) */
+    static List<String> varCostWarnings(List<HlSalesPlan> rows) {
+        List<String> miss = rows.stream().filter(HlSalesPlan::isVarCostMissing)
+                .map(p -> p.getSite() + "·" + p.getCustomer7() + "·" + p.getMaterialCode()).toList();
+        if (miss.isEmpty()) return List.of();
+        return List.of("변동비 원가/BAG 미입력 " + miss.size() + "건은 0으로 계산했습니다 — GP가 순매출과 같게 나옵니다: "
+                + String.join(", ", miss.size() > 10 ? miss.subList(0, 10) : miss) + (miss.size() > 10 ? " 외 " + (miss.size() - 10) + "건" : ""));
     }
 
     static String planKey(HlSalesPlan p) { return p.getSite() + "|" + p.getCustomer7() + "|" + p.getMaterialCode(); }
@@ -496,15 +509,17 @@ public class HlSalesService {
     static Map<String, Object> summarize(String ym, List<HlSalesPlan> ps, List<HlCustomerExpense> es, List<HlSalesClose> closes) {
         Map<String, Map<String, Object>> byTeam = new TreeMap<>();
         Map<String, Map<String, Object>> byCat = new TreeMap<>();
-        BigDecimal bag = BigDecimal.ZERO, gross = BigDecimal.ZERO, sInc = BigDecimal.ZERO, net = BigDecimal.ZERO, inc = BigDecimal.ZERO, mkt = BigDecimal.ZERO;
+        BigDecimal bag = BigDecimal.ZERO, gross = BigDecimal.ZERO, sInc = BigDecimal.ZERO, net = BigDecimal.ZERO, gp = BigDecimal.ZERO, inc = BigDecimal.ZERO, mkt = BigDecimal.ZERO;
+        int missVar = 0;
         for (HlSalesPlan p : ps) {
-            bag = bag.add(p.getBagQty()); gross = gross.add(p.getGrossSales()); sInc = sInc.add(p.getIncentiveAmt()); net = net.add(p.getNetSales());
+            bag = bag.add(p.getBagQty()); gross = gross.add(p.getGrossSales()); sInc = sInc.add(p.getIncentiveAmt()); net = net.add(p.getNetSales()); gp = gp.add(p.getGpAmt());
+            if (p.isVarCostMissing()) missVar++;
             Map<String, Object> t = team(byTeam, p.getSalesTeam());
-            add(t, "bagQty", p.getBagQty()); add(t, "grossSales", p.getGrossSales()); add(t, "salesIncentiveAmt", p.getIncentiveAmt()); add(t, "netSales", p.getNetSales());
+            add(t, "bagQty", p.getBagQty()); add(t, "grossSales", p.getGrossSales()); add(t, "salesIncentiveAmt", p.getIncentiveAmt()); add(t, "netSales", p.getNetSales()); add(t, "gpAmt", p.getGpAmt());
             String cat = p.getCategory() == null ? "(미입력)" : p.getCategory();
             Map<String, Object> c = byCat.computeIfAbsent(cat, k -> { Map<String, Object> m = new LinkedHashMap<>(); m.put("category", k);
-                m.put("bagQty", BigDecimal.ZERO); m.put("grossSales", BigDecimal.ZERO); m.put("salesIncentiveAmt", BigDecimal.ZERO); m.put("netSales", BigDecimal.ZERO); return m; });
-            add(c, "bagQty", p.getBagQty()); add(c, "grossSales", p.getGrossSales()); add(c, "salesIncentiveAmt", p.getIncentiveAmt()); add(c, "netSales", p.getNetSales());
+                m.put("bagQty", BigDecimal.ZERO); m.put("grossSales", BigDecimal.ZERO); m.put("salesIncentiveAmt", BigDecimal.ZERO); m.put("netSales", BigDecimal.ZERO); m.put("gpAmt", BigDecimal.ZERO); return m; });
+            add(c, "bagQty", p.getBagQty()); add(c, "grossSales", p.getGrossSales()); add(c, "salesIncentiveAmt", p.getIncentiveAmt()); add(c, "netSales", p.getNetSales()); add(c, "gpAmt", p.getGpAmt());
         }
         for (HlCustomerExpense e : es) { inc = inc.add(e.getIncentiveAmt()); mkt = mkt.add(e.getMarketingAmt()); }
         boolean expenseClosed = false;
@@ -519,12 +534,17 @@ public class HlSalesService {
         r.put("grossSales", gross);
         r.put("salesIncentiveAmt", sInc);
         r.put("netSales", net);
+        r.put("gpAmt", gp);
+        r.put("gpRate", net.signum() == 0 ? null : gp.multiply(BigDecimal.valueOf(100)).divide(net, 2, RoundingMode.HALF_UP));
+        r.put("varCostMissing", missVar);
         r.put("incentiveAmt", inc);
         r.put("marketingAmt", mkt);
         r.put("netAfter", net.subtract(inc).subtract(mkt));
         r.put("expenseClosed", expenseClosed);
         r.put("planRows", ps.size());
         r.put("expenseRows", es.size());
+        for (Map<String, Object> m : byTeam.values()) gpRate(m);
+        for (Map<String, Object> m : byCat.values()) gpRate(m);
         r.put("teams", new ArrayList<>(byTeam.values()));
         r.put("categories", new ArrayList<>(byCat.values()));
         return r;
@@ -534,10 +554,16 @@ public class HlSalesService {
         return byTeam.computeIfAbsent(t, k -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("salesTeam", k);
-            for (String f : List.of("bagQty", "grossSales", "salesIncentiveAmt", "netSales")) m.put(f, BigDecimal.ZERO);
+            for (String f : List.of("bagQty", "grossSales", "salesIncentiveAmt", "netSales", "gpAmt")) m.put(f, BigDecimal.ZERO);
             m.put("salesClosed", false);
             return m;
         });
+    }
+
+    /** GP율 (%) = GP총액 ÷ 순매출총액 × 100 */
+    private static void gpRate(Map<String, Object> m) {
+        BigDecimal net = (BigDecimal) m.get("netSales"), gp = (BigDecimal) m.get("gpAmt");
+        m.put("gpRate", net == null || gp == null || net.signum() == 0 ? null : gp.multiply(BigDecimal.valueOf(100)).divide(net, 2, RoundingMode.HALF_UP));
     }
 
     private static void add(Map<String, Object> m, String k, BigDecimal v) {
