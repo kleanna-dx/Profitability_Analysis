@@ -2,7 +2,9 @@ package com.company.module.rollingplanningsimulation.controller;
 
 import com.company.core.common.response.ApiResponse;
 import com.company.module.rollingplanningsimulation.entity.PwLineKw;
+import com.company.module.rollingplanningsimulation.entity.Unit;
 import com.company.module.rollingplanningsimulation.repository.PwLineKwRepository;
+import com.company.module.rollingplanningsimulation.repository.UnitRepository;
 import com.company.module.rollingplanningsimulation.support.AuditSupport;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,6 +19,7 @@ import java.util.*;
 public class PwLineKwController {
     private final PwLineKwRepository repo;
     private final AuditSupport auditSupport;
+    private final UnitRepository unitRepo;
     private static final String[] UK = {"year", "month", "division", "machineCode"};
 
     @GetMapping public ResponseEntity<ApiResponse<List<PwLineKw>>> list(@RequestParam Integer year, @RequestParam(required = false) Integer month,
@@ -27,11 +30,11 @@ public class PwLineKwController {
     }
 
     @PostMapping public ResponseEntity<ApiResponse<PwLineKw>> save(@RequestBody Map<String, Object> b) {
-        return ResponseEntity.ok(ApiResponse.success(auditSupport.upsert(repo, build(b), UK)));
+        return ResponseEntity.ok(ApiResponse.success(auditSupport.upsert(repo, checkDivision(build(b), unitMap()), UK)));
     }
 
     @PutMapping("/{id}") public ResponseEntity<ApiResponse<PwLineKw>> update(@PathVariable Long id, @RequestBody Map<String, Object> b) {
-        return ResponseEntity.ok(ApiResponse.success(auditSupport.updateById(repo, id, build(b), UK)));
+        return ResponseEntity.ok(ApiResponse.success(auditSupport.updateById(repo, id, checkDivision(build(b), unitMap()), UK)));
     }
 
     @DeleteMapping("/{id}") public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
@@ -49,16 +52,37 @@ public class PwLineKwController {
         }
         if (rows.isEmpty()) throw new IllegalArgumentException("등록할 행이 없습니다");
         List<PwLineKw> es = new ArrayList<>();
+        Map<String, String> units = unitMap();
         int i = 0;
         for (Map<String, Object> r : rows) {
             i++;
-            try { es.add(build(r)); } catch (IllegalArgumentException e) { throw new IllegalArgumentException(i + "행: " + e.getMessage()); }
+            try { es.add(checkDivision(build(r), units)); } catch (IllegalArgumentException e) { throw new IllegalArgumentException(i + "행: " + e.getMessage()); }
         }
         int over = 0;
         for (PwLineKw e : es) if (auditSupport.upsert(repo, e, UK).isUpserted()) over++;
         Map<String, Object> res = new LinkedHashMap<>();
         res.put("saved", es.size()); res.put("overwritten", over);
         return ResponseEntity.ok(ApiResponse.success(res));
+    }
+
+    /** 호기 마스터: 호기코드(소문자) → 사업부 */
+    Map<String, String> unitMap() {
+        Map<String, String> m = new HashMap<>();
+        for (Unit u : unitRepo.findByDeletedYnOrderByDivisionAscUnitCodeAsc("N"))
+            if (u.getUnitCode() != null && u.getDivision() != null) m.put(u.getUnitCode().trim().toLowerCase(Locale.ROOT), u.getDivision().trim().toUpperCase(Locale.ROOT));
+        return m;
+    }
+
+    /**
+     * 호기 마스터에 있는 호기는 그 사업부로만 저장 — 화면 상단 사업부를 잘못 고른 채 업로드하면
+     * 다른 사업부로 저장되어 전력비 계산에서 빠지므로 막음. 호기 마스터에 없는 호기는 그대로 저장.
+     */
+    static PwLineKw checkDivision(PwLineKw e, Map<String, String> units) {
+        String ud = units.get(e.getMachineCode().trim().toLowerCase(Locale.ROOT));
+        if (ud != null && !ud.equals(e.getDivision()))
+            throw new IllegalArgumentException("호기 " + e.getMachineCode() + "은(는) 호기 마스터에서 " + ud + " 사업부입니다 — 화면 상단 사업부를 "
+                    + ud + "(으)로 바꾸고 다시 등록하세요 (지금 " + e.getDivision() + "로 저장하려 함)");
+        return e;
     }
 
     static PwLineKw build(Map<String, Object> b) {
