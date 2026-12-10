@@ -13923,13 +13923,56 @@ ${formatRule}
       appliedCostBasisMeta = buildAppliedCostBasisResponse(_effectiveCostBasis);
     }
 
+    // ────────────────────────────────────────────────────────────────
+    // [2026-11-30] chartType 자동 보정 — 사용자 신고 회귀 버그 복구
+    // ────────────────────────────────────────────────────────────────
+    // 사용자 신고: "[자연어 질의] 결과 화면에서 [차트] 탭이 갑자기 사라진 문제"
+    // 예시 질의: "당월 매출이 가장 높은 품목 5개를 알려줘" → [표][SQL] 만 보임
+    //
+    // 원인: LLM 이 TOP N 조회 질의도 'table' 로 보수적 판단하여 chartType='table' 반환.
+    //       프론트 (index.html L4038) hasChart = (chartType !== 'table') 조건 때문에
+    //       차트 탭이 display:none 처리됨.
+    //
+    // 복구 (최소 변경 — 기존 함수 재사용 — 사용자 승인 '방안 A'):
+    //   이미 서버에 있는 builderSuggestChart(cols, rowCount) 함수 (L20013) 를 호출해서
+    //   LLM 이 'table' 반환했을 때, 결과 데이터 shape 으로 자동 재판정.
+    //   - rowCount >= 2 && cols.length >= 2 → chart 가능 조건 (bar/pie)
+    //   - rowCount <= 6 && dataCols=1 → pie, 그 외 → bar
+    //   - 조건 미달 시 → 'table' 유지 (기존 동작)
+    //
+    // 영향 범위:
+    //   - LLM 이 bar/line/pie 를 명시 반환하면 그 값 100% 존중 (덮어쓰기 안 함)
+    //   - LLM 이 'table' 또는 미반환 시에만, 데이터가 차트 가능하면 자동 보정
+    //   - builderSuggestChart 함수 자체는 변경 없음 (Builder VQB 호출 L19587/L19988 영향 0)
+    //   - 수익성분석 / 제조원가 양쪽 모두 커버 (최종 응답 블록 공통 경로)
+    //   - 분석질문 (chartType='analysis'), 학습 SQL 경로는 별도 로직 사용 → 미영향
+    let finalChartType = chartType || 'table';
+    if (finalChartType === 'table' && Array.isArray(rows) && rows.length > 0) {
+      try {
+        const _autoCols = Object.keys(rows[0] || {});
+        const _autoSuggest = builderSuggestChart(_autoCols, rows.length);
+        //   builderSuggestChart 반환 shape: { chart_type: 'bar'|'pie'|'table_only', ... }
+        //   응답 포맷은 { chartType: 'bar'|'line'|'pie'|'table' } → 매핑:
+        //     - 'bar' / 'pie' → 그대로
+        //     - 'table_only' → 'table' (기존 동작 유지)
+        if (_autoSuggest && (_autoSuggest.chart_type === 'bar' || _autoSuggest.chart_type === 'pie')) {
+          finalChartType = _autoSuggest.chart_type;
+          console.log(`[NLQ] chartType 자동 보정: 'table' → '${finalChartType}' (builderSuggestChart, cols=${_autoCols.length}, rows=${rows.length})`);
+        }
+      } catch (_e) {
+        // 보정 실패해도 원래 로직 그대로 유지 (안전)
+        console.warn(`[NLQ] chartType 자동 보정 실패 (기본값 유지):`, _e.message);
+      }
+    }
+
     const result = {
       success: true,
       query,
       sql,
       answer: answer || '',  // 사용자 친화적 답변 (상단 표시)
       explanation: explanation + (matchedSql ? ' 📚' : (ragReady ? ' 🔍 RAG' : '')),  // 기술적 설명 (SQL탭)
-      chartType: chartType || 'table',
+      // [2026-11-30] chartType 자동 보정 적용 결과 사용 (위 블록 참조)
+      chartType: finalChartType,
       chartConfig: chartConfig || {},
       data: rows,
       columnLabels,                                    // ← 신규: 컬럼명 한국어 매핑
