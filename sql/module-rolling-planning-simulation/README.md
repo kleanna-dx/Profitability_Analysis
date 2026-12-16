@@ -81,6 +81,7 @@
 41_sales_price.sql                                -- PS 판매단가 (STEP5 돈의 흐름 매출)
 42_hl_sales_plan_new_form.sql                     -- HL 판매계획 새 양식 (팀·사업장·고객7·BAG·총매출판가·장려금%) — 기존 HL 판매계획 삭제 후 재업로드
 43_hl_sales_plan_drop_gp.sql                      -- (정리용) 변동비 원가/BAG·GP총액 컬럼 제거 — 이전 42/43번을 이미 실행한 DB만 · IF EXISTS
+44_hl_ad_expense.sql                              -- HL 장려금·마케팅비 (광고판촉비 파일 그대로 업로드) + 업로드 이력 — 이전 rpsim_hl_customer_expense 대체
 ```
 
 - 29 ~ 39 는 여러 번 실행해도 안전합니다 (IF NOT EXISTS / IF EXISTS).

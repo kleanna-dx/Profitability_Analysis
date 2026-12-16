@@ -1,10 +1,10 @@
 package com.company.module.rollingplanningsimulation.service;
 
-import com.company.module.rollingplanningsimulation.entity.HlCustomerExpense;
+import com.company.module.rollingplanningsimulation.entity.HlAdExpense;
 import com.company.module.rollingplanningsimulation.entity.HlProductionPlan;
 import com.company.module.rollingplanningsimulation.entity.HlSalesClose;
 import com.company.module.rollingplanningsimulation.entity.HlSalesPlan;
-import com.company.module.rollingplanningsimulation.repository.HlCustomerExpenseRepository;
+import com.company.module.rollingplanningsimulation.repository.HlAdExpenseRepository;
 import com.company.module.rollingplanningsimulation.repository.HlProductionPlanRepository;
 import com.company.module.rollingplanningsimulation.repository.HlMaterialMasterRepository;
 import com.company.module.rollingplanningsimulation.support.HlConversion;
@@ -25,7 +25,7 @@ import java.util.*;
  * <ul>
  *   <li>순매출 = BOX 수량 × BOX당 단가 — 서버 계산</li>
  *   <li>판매계획 = 영업팀이 입력. 영업팀은 화면에서 고름. 업로드 파일에 다른 년월·다른 팀 행이 있으면 저장하지 않음</li>
- *   <li>장려금·마케팅비 = 기획팀이 년월 전체를 올림 (영업팀 구분 없음, 년월 × 거래처 = 1행)</li>
+ *   <li>장려금·마케팅비 = 광고판촉비 파일을 그대로 올림 → {@link HlAdExpenseService}</li>
  *   <li>업로드 = 그 범위(판매계획: 년월·팀 / 장려금·마케팅비: 년월) 데이터를 파일 내용으로 통째 교체 (파일에 없는 행은 소프트 삭제)</li>
  *   <li>생산계획 = 현업이 년월 전체를 입력 (년월 × 생산 호기 × 자재코드 = 월 생산량 EA) 후 확정</li>
  *   <li>마감: 판매계획 = 년월·팀별 / 장려금·마케팅비·생산계획(확정) = 년월 전체. 마감되면 입력·수정·삭제·업로드 불가</li>
@@ -36,7 +36,7 @@ import java.util.*;
 public class HlSalesService {
 
     private final HlSalesPlanRepository planRepo;
-    private final HlCustomerExpenseRepository expenseRepo;
+    private final HlAdExpenseRepository expenseRepo;
     private final HlSalesCloseRepository closeRepo;
     private final HlProductionPlanRepository prodRepo;
     private final UnitRepository unitRepo;
@@ -44,7 +44,6 @@ public class HlSalesService {
     private final AuditSupport auditSupport;
 
     static final String[] UK_PLAN = {"ym", "salesTeam", "site", "customer7", "materialCode"};
-    static final String[] UK_EXPENSE = {"ym", "customerCode"};
     static final String[] UK_PROD = {"ym", "machine", "materialCode"};
     static final List<String> CLOSE_TYPES = List.of(HlSalesClose.SALES, HlSalesClose.EXPENSE, HlSalesClose.PRODUCTION);
     public static final String HL = "HL";
@@ -159,34 +158,6 @@ public class HlSalesService {
         return new Checked<>(out, errors);
     }
 
-    /** 장려금·마케팅비 행 검사 (금액 비어 있으면 0). 영업팀 구분 없음 — 년월 × 거래처 */
-    public static Checked<HlCustomerExpense> checkExpenses(String ym, List<Map<String, Object>> rows) {
-        List<String> errors = new ArrayList<>();
-        List<HlCustomerExpense> out = new ArrayList<>();
-        Map<String, String> seen = new HashMap<>();
-        if (rows == null) rows = List.of();
-        for (int i = 0; i < rows.size(); i++) {
-            Map<String, Object> r = rows.get(i);
-            String at = rowAt(r, i);
-            int before = errors.size();
-            checkScope(r, ym, null, at, errors);
-            String cust = maxLen(r.get("customerCode"), 30, "거래처코드", at, errors);
-            if (str(r.get("customerCode")) == null) errors.add(at + "거래처코드를 입력하세요");
-            String custName = maxLen(r.get("customerName"), 200, "거래처명", at, errors);
-            String note = maxLen(r.get("note"), 500, "비고", at, errors);
-            BigDecimal inc = nonNegative(r.get("incentiveAmt"), "장려금", at, errors, false);
-            BigDecimal mkt = nonNegative(r.get("marketingAmt"), "마케팅비", at, errors, false);
-            if (cust != null) {
-                String prev = seen.putIfAbsent(cust, at);
-                if (prev != null) errors.add(at + "거래처 " + cust + " 가 " + prev.replace(": ", "") + "과 중복입니다");
-            }
-            if (errors.size() == before)
-                out.add(HlCustomerExpense.builder().ym(ym).customerCode(cust).customerName(custName)
-                        .incentiveAmt(inc).marketingAmt(mkt).note(note).build());
-        }
-        return new Checked<>(out, errors);
-    }
-
     // ================================================================ 마감
 
     public boolean isClosed(String ym, String team, String type) {
@@ -223,7 +194,7 @@ public class HlSalesService {
             if (c.closed()) throw new IllegalStateException(HlSalesClose.PRODUCTION.equals(type) ? "이미 확정되었습니다" : "이미 마감되었습니다");
             if (HlSalesClose.SALES.equals(type) && planRepo.findByYmAndSalesTeamOrderBySiteAscCustomer7AscMaterialCodeAsc(ym, team).isEmpty())
                 throw new IllegalStateException("판매계획이 한 건도 없어 마감할 수 없습니다");
-            if (HlSalesClose.EXPENSE.equals(type) && expenseRepo.findByYmOrderByCustomerCodeAsc(ym).isEmpty())
+            if (HlSalesClose.EXPENSE.equals(type) && expenseRepo.findByYmOrderByRowNoAscExpenseIdAsc(ym).isEmpty())
                 throw new IllegalStateException("장려금·마케팅비가 한 건도 없어 마감할 수 없습니다");
             if (HlSalesClose.PRODUCTION.equals(type) && prodRepo.findByYmOrderByMachineAscMaterialCodeAsc(ym).isEmpty())
                 throw new IllegalStateException("생산계획이 한 건도 없어 확정할 수 없습니다");
@@ -294,54 +265,6 @@ public class HlSalesService {
     }
 
     static String planKey(HlSalesPlan p) { return p.getSite() + "|" + p.getCustomer7() + "|" + p.getMaterialCode(); }
-
-    // ================================================================ 장려금·마케팅비
-
-    public List<HlCustomerExpense> expenses(Object ymRaw) {
-        return expenseRepo.findByYmOrderByCustomerCodeAsc(requireYm(ymRaw));
-    }
-
-    @Transactional
-    public HlCustomerExpense saveExpense(Long id, Map<String, Object> b) {
-        String ym = requireYm(b.get("ym"));
-        assertOpen(ym, HlSalesClose.ALL_TEAMS, HlSalesClose.EXPENSE);
-        Checked<HlCustomerExpense> c = checkExpenses(ym, List.of(b));
-        if (!c.ok()) throw new IllegalArgumentException(String.join(" / ", c.errors()).replace("1번째 행: ", ""));
-        HlCustomerExpense in = c.rows().get(0);
-        if (id == null) return auditSupport.upsert(expenseRepo, in, UK_EXPENSE);
-        HlCustomerExpense e = expenseRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("데이터를 찾을 수 없습니다: " + id));
-        if (!e.getYm().equals(ym)) assertOpen(e.getYm(), HlSalesClose.ALL_TEAMS, HlSalesClose.EXPENSE);
-        return auditSupport.updateById(expenseRepo, id, in, UK_EXPENSE);
-    }
-
-    @Transactional
-    public void deleteExpense(Long id) {
-        HlCustomerExpense e = expenseRepo.findById(id).orElseThrow(() -> new IllegalArgumentException("데이터를 찾을 수 없습니다: " + id));
-        assertOpen(e.getYm(), HlSalesClose.ALL_TEAMS, HlSalesClose.EXPENSE);
-        auditSupport.softDelete(expenseRepo, id);
-    }
-
-    /** 업로드 — 그 년월 장려금·마케팅비 전체를 파일 내용으로 교체 */
-    @Transactional
-    public Map<String, Object> uploadExpenses(Map<String, Object> body) {
-        String ym = requireYm(body.get("ym"));
-        assertOpen(ym, HlSalesClose.ALL_TEAMS, HlSalesClose.EXPENSE);
-        @SuppressWarnings("unchecked") List<Map<String, Object>> rows = (List<Map<String, Object>>) body.get("rows");
-        Checked<HlCustomerExpense> c = checkExpenses(ym, rows);
-        Map<String, Object> res = new LinkedHashMap<>();
-        if (!c.ok()) { res.put("ok", false); res.put("errors", c.errors()); return res; }
-        if (c.rows().isEmpty()) { res.put("ok", false); res.put("errors", List.of("올릴 행이 없습니다")); return res; }
-
-        Set<String> keep = new HashSet<>();
-        for (HlCustomerExpense x : c.rows()) { auditSupport.upsert(expenseRepo, x, UK_EXPENSE); keep.add(x.getCustomerCode()); }
-        int removed = 0;
-        for (HlCustomerExpense old : expenseRepo.findByYmOrderByCustomerCodeAsc(ym))
-            if (!keep.contains(old.getCustomerCode())) { auditSupport.softDelete(expenseRepo, old.getExpenseId()); removed++; }
-        res.put("ok", true);
-        res.put("saved", c.rows().size());
-        res.put("removed", removed);
-        return res;
-    }
 
     // ================================================================ 생산계획 (현업, 년월 전체 → 확정)
 
@@ -485,18 +408,22 @@ public class HlSalesService {
     public Map<String, Object> summary(Object ymRaw) {
         String ym = requireYm(ymRaw);
         List<HlSalesPlan> ps = planRepo.findByYmOrderBySalesTeamAscSiteAscCustomer7AscMaterialCodeAsc(ym);
-        List<HlCustomerExpense> es = expenseRepo.findByYmOrderByCustomerCodeAsc(ym);
-        return summarize(ym, ps, es, closeRepo.findByYmOrderBySalesTeamAsc(ym));
+        List<HlAdExpense> es = expenseRepo.findByYmOrderByRowNoAscExpenseIdAsc(ym);
+        Map<String, Object> t = HlAdExpenseService.totals(es);
+        return summarize(ym, ps, (BigDecimal) t.get("incentiveAmt"), (BigDecimal) t.get("marketingAmt"), es.size(),
+                closeRepo.findByYmOrderBySalesTeamAsc(ym));
     }
 
     /**
-     * 요약 — 판매계획: BAG 수량·총매출·판매 장려금(장려금%)·순매출 / STEP2 장려금·마케팅비(판매 무관)
-     * netAfter = 순매출 − 장려금(판매 무관) − 마케팅비
+     * 요약 — 판매계획: BAG 수량·총매출·판매 장려금(장려금%)·순매출 / STEP2 장려금·마케팅비(광고판촉비 파일, 판매 무관)
+     * 마케팅비 = 파일 비용 + 브랜드(사업부 공통). netAfter = 순매출 − 장려금(판매 무관) − 마케팅비
      */
-    static Map<String, Object> summarize(String ym, List<HlSalesPlan> ps, List<HlCustomerExpense> es, List<HlSalesClose> closes) {
+    static Map<String, Object> summarize(String ym, List<HlSalesPlan> ps, BigDecimal inc, BigDecimal mkt, int expenseRows, List<HlSalesClose> closes) {
         Map<String, Map<String, Object>> byTeam = new TreeMap<>();
         Map<String, Map<String, Object>> byCat = new TreeMap<>();
-        BigDecimal bag = BigDecimal.ZERO, gross = BigDecimal.ZERO, sInc = BigDecimal.ZERO, net = BigDecimal.ZERO, inc = BigDecimal.ZERO, mkt = BigDecimal.ZERO;
+        BigDecimal bag = BigDecimal.ZERO, gross = BigDecimal.ZERO, sInc = BigDecimal.ZERO, net = BigDecimal.ZERO;
+        if (inc == null) inc = BigDecimal.ZERO;
+        if (mkt == null) mkt = BigDecimal.ZERO;
         for (HlSalesPlan p : ps) {
             bag = bag.add(p.getBagQty()); gross = gross.add(p.getGrossSales()); sInc = sInc.add(p.getIncentiveAmt()); net = net.add(p.getNetSales());
             Map<String, Object> t = team(byTeam, p.getSalesTeam());
@@ -506,7 +433,6 @@ public class HlSalesService {
                 m.put("bagQty", BigDecimal.ZERO); m.put("grossSales", BigDecimal.ZERO); m.put("salesIncentiveAmt", BigDecimal.ZERO); m.put("netSales", BigDecimal.ZERO); return m; });
             add(c, "bagQty", p.getBagQty()); add(c, "grossSales", p.getGrossSales()); add(c, "salesIncentiveAmt", p.getIncentiveAmt()); add(c, "netSales", p.getNetSales());
         }
-        for (HlCustomerExpense e : es) { inc = inc.add(e.getIncentiveAmt()); mkt = mkt.add(e.getMarketingAmt()); }
         boolean expenseClosed = false;
         for (HlSalesClose c : closes) {
             if (!c.closed()) continue;
@@ -524,7 +450,7 @@ public class HlSalesService {
         r.put("netAfter", net.subtract(inc).subtract(mkt));
         r.put("expenseClosed", expenseClosed);
         r.put("planRows", ps.size());
-        r.put("expenseRows", es.size());
+        r.put("expenseRows", expenseRows);
         r.put("teams", new ArrayList<>(byTeam.values()));
         r.put("categories", new ArrayList<>(byCat.values()));
         return r;
