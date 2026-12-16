@@ -1,6 +1,5 @@
 package com.company.module.rollingplanningsimulation.service;
 
-import com.company.module.rollingplanningsimulation.entity.HlCustomerExpense;
 import com.company.module.rollingplanningsimulation.entity.HlSalesClose;
 import com.company.module.rollingplanningsimulation.entity.HlSalesPlan;
 import org.junit.jupiter.api.Test;
@@ -82,23 +81,6 @@ class HlSalesServiceTest {
         assertFalse(all.contains("9행"), "사업장이 다르면 같은 고객·자재도 다른 줄: " + all);
     }
 
-    @Test void checkExpenses_noTeam_blankAmountsZero_duplicateCustomer() {
-        // 기획팀이 년월 전체를 올림 — 영업팀 칸이 있어도 검사하지 않음
-        var c = HlSalesService.checkExpenses("202701", List.of(
-                row("customerCode", "C1", "incentiveAmt", "3,000,000", "salesTeam", "아무팀"),
-                row("customerCode", "C2", "marketingAmt", 500)));
-        assertTrue(c.ok(), c.errors().toString());
-        assertEquals(0, d("3000000").compareTo(c.rows().get(0).getIncentiveAmt()));
-        assertEquals(0, BigDecimal.ZERO.compareTo(c.rows().get(0).getMarketingAmt()));
-        assertEquals(0, BigDecimal.ZERO.compareTo(c.rows().get(1).getIncentiveAmt()));
-
-        var dup = HlSalesService.checkExpenses("202701", List.of(
-                row("rowNo", 2, "customerCode", "C1"), row("rowNo", 3, "customerCode", "C1"), row("rowNo", 4, "customerCode", "C3", "ym", "202702")));
-        String all = String.join("\n", dup.errors());
-        assertTrue(all.contains("3행: 거래처 C1 가 2행과 중복"), all);
-        assertTrue(all.contains("4행: 년월(202702)"), all);
-    }
-
     @Test void closeTeam_expenseIsWholeMonth() {
         assertEquals(HlSalesClose.ALL_TEAMS, HlSalesService.closeTeam(HlSalesClose.EXPENSE, null));
         assertEquals("A팀", HlSalesService.closeTeam(HlSalesClose.SALES, "A팀"));
@@ -117,11 +99,9 @@ class HlSalesServiceTest {
         List<HlSalesPlan> ps = List.of(
                 HlSalesPlan.builder().ym("202701").salesTeam("A팀").site("청주").customer7("C1").materialCode("M1").category("화장지").bagQty(d("10")).bagPrice(d("1000")).incentivePct(d("10")).build(),
                 HlSalesPlan.builder().ym("202701").salesTeam("B팀").site("청주").customer7("C2").materialCode("M1").bagQty(d("5")).bagPrice(d("1000")).build());
-        List<HlCustomerExpense> es = List.of(
-                HlCustomerExpense.builder().ym("202701").customerCode("C1").incentiveAmt(d("1000")).marketingAmt(d("500")).build());
         HlSalesClose cl = HlSalesClose.builder().ym("202701").salesTeam("A팀").closeType(HlSalesClose.SALES).build();
         cl.close("u1");
-        Map<String, Object> s = HlSalesService.summarize("202701", ps, es, List.of(cl));
+        Map<String, Object> s = HlSalesService.summarize("202701", ps, d("1000"), d("500"), 1, List.of(cl));
         assertEquals(0, d("15000").compareTo((BigDecimal) s.get("grossSales")));
         assertEquals(0, d("1000").compareTo((BigDecimal) s.get("salesIncentiveAmt")));   // A팀 10000 × 10%
         assertEquals(0, d("14000").compareTo((BigDecimal) s.get("netSales")));
@@ -139,7 +119,7 @@ class HlSalesServiceTest {
 
         HlSalesClose ex = HlSalesClose.builder().ym("202701").salesTeam(HlSalesClose.ALL_TEAMS).closeType(HlSalesClose.EXPENSE).build();
         ex.close("u2");
-        Map<String, Object> s2 = HlSalesService.summarize("202701", ps, es, List.of(ex));
+        Map<String, Object> s2 = HlSalesService.summarize("202701", ps, d("1000"), d("500"), 1, List.of(ex));
         assertEquals(true, s2.get("expenseClosed"));
         @SuppressWarnings("unchecked") List<Map<String, Object>> t2 = (List<Map<String, Object>>) s2.get("teams");
         assertEquals(2, t2.size());   // '전체' 가 영업팀으로 끼지 않음

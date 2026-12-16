@@ -1,7 +1,6 @@
 package com.company.module.rollingplanningsimulation.controller;
 
 import com.company.core.common.response.ApiResponse;
-import com.company.module.rollingplanningsimulation.entity.HlCustomerExpense;
 import com.company.module.rollingplanningsimulation.entity.HlProductionPlan;
 import com.company.module.rollingplanningsimulation.entity.HlSalesClose;
 import com.company.module.rollingplanningsimulation.entity.HlSalesPlan;
@@ -20,7 +19,7 @@ import java.util.Map;
  *   <li>GET  /hl-sales/plans?ym=&amp;team=           — 판매계획 (team 없으면 전체)</li>
  *   <li>POST/PUT/DELETE /hl-sales/plans[/{id}]      — 한 행 등록·수정·삭제</li>
  *   <li>POST /hl-sales/plans/upload                 — 엑셀 업로드 (년월·팀 통째 교체)</li>
- *   <li>같은 구성: /hl-sales/expenses?ym=           — 장려금·마케팅비 (기획팀, 년월 전체 · 영업팀 구분 없음)</li>
+ *   <li>장려금·마케팅비 → {@link HlAdExpenseController} (/hl-ad-expense)</li>
  *   <li>같은 구성: /hl-sales/productions?ym=        — 생산계획 (현업, 년월 전체 → 확정 = closeType PRODUCTION)</li>
  *   <li>GET  /hl-sales/machines                     — HL 호기 마스터 (생산 호기 드롭다운)</li>
  *   <li>GET  /hl-sales/close?ym= · POST /hl-sales/close · POST /hl-sales/reopen (EXPENSE 는 영업팀 없이 년월 전체)</li>
@@ -58,29 +57,6 @@ public class HlSalesController {
     @PostMapping("/plans/upload")
     public ResponseEntity<ApiResponse<Map<String, Object>>> uploadPlans(@RequestBody Map<String, Object> b) {
         return ResponseEntity.ok(ApiResponse.success(service.uploadPlans(b)));
-    }
-
-    // ── 장려금·마케팅비 ──
-    @GetMapping("/expenses")
-    public ResponseEntity<ApiResponse<List<HlCustomerExpense>>> expenses(@RequestParam String ym) {
-        return ResponseEntity.ok(ApiResponse.success(service.expenses(ym)));
-    }
-    @PostMapping("/expenses")
-    public ResponseEntity<ApiResponse<HlCustomerExpense>> addExpense(@RequestBody Map<String, Object> b) {
-        return ResponseEntity.ok(ApiResponse.success(service.saveExpense(null, b)));
-    }
-    @PutMapping("/expenses/{id}")
-    public ResponseEntity<ApiResponse<HlCustomerExpense>> updateExpense(@PathVariable Long id, @RequestBody Map<String, Object> b) {
-        return ResponseEntity.ok(ApiResponse.success(service.saveExpense(id, b)));
-    }
-    @DeleteMapping("/expenses/{id}")
-    public ResponseEntity<ApiResponse<Void>> deleteExpense(@PathVariable Long id) {
-        service.deleteExpense(id);
-        return ResponseEntity.ok(ApiResponse.success(null));
-    }
-    @PostMapping("/expenses/upload")
-    public ResponseEntity<ApiResponse<Map<String, Object>>> uploadExpenses(@RequestBody Map<String, Object> b) {
-        return ResponseEntity.ok(ApiResponse.success(service.uploadExpenses(b)));
     }
 
     // ── 생산계획 ──

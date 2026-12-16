@@ -458,7 +458,7 @@
     <div id="s2-hlexp" style="display:none;">
         <div class="sc" style="padding:12px 16px;margin-bottom:12px;">
             <h3 style="font-size:14px;font-weight:700;color:#1e293b;margin:0 0 4px;"><i class="fas fa-hand-holding-usd text-indigo-500 mr-2"></i>장려금·마케팅비 <span id="hlExpYm" style="font-size:10px;padding:1px 6px;border-radius:6px;background:#eef2ff;color:#4f46e5;font-weight:700;"></span></h3>
-            <div style="font-size:11px;color:#64748b;line-height:1.6;">기획팀이 그 달 전체를 거래처별 금액으로 올립니다 (영업팀 구분 없음) · 장려금 = 판매처에 꼭 내는 금액 · 비어 있으면 0<br>다시 올리면 그 달 전체가 파일 내용으로 바뀝니다 · 마감하면 수정·업로드가 막힙니다</div>
+            <div style="font-size:11px;color:#64748b;line-height:1.6;">광고판촉비 파일('종합_거래처별' 시트)을 그대로 올립니다 — 머리글·행 이름으로 읽음 (열·행 위치가 바뀌어도 됨)<br>고른 년월만 바뀝니다 (예상 열, 없으면 실적 열) · 단위 백만원 · 브랜드 = 사업부 공통 (STEP 5 마케팅비에 합침) · 마감하면 올리기가 막힙니다</div>
         </div>
         <div id="hl-exp"></div>
     </div>
@@ -3727,7 +3727,7 @@ async function saveRefEdit(id){
 function openOptModal(){let h='<h3><i class="fas fa-clock text-cyan-500"></i> 가동시간 등록 <span style="font-size:10px;color:#94a3b8;font-weight:400;">입력 단위: 분(min/월)</span></h3>';[['division','사업부'],['machineCode','호기코드'],['ym','연월(YYYYMM)'],['totalDays','총계(분)'],['plannedShutdownDays','계획운휴(분)'],['operationNormalDays','정상가동(분)'],['operationWasteDays','폐품(분)'],['operationStartupDays','초출(분)'],['operationTrimmingDays','절지(분)'],['downtimeRepairDays','정비(분)'],['downtimeCleaningDays','펠트세척(분)'],['downtimeAccidentDays','사고(분)']].forEach(([n,l])=>{h+='<label>'+l+'</label><input name="'+n+'" placeholder="'+l+'">';});h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn-g" onclick="closeModal()">취소</button><button class="btn-p" onclick="saveOpt()">저장</button></div>';document.getElementById('modalBox').innerHTML=h;document.getElementById('modalBg').style.display='flex';}
 async function saveOpt(){const body={};document.querySelectorAll('.modal-box input').forEach(el=>{let v=el.value;if(!['division','machineCode','ym'].includes(el.name))v=parseFloat(v)||0;body[el.name]=v;});try{await fetch(API+'/operating-time',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(_){}closeModal();}
 function openSpeedModal(){let h='<h3><i class="fas fa-tachometer-alt text-blue-500"></i> 생산 선속 등록</h3>';[['machineCode','호기코드'],['product','지종'],['basisWeight','평량(g/m²)'],['trimWidth','지폭(mm)'],['speed','선속(m/min)'],['note','비고']].forEach(([n,l])=>{h+='<label>'+l+'</label><input name="'+n+'" placeholder="'+l+'">';});h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn-g" onclick="closeModal()">취소</button><button class="btn-p" onclick="closeModal()">저장</button></div>';document.getElementById('modalBox').innerHTML=h;document.getElementById('modalBg').style.display='flex';}
-function closeModal(){document.getElementById('modalBg').style.display='none';}
+function closeModal(){document.getElementById('modalBg').style.display='none';const mb=document.getElementById('modalBox');if(mb)mb.style.width='';}
 
 // ── 인터페이스 관리 (마스터/수행/이력 3탭) — DB API 연동 ──
 // 인터페이스 마스터는 DB에서만 로드 (예비 목록 없음)
@@ -4813,9 +4813,8 @@ function salOnShow(reset){
 //   장려금·마케팅비 = 기획팀 · 영업팀 구분 없이 년월 전체 업로드·마감 (마감 행 SALES_TEAM = '전체')
 // ================================================================
 const HL_API=API+'/hl-sales';
-let HL={tab:'plan',teams:[],plans:[],exps:[],prods:[],machines:[],closes:[],sum:null};
+let HL={tab:'plan',teams:[],plans:[],prods:[],machines:[],closes:[],sum:null};
 const HL_PLAN_COLS=[['ym','년월'],['salesTeam','팀'],['site','사업장'],['customer7','고객7'],['category','카테고리구분'],['materialCode','자재코드'],['materialName','자재명'],['bagQty','판매수량(BAG)'],['bagPrice','총매출판가'],['incentivePct','장려금%']];
-const HL_EXP_COLS=[['ym','년월'],['customerCode','거래처코드'],['customerName','거래처명'],['incentiveAmt','장려금'],['marketingAmt','마케팅비'],['note','비고']];
 function hlTeam(){return (document.getElementById('hlTeam')||{}).value?.trim()||'';}
 function hlN(v,d){if(v==null||v==='')return '<span style="color:#cbd5e1;">-</span>';const n=Number(v);return isFinite(n)?n.toLocaleString('ko-KR',{maximumFractionDigits:d==null?0:d}):purEsc(v);}
 function hlCloseKey(type){return type==='SALES'?hlTeam():'전체';}
@@ -4902,28 +4901,169 @@ async function hlSaveModal(kind,id){
 }
 async function hlDel(kind,id){if(!confirm('삭제하시겠습니까?'))return;try{await purSend(HL_API+'/'+kind+'/'+id,'DELETE');}catch(e){alert('삭제 실패: '+e.message);return;}hlReload(kind);}
 
-// ── 장려금·마케팅비 ──
-async function hlLoadExps(){
-    const box=document.getElementById('hl-exp');
-    try{HL.exps=await purGet(HL_API+'/expenses?ym='+getYm())||[];}catch(e){box.innerHTML='<div class="sc" style="padding:14px;color:#dc2626;font-size:11px;">불러오기 실패: '+purEsc(e.message)+'</div>';return;}
-    const closed=hlClosed('EXPENSE');
-    const inc=HL.exps.reduce((a,r)=>a+Number(r.incentiveAmt||0),0),mkt=HL.exps.reduce((a,r)=>a+Number(r.marketingAmt||0),0);
-    let h='<div class="sc" style="overflow:hidden;">'+hlToolbar('EXPENSE','<i class="fas fa-hand-holding-usd text-indigo-500 mr-1"></i>장려금·마케팅비',HL.exps.length,'장려금 '+hlN(inc)+'원 · 마케팅비 '+hlN(mkt)+'원');
-    h+='<div style="padding:6px 16px;font-size:10px;color:#94a3b8;">기획팀이 그 달 전체를 거래처별 금액으로 올립니다 (영업팀 구분 없음) · 장려금 = 판매처에 꼭 내는 금액 · 비어 있으면 0</div>';
-    h+='<div style="overflow-x:auto;max-height:520px;"><table class="st" style="font-size:11px;"><thead><tr><th>거래처코드</th><th>거래처명</th><th class="r">장려금</th><th class="r">마케팅비</th><th class="r">합계</th><th>비고</th><th style="width:90px;">관리</th></tr></thead><tbody>';
-    if(!HL.exps.length)h+='<tr><td colspan="7" style="text-align:center;padding:18px;color:#94a3b8;">'+purYmDot(getYm())+' 장려금·마케팅비가 없습니다 — [양식 다운로드] 후 작성해 [엑셀 업로드]하거나 [행 추가]하세요</td></tr>';
-    HL.exps.forEach((r,i)=>{h+='<tr><td>'+purEsc(r.customerCode)+'</td><td>'+purEsc(r.customerName||'')+'</td><td class="r">'+hlN(r.incentiveAmt)+'</td><td class="r">'+hlN(r.marketingAmt)+'</td><td class="r" style="font-weight:700;">'+hlN(Number(r.incentiveAmt||0)+Number(r.marketingAmt||0))+'</td><td>'+purEsc(r.note||'')+'</td><td>'
-        +(closed?'<span style="color:#cbd5e1;font-size:10px;">마감</span>':'<button class="btn-g" style="font-size:10px;padding:2px 7px;" onclick="hlModalExp('+i+')">수정</button> <button class="btn-g" style="font-size:10px;padding:2px 7px;color:#dc2626;" onclick="hlDel(\'expenses\','+r.expenseId+')">삭제</button>')+'</td></tr>';});
-    if(HL.exps.length)h+='<tr style="background:#f8fafc;font-weight:700;"><td colspan="2">합계</td><td class="r">'+hlN(inc)+'</td><td class="r">'+hlN(mkt)+'</td><td class="r">'+hlN(inc+mkt)+'</td><td colspan="2"></td></tr>';
-    box.innerHTML=h+'</tbody></table></div></div>';
+// AE_PARSER_BEGIN — 광고판촉비 파일 읽기 (셀 주소 안 씀: 머리글·행 이름 기준)
+//   시트 '종합_거래처별' · 머리글 줄 = 팀·채널·거래처·구분 · '구분' 병합 4칸 = 대분류·중분류·소분류·세부항목
+//   금액 열 = 'YYYY년' › 'N월' › '예상'(없으면 '실적') · 팀 칸 = 같은 달 '리테일1'·'리테일2'
+//   묶음 = 구분 '총매출+' 줄부터 (첫 묶음 = 사업부 → '브랜드' 줄만 읽음) · 합계 줄 = 장려금+·비용+
+function aeParse(wb,ym){
+    const S=v=>String(v==null?'':v).replace(/\s+/g,''),T=v=>String(v==null?'':v).trim(),isNum=v=>typeof v==='number'&&isFinite(v);
+    const sn=wb.SheetNames.find(n=>S(n)==='종합_거래처별');
+    if(!sn)return {problems:["'종합_거래처별' 시트가 없습니다"]};
+    const ws=wb.Sheets[sn];if(!ws['!ref'])return {problems:["'종합_거래처별' 시트가 비어 있습니다"]};
+    const rg=XLSX.utils.decode_range(ws['!ref']),R=rg.e.r+1,C=rg.e.c+1,g=[];
+    for(let r=0;r<R;r++){const row=new Array(C).fill(null);for(let c=0;c<C;c++){const x=ws[XLSX.utils.encode_cell({r,c})];if(x&&x.v!==undefined)row[c]=x.v;}g.push(row);}
+    let hr=-1;for(let r=0;r<Math.min(30,R)&&hr<0;r++){const s=new Set(g[r].map(S));if(['팀','채널','거래처','구분'].every(k=>s.has(k)))hr=r;}
+    if(hr<0)return {problems:['머리글 줄(팀·채널·거래처·구분)을 찾지 못했습니다']};
+    const cTeam=g[hr].findIndex(v=>S(v)==='팀'),cCh=g[hr].findIndex(v=>S(v)==='채널'),cCu=g[hr].findIndex(v=>S(v)==='거래처');
+    const merges=ws['!merges']||[];
+    const gm=merges.find(m=>m.s.r<=hr&&hr<=m.e.r&&S(g[m.s.r][m.s.c])==='구분');
+    if(!gm||gm.e.c-gm.s.c!==3)return {problems:["'구분' 머리글이 네 칸(대분류·중분류·소분류·세부항목)으로 병합돼 있지 않습니다"]};
+    const cBig=gm.s.c,cMid=cBig+1,cSmall=cBig+2,cDet=cBig+3;
+    merges.forEach(m=>{if(m.s.c===cBig&&m.e.c===cBig&&m.e.r>m.s.r)for(let r=m.s.r+1;r<=m.e.r;r++)g[r][cBig]=g[m.s.r][cBig];});
+    let yr=-1,year=null;
+    for(let r=hr;r<Math.min(hr+5,R)&&yr<0;r++)for(let c=0;c<C;c++){const m=/^(\d{4})년$/.exec(S(g[r][c]));if(m){yr=r;year=m[1];break;}}
+    if(yr<0)return {problems:["'YYYY년' 머리글을 찾지 못했습니다"]};
+    const mrow=yr+1,krow=yr+2,cols={};let cur=null;
+    for(let c=0;c<C;c++){const m=S(g[mrow][c]);if(/^\d{1,2}월$/.test(m)||m==='누계')cur=m;else if(m)cur=null;
+        const k=S(g[krow][c]);if(cur&&k&&k!=='%'){cols[cur]=cols[cur]||{};if(!(k in cols[cur]))cols[cur][k]=c;}}
+    if(year!==String(ym).slice(0,4))return {problems:['파일 년도('+year+'년)와 고른 년월('+String(ym).slice(0,4)+'.'+String(ym).slice(4)+')이 다릅니다']};
+    const mon=parseInt(String(ym).slice(4),10)+'월',d=cols[mon];
+    if(!d)return {problems:["'"+mon+"' 열을 찾지 못했습니다"]};
+    const kind='예상' in d?'예상':'실적' in d?'실적':null;
+    if(!kind)return {problems:[mon+" 아래 '예상'·'실적' 열이 없습니다"]};
+    const vc=d[kind],k1=Object.keys(d).find(k=>k.startsWith('리테일1')),k2=Object.keys(d).find(k=>k.startsWith('리테일2'));
+    const c1=k1==null?null:d[k1],c2=k2==null?null:d[k2],num=v=>isNum(v)?v:0,SUMS=['총매출+','순매출+','장려금+','비용+'];
+    const rows=[],blocks=[];let blk=null,biz=null,brandAmt=null,brandRow=null;
+    for(let r=krow+1;r<R;r++){
+        const row=g[r],big=S(row[cBig]),det=T(row[cDet]),cu=T(row[cCu]),v=row[vc];
+        const r1=c1==null?null:row[c1],r2=c2==null?null:row[c2];
+        if(big==='총매출+'){
+            const level=biz==null?'biz':(cu===''?'channel':'customer');
+            blk={row:r+1,team:T(row[cTeam]),channel:T(row[cCh]),customer:cu,level,sum:{},sumAt:{},has:{}};
+            if(level==='biz')biz=blk;blocks.push(blk);
+        }
+        if(!blk)continue;
+        const sumKey=SUMS.includes(big)&&(det===''||det===big)?big:(det==='장려금+'||det==='비용+')?det:null;
+        if(sumKey){blk.sum[sumKey]=num(v);blk.sumAt[sumKey]={row:r+1,r1,r2};continue;}
+        if(blk.level==='biz'){if(det==='브랜드'&&brandRow==null){brandAmt=v;brandRow=r+1;}continue;}
+        const cat=big.replace(/\+$/,'');
+        if(!det||(cat!=='장려금'&&cat!=='비용'))continue;
+        if(v==null||v===''||v===0)continue;
+        const isC=blk.level==='customer';
+        rows.push({rowNo:r+1,blockRow:isC?blk.row:null,team:blk.team,channel:blk.channel,customer:isC?blk.customer:'(채널 공통)',
+            rowCustomer:isC&&cu?cu:null,category:cat,mid:T(row[cMid]),small:T(row[cSmall]),item:det,amount:v,
+            r1:isNum(r1)?r1:null,r2:isNum(r2)?r2:null});
+        if(isC)blk.has[cat]=true;
+    }
+    const cust=blocks.filter(b=>b.level==='customer');
+    cust.forEach(b=>['장려금','비용'].forEach(cat=>{   // 세부 없이 합계 줄만 있는 거래처 → 1줄
+        const sv=b.sum[cat+'+'];if(b.has[cat]||!isNum(sv)||Math.abs(sv)<1e-9)return;
+        const at=b.sumAt[cat+'+']||{row:b.row};
+        rows.push({rowNo:at.row,blockRow:b.row,team:b.team,channel:b.channel,customer:b.customer,rowCustomer:null,category:cat,mid:'',small:'',
+            item:'(세부 없음 — '+cat+' 합계)',amount:sv,r1:isNum(at.r1)?at.r1:null,r2:isNum(at.r2)?at.r2:null,noDetail:true});
+    }));
+    rows.sort((a,b)=>a.rowNo-b.rowNo);
+    return {problems:[],sheet:sn,year,month:mon,kind,brandAmt,brandRow,rows,
+        blocks:cust.map(b=>({row:b.row,customer:b.customer,incentiveSum:b.sum['장려금+']??null,costSum:b.sum['비용+']??null}))};
 }
-function hlModalExp(i){
-    const x=i==null?{}:HL.exps[i];
-    const f=(n,l,v,ro)=>'<label>'+l+'</label><input name="'+n+'" value="'+purEsc(v??'')+'"'+(ro?' readonly style="background:#f1f5f9;"':'')+'>';
-    let h='<h3><i class="fas fa-hand-holding-usd text-indigo-500"></i> 장려금·마케팅비 '+(i==null?'추가':'수정')+' <span style="font-size:11px;color:#64748b;">'+purYmDot(getYm())+' · 전체</span></h3>';
-    h+=f('customerCode','거래처코드',x.customerCode,i!=null)+f('customerName','거래처명',x.customerName)+f('incentiveAmt','장려금 (원)',x.incentiveAmt)+f('marketingAmt','마케팅비 (원)',x.marketingAmt)+f('note','비고',x.note);
-    h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn-g" onclick="closeModal()">취소</button><button class="btn-p" onclick="hlSaveModal(\'expenses\','+(i==null?'null':x.expenseId)+')">저장</button></div>';
-    document.getElementById('modalBox').innerHTML=h;document.getElementById('modalBg').style.display='flex';
+// AE_PARSER_END
+// ── 장려금·마케팅비 (광고판촉비 파일 그대로 업로드 · 고른 년월만 교체) ──
+//   알림 → [이대로 저장] 하면
+//     A 팀 칸 합 ≠ 금액        → 금액 유지, 팀 칸 비율로 배분
+//     B 팀 칸 비어 있음        → 팀 미배분
+//     C 세부 합 ≠ 합계 줄      → 세부 합으로 저장
+//     F 거래처 칸 ≠ 묶음 이름  → 묶음 이름으로 저장
+const AE_API=API+'/hl-ad-expense';
+let AE={data:null,pending:null};
+function aeM(v,d){if(v==null||v==='')return '<span style="color:#cbd5e1;">-</span>';const n=Number(v)/1e6;if(!isFinite(n))return purEsc(v);if(n===0)return '<span style="color:#cbd5e1;">0</span>';return n.toLocaleString('ko-KR',{minimumFractionDigits:d==null?1:d,maximumFractionDigits:Math.abs(n)<0.1?3:(d==null?1:d)});}
+async function hlLoadExps(){
+    const box=document.getElementById('hl-exp');if(!box)return;
+    try{AE.data=await purGet(AE_API+'?ym='+getYm())||{};}catch(e){box.innerHTML='<div class="sc" style="padding:14px;color:#dc2626;font-size:11px;">불러오기 실패: '+purEsc(e.message)+' — rpsim_hl_ad_expense 테이블(44번 SQL)과 서버 배포를 확인하세요</div>';return;}
+    const d=AE.data,rows=d.rows||[],closed=hlClosed('EXPENSE'),cl=hlCloseInfo('EXPENSE'),up=d.upload;
+    const badge=closed?'<span style="font-size:10px;padding:2px 8px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-weight:700;"><i class="fas fa-lock mr-1"></i>마감 '+purEsc(String(cl.closedAt||'').replace('T',' ').substring(0,16))+' '+purEsc(cl.closedBy||'')+'</span>'
+        :'<span style="font-size:10px;padding:2px 8px;border-radius:6px;background:#dcfce7;color:#15803d;font-weight:700;"><i class="fas fa-lock-open mr-1"></i>입력 중</span>';
+    let h='<div class="sc" style="overflow:hidden;margin-bottom:12px;"><div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">'
+        +'<h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-hand-holding-usd text-indigo-500 mr-1"></i>장려금·마케팅비 '+badge+' <span style="font-size:10px;color:#94a3b8;font-weight:400;">'+rows.length+'줄 · 단위 백만원</span></h3>'
+        +'<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+        +(closed?'<button class="btn-g" disabled style="font-size:11px;padding:5px 10px;opacity:.45;cursor:not-allowed;"><i class="fas fa-file-upload mr-1"></i>광고판촉비 파일 올리기</button><button class="btn-g" style="font-size:11px;padding:5px 10px;color:#b91c1c;" onclick="hlSetClose(\'EXPENSE\',false)"><i class="fas fa-unlock mr-1"></i>마감 해제</button>'
+            :'<label class="btn-g" style="font-size:11px;padding:5px 10px;cursor:pointer;margin:0;"><i class="fas fa-file-upload mr-1"></i>광고판촉비 파일 올리기<input type="file" accept=".xlsx,.xlsm,.xls" style="display:none;" onchange="aeUpload(this)"></label><button class="btn-p" style="font-size:11px;padding:5px 12px;" onclick="hlSetClose(\'EXPENSE\',true)"><i class="fas fa-lock mr-1"></i>마감</button>')
+        +'</div></div><div id="hlResExp" style="padding:0 16px;"></div>';
+    if(up)h+='<div style="padding:6px 16px;font-size:10px;color:#64748b;">마지막 업로드: '+purEsc(up.fileName||'')+' · '+purEsc(up.valueKind||'')+' 열 · '+purEsc(String(up.createdAt||'').replace('T',' ').substring(0,16))+' '+purEsc(up.createdBy||'')
+        +(up.alertCount?' · <a href="javascript:void(0)" onclick="aeShowLog()" style="color:#b45309;font-weight:700;">넘긴 알림 '+up.alertCount+'건</a>':'')+'</div>';
+    const card=(l,v,c,sub)=>'<div class="sc" style="padding:10px 14px;border-left:3px solid '+c+';"><div style="font-size:10px;color:#64748b;">'+l+'</div><div style="font-size:17px;font-weight:800;color:#1e293b;">'+aeM(v)+'</div>'+(sub?'<div style="font-size:10px;color:#94a3b8;">'+sub+'</div>':'')+'</div>';
+    h+='<div style="padding:10px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">'
+        +card('장려금',d.incentiveAmt,'#f59e0b')+card('비용 (거래처)',d.costAmt,'#f97316')+card('브랜드 (사업부 공통)',d.brandAmt,'#a855f7','거래처 배분 없음')
+        +card('마케팅비 = 비용 + 브랜드',d.marketingAmt,'#4f46e5','STEP 5 마케팅비')+'</div></div>';
+    if(!rows.length){box.innerHTML=h+'<div class="sc" style="padding:24px;text-align:center;color:#94a3b8;font-size:12px;">'+purYmDot(getYm())+' 장려금·마케팅비가 없습니다 — [광고판촉비 파일 올리기]로 \'종합_거래처별\' 시트가 있는 파일을 그대로 올리세요</div>';return;}
+    // 팀별
+    const ts=d.teams||[];
+    h+='<div class="sc" style="overflow:hidden;margin-bottom:12px;"><div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;"><h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-users text-indigo-500 mr-1"></i>팀별 <span style="font-size:10px;color:#94a3b8;font-weight:400;">리테일1·2팀 공동 운영 거래처는 팀 칸 비율로 나눔</span></h3></div>'
+        +'<div style="overflow-x:auto;"><table class="st" style="font-size:11px;"><thead><tr><th>팀</th><th class="r">장려금</th><th class="r">비용</th><th class="r">브랜드</th><th class="r">합계</th></tr></thead><tbody>';
+    ts.forEach(t=>{const tot=Number(t.incentiveAmt||0)+Number(t.costAmt||0)+Number(t.brandAmt||0);
+        h+='<tr><td style="font-weight:700;'+(String(t.team).startsWith('팀 미배분')?'color:#b45309;':'')+'">'+purEsc(t.team)+'</td><td class="r">'+aeM(t.incentiveAmt)+'</td><td class="r">'+aeM(t.costAmt)+'</td><td class="r">'+aeM(t.brandAmt)+'</td><td class="r" style="font-weight:700;">'+aeM(tot)+'</td></tr>';});
+    h+='<tr style="background:#f8fafc;font-weight:700;"><td>합계</td><td class="r">'+aeM(d.incentiveAmt)+'</td><td class="r">'+aeM(d.costAmt)+'</td><td class="r">'+aeM(d.brandAmt)+'</td><td class="r">'+aeM(Number(d.incentiveAmt||0)+Number(d.marketingAmt||0))+'</td></tr></tbody></table></div></div>';
+    // 거래처별 상세
+    h+='<div class="sc" style="overflow:hidden;"><div style="padding:10px 16px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 style="font-size:13px;font-weight:700;color:#1e293b;margin:0;"><i class="fas fa-list text-indigo-500 mr-1"></i>거래처별 세부</h3>'
+        +'<input id="aeFilter" placeholder="거래처·항목 검색" oninput="aeRenderDetail()" style="padding:4px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:11px;width:180px;"></div><div id="aeDetail" style="overflow-x:auto;max-height:560px;"></div></div>';
+    box.innerHTML=h;aeRenderDetail();
+}
+function aeRenderDetail(){
+    const el=document.getElementById('aeDetail');if(!el||!AE.data)return;
+    const q=((document.getElementById('aeFilter')||{}).value||'').trim();
+    const rows=(AE.data.rows||[]).filter(r=>!q||[r.customer,r.itemName,r.salesTeam,r.channel,r.midClass].some(x=>String(x||'').includes(q)));
+    const tag=r=>r.teamSplit==='SPLIT'?'<span title="팀 칸 비율로 배분" style="color:#4f46e5;">'+(Number(r.retail1Ratio)*100).toFixed(1)+'%</span>':r.teamSplit==='UNASSIGNED'?'<span style="color:#b45309;font-weight:700;">미배분</span>':'';
+    let h='<table class="st" style="font-size:11px;"><thead><tr><th>행</th><th>팀</th><th>채널</th><th>거래처</th><th>구분</th><th>중분류</th><th>소분류</th><th>세부항목</th><th class="r">금액</th><th class="r">리테일1 비율</th><th class="r">리테일1</th><th class="r">리테일2</th></tr></thead><tbody>';
+    let prev=null;
+    rows.forEach(r=>{const key=r.category==='브랜드'?'__brand':(r.customer||'');
+        const first=key!==prev;prev=key;
+        h+='<tr'+(first?' style="border-top:2px solid #e2e8f0;"':'')+'><td style="color:#94a3b8;">'+(r.rowNo??'')+'</td><td>'+purEsc(r.salesTeam||'')+'</td><td>'+purEsc(r.channel||'')+'</td><td style="font-weight:'+(first?'700':'400')+';">'+(r.category==='브랜드'?'<span style="color:#a855f7;">사업부 공통</span>':purEsc(r.customer||''))+'</td>'
+            +'<td><span style="font-size:10px;padding:1px 6px;border-radius:5px;background:'+(r.category==='장려금'?'#fef3c7;color:#b45309':r.category==='비용'?'#ffedd5;color:#c2410c':'#f3e8ff;color:#7e22ce')+';">'+purEsc(r.category)+'</span></td>'
+            +'<td>'+purEsc(r.midClass||'')+'</td><td>'+purEsc(r.smallClass||'')+'</td><td'+(r.noDetail==='Y'?' style="color:#64748b;font-style:italic;"':'')+'>'+purEsc(r.itemName)+'</td>'
+            +'<td class="r" style="font-weight:700;">'+aeM(r.amount)+'</td><td class="r">'+tag(r)+'</td><td class="r">'+(r.retail1Amt==null?'':aeM(r.retail1Amt))+'</td><td class="r">'+(r.retail2Amt==null?'':aeM(r.retail2Amt))+'</td></tr>';});
+    if(!rows.length)h+='<tr><td colspan="12" style="text-align:center;padding:14px;color:#94a3b8;">검색 결과가 없습니다</td></tr>';
+    el.innerHTML=h+'</tbody></table>';
+}
+function aeShowLog(){
+    const up=AE.data&&AE.data.upload;if(!up||!up.alerts)return;
+    document.getElementById('modalBox').innerHTML='<h3><i class="fas fa-exclamation-triangle" style="color:#d97706;"></i> 넘기고 저장한 알림 <span style="font-size:11px;color:#64748b;">'+purYmDot(getYm())+' · '+purEsc(up.fileName||'')+'</span></h3>'
+        +'<div style="font-size:11px;line-height:1.7;white-space:pre-wrap;max-height:60vh;overflow:auto;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;color:#92400e;">'+purEsc(up.alerts)+'</div>'
+        +'<div style="display:flex;justify-content:flex-end;margin-top:14px;"><button class="btn-g" onclick="closeModal()">닫기</button></div>';
+    document.getElementById('modalBg').style.display='flex';
+}
+async function aeUpload(input){
+    const file=input.files&&input.files[0];input.value='';if(!file)return;
+    const box=document.getElementById('hlResExp');
+    box.innerHTML='<div style="font-size:11px;color:#64748b;padding:8px 0;"><i class="fas fa-spinner fa-spin mr-1"></i>'+purEsc(file.name)+' 읽는 중...</div>';
+    let p;try{p=aeParse(XLSX.read(await file.arrayBuffer(),{type:'array'}),getYm());}catch(e){box.innerHTML='<div style="color:#dc2626;font-size:11px;padding:8px 0;">엑셀 읽기 실패: '+purEsc(e.message)+'</div>';return;}
+    if(!p.problems.length&&!p.rows.length&&!p.brandAmt)p.problems.push(purYmDot(getYm())+' '+p.month+' '+p.kind+' 열에 금액이 없습니다');
+    if(p.problems.length){box.innerHTML=purMsgList('<i class="fas fa-times-circle mr-1"></i>올리지 않았습니다',p.problems,'#b91c1c','#fef2f2','#fecaca');return;}
+    const old=(AE.data&&AE.data.rows||[]).length;
+    if(old&&!confirm(purYmDot(getYm())+' 장려금·마케팅비 '+old+'줄을 이 파일의 '+p.month+' '+p.kind+' 열로 바꿉니다. 다른 달은 그대로 둡니다. 계속할까요?')){box.innerHTML='';return;}
+    AE.pending={ym:getYm(),fileName:file.name,valueKind:p.kind,brandAmt:p.brandAmt,brandRow:p.brandRow,blocks:p.blocks,rows:p.rows};
+    await aeSend(false);
+}
+async function aeSend(confirmed){
+    const box=document.getElementById('hlResExp');const body=Object.assign({},AE.pending,{confirm:!!confirmed});
+    let res;try{res=await purSend(AE_API+'/upload','POST',body);}catch(e){if(box)box.innerHTML='<div style="color:#dc2626;font-size:11px;padding:8px 0;">업로드 실패: '+purEsc(e.message)+'</div>';return;}
+    if(res&&res.needConfirm){aeConfirm(res);return;}
+    closeModal();
+    if(!res||!res.ok){if(box)box.innerHTML=purMsgList('<i class="fas fa-times-circle mr-1"></i>올리지 않았습니다 — 파일을 고친 뒤 다시 올려 주세요.',res&&res.errors||['알 수 없는 오류'],'#b91c1c','#fef2f2','#fecaca');return;}
+    const fn=AE.pending.fileName,kind=AE.pending.valueKind;AE.pending=null;
+    await hlExpOnShow();
+    const b2=document.getElementById('hlResExp');
+    if(b2)b2.innerHTML='<div style="margin:8px 0;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:11px;color:#15803d;"><i class="fas fa-check-circle mr-1"></i>'+purEsc(fn)+' — '+purYmDot(getYm())+' '+purEsc(kind)+' 열 '+res.saved+'줄 저장'+(res.removed?' (이전 '+res.removed+'줄 교체)':'')
+        +' · 장려금 '+aeM(res.incentiveAmt)+' · 비용 '+aeM(res.costAmt)+' · 브랜드 '+aeM(res.brandAmt)+' 백만원'+(res.alertCount?' · 알림 '+res.alertCount+'건 넘기고 저장':'')+'</div>';
+}
+function aeConfirm(res){
+    const types=res.alertTypes||{},groups={};(res.alerts||[]).forEach(a=>{(groups[a.code]=groups[a.code]||[]).push(a.text);});
+    let h='<h3><i class="fas fa-exclamation-triangle" style="color:#d97706;"></i> 확인 필요 '+(res.alerts||[]).length+'건 <span style="font-size:11px;color:#64748b;">'+purYmDot(getYm())+' · '+purEsc(AE.pending.valueKind)+' 열 · 단위 백만원</span></h3>';
+    h+='<div style="max-height:58vh;overflow:auto;">';
+    Object.keys(types).filter(k=>groups[k]).forEach(k=>{const t=types[k]||[k,''];
+        h+='<div style="margin-bottom:10px;border:1px solid #fde68a;border-radius:8px;overflow:hidden;"><div style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:#fffbeb;font-size:11px;font-weight:700;color:#92400e;"><span>['+k+'] '+purEsc(t[0])+' <span style="font-weight:400;color:#b45309;">'+groups[k].length+'건</span></span><span style="color:#4f46e5;">→ '+purEsc(t[1])+'</span></div>'
+            +groups[k].map(x=>'<div style="padding:3px 10px;font-size:11px;color:#334155;border-top:1px solid #fef3c7;">'+purEsc(x)+'</div>').join('')+'</div>';});
+    h+='</div><div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap;"><button class="btn-g" onclick="closeModal();document.getElementById(\'hlResExp\').innerHTML=\'\';AE.pending=null;">취소 — 파일 고쳐서 다시 올리기</button><button class="btn-p" onclick="aeSend(true)">이대로 저장</button></div>';
+    const mb=document.getElementById('modalBox');mb.innerHTML=h;mb.style.width='720px';
+    document.getElementById('modalBg').style.display='flex';
 }
 
 // ── 팀별 요약 ──
@@ -4988,15 +5128,6 @@ function hlTemplatePlan(){
         '판매와 관계없는 장려금·마케팅비는 이 양식이 아니라 [장려금·마케팅비] 탭에 따로 올립니다. STEP 5에서 둘 다 뺍니다.',
         '업로드하면 그 년월·팀 판매계획이 파일 내용으로 바뀝니다 (파일에 없는 행은 삭제 처리). 마감된 팀은 올릴 수 없습니다.'],
         'HL판매계획_'+getYm()+'_'+t+'.xlsx',['영업팀',t]);
-}
-function hlTemplateExp(){
-    const data=HL.exps.map(r=>[purYmDot(r.ym),r.customerCode,r.customerName,r.incentiveAmt,r.marketingAmt,r.note]);
-    hlWriteTemplate('장려금·마케팅비',HL_EXP_COLS,[10,14,24,16,16,30],data,[3,4],-1,[
-        '시트 이름·머리글은 바꾸지 마세요. 한 줄 = 거래처 1건 (장려금·마케팅비를 같은 줄에 적습니다). 같은 거래처는 한 줄로 합쳐 적습니다.',
-        '기획팀이 그 달 전체를 올립니다 — 영업팀 구분은 없습니다. 년월은 화면에서 고른 값('+purYmDot(getYm())+')만 올릴 수 있고, 비워 두면 화면 값으로 저장합니다.',
-        '장려금 = 판매처에 꼭 내는 금액(원), 마케팅비 = 원. 0 이상 숫자이며 비어 있으면 0입니다.',
-        '업로드하면 그 년월 장려금·마케팅비 전체가 파일 내용으로 바뀝니다 (파일에 없는 거래처는 삭제 처리). 마감된 달은 올릴 수 없습니다.'],
-        'HL장려금마케팅비_'+getYm()+'.xlsx',['담당','기획팀 (전체)']);
 }
 // ── 생산계획 (HL 전용 탭 · 현업 · 년월 전체 → 확정) ──
 const HL_PROD_COLS=[['ym','년월'],['category','카테고리 분류'],['machine','생산 호기'],['prodType','생산 분류'],['materialCode','자재코드'],['materialName','자재명'],['qtyEa','월 생산량(EA)'],['note','기타']];
@@ -5073,7 +5204,7 @@ async function hlUploadGeneric(input,kind,sheetName,cols,skip,label){
     let p;try{p=hlParse(XLSX.read(await file.arrayBuffer(),{type:'array'}),sheetName,cols,skip);}catch(e){box.innerHTML='<div style="color:#dc2626;font-size:11px;padding:8px 0;">엑셀 읽기 실패: '+purEsc(e.message)+'</div>';return;}
     if(!p.problems.length&&!p.rows.length)p.problems.push(sheetName+' 시트에 데이터가 없습니다');
     if(p.problems.length){box.innerHTML=purMsgList('<i class="fas fa-times-circle mr-1"></i>업로드하지 않았습니다',p.problems,'#b91c1c','#fef2f2','#fecaca');return;}
-    const old=kind==='plans'?HL.plans.length:kind==='productions'?HL.prods.length:HL.exps.length;
+    const old=kind==='plans'?HL.plans.length:(HL.prods||[]).length;
     if(old&&!confirm(purYmDot(getYm())+(t?' '+t:' 전체')+' '+label+' '+old+'건을 파일 내용('+p.rows.length+'건)으로 바꿉니다.\n파일에 없는 행은 삭제 처리됩니다. 계속할까요?')){box.innerHTML='';return;}
     const body={ym:getYm(),fileName:file.name,rows:p.rows};if(kind==='plans')body.salesTeam=t;
     let res;try{res=await purSend(HL_API+'/'+kind+'/upload','POST',body);}catch(e){box.innerHTML='<div style="color:#dc2626;font-size:11px;padding:8px 0;">업로드 실패: '+purEsc(e.message)+'</div>';return;}
@@ -5083,7 +5214,6 @@ async function hlUploadGeneric(input,kind,sheetName,cols,skip,label){
     if(b2)b2.innerHTML='<div style="margin:8px 0;padding:8px 12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:11px;color:#15803d;"><i class="fas fa-check-circle mr-1"></i>'+purEsc(file.name)+' — '+res.saved+'건 저장'+(res.removed?' · 파일에 없던 '+res.removed+'건 삭제 처리':'')+(res.grossSales!=null?' · 총매출 '+hlN(res.grossSales)+'원':'')+(res.netSales!=null?' · 순매출 '+hlN(res.netSales)+'원':'')+(res.qtyEa!=null?' · 생산량 '+hlN(res.qtyEa)+' EA':'')+'</div>'+((res.warnings||[]).length?purMsgList('<i class="fas fa-exclamation-triangle mr-1"></i>확인 필요',res.warnings,'#b45309','#fffbeb','#fde68a'):'');
 }
 function hlUploadPlan(input){hlUploadGeneric(input,'plans','판매계획',HL_PLAN_COLS,[],'판매계획');}
-function hlUploadExp(input){hlUploadGeneric(input,'expenses','장려금·마케팅비',HL_EXP_COLS,[],'장려금·마케팅비');}
 
 // ── 기준정보: 판매 코드 (전사 공통) ──
 async function salLoadCodes(){
