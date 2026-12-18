@@ -8,117 +8,106 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** HL 장려금·마케팅비 (광고판촉비 파일) 검사·배분·합계 — 테스트 전용 값 (금액 단위: 파일 백만원) */
+/** HL 장려금·마케팅비 업로드 양식 검사·합계 — 테스트 전용 값 (금액 단위: 백만원) */
 class HlAdExpenseServiceTest {
     static BigDecimal d(String v) { return new BigDecimal(v); }
     static Map<String, Object> m(Object... kv) { Map<String, Object> x = new HashMap<>(); for (int i = 0; i < kv.length; i += 2) x.put((String) kv[i], kv[i + 1]); return x; }
-    static List<String> codes(HlAdExpenseService.Checked c) { return c.alerts().stream().map(HlAdExpenseService.Alert::code).toList(); }
+    static String joined(HlAdExpenseService.Checked c) { return String.join("\n", c.errors()); }
 
-    @Test void millionToWon_brandIsCommonLine_zeroSkipped() {
-        var c = HlAdExpenseService.check("202612", m(
-                "brandAmt", 150, "brandRow", 11,
-                "blocks", List.of(m("row", 146, "customer", "롯데마트", "incentiveSum", 45, "costSum", 15.8)),
-                "rows", List.of(
-                        m("rowNo", 150, "blockRow", 146, "team", "리테일3팀", "channel", "대형마트", "customer", "롯데마트", "category", "장려금", "item", "진열장려금", "amount", 34.5),
-                        m("rowNo", 151, "blockRow", 146, "team", "리테일3팀", "customer", "롯데마트", "category", "장려금", "item", "신상품장려금", "amount", 10.5),
-                        m("rowNo", 156, "blockRow", 146, "team", "리테일3팀", "customer", "롯데마트", "category", "비용", "mid", "계약수수료", "small", "물류비", "item", "물류비", "amount", 15.8),
-                        m("rowNo", 157, "blockRow", 146, "team", "리테일3팀", "customer", "롯데마트", "category", "비용", "item", "행사비", "amount", 0))));
-        assertTrue(c.ok(), c.errors().toString());
-        assertTrue(c.alerts().isEmpty(), c.alerts().toString());
-        assertEquals(4, c.rows().size());                                       // 0원 줄 제외 + 브랜드 1줄
-        assertEquals(0, d("34500000").compareTo(c.rows().get(0).getAmount()));  // 백만원 → 원
+    @Test void millionToWon_brandCommon_zeroSkipped_channelCommon() {
+        var c = HlAdExpenseService.check("202612", List.of(
+                m("rowNo", 2, "ym", "202612", "team", "리테일3팀", "channel", "대형마트", "customer", "롯데마트", "category", "장려금", "item", "진열장려금", "amount", 34.5),
+                m("rowNo", 3, "ym", "2026.12", "team", "리테일3팀", "channel", "대형마트", "customer", "롯데마트", "category", "비용", "mid", "계약수수료", "small", "물류비", "item", "물류비", "amount", "15.8"),
+                m("rowNo", 4, "team", "리테일3팀", "channel", "대형마트", "customer", "롯데마트", "category", "비용", "item", "행사비", "amount", 0),
+                m("rowNo", 5, "team", "리테일3팀", "channel", "대형마트", "category", "장려금", "item", "공통장려금", "amount", 1),
+                m("rowNo", 6, "category", "브랜드", "item", "디자인 도급", "amount", 150)));
+        assertTrue(c.ok(), joined(c));
+        assertEquals(4, c.rows().size());                                          // 0원 줄 제외
+        assertEquals(0, d("34500000").compareTo(c.rows().get(0).getAmount()));     // 백만원 → 원
+        assertEquals(2, c.rows().get(0).getRowNo());
+        assertEquals("(채널 공통)", c.rows().get(2).getCustomer());                 // 거래처 빈칸
         HlAdExpense brand = c.rows().get(3);
         assertEquals(HlAdExpense.BRAND, brand.getCategory());
         assertNull(brand.getCustomer());
-        assertEquals(0, d("150000000").compareTo(brand.getAmount()));
+        assertNull(brand.getTeamSplit());
 
         Map<String, Object> t = HlAdExpenseService.totals(c.rows());
-        assertEquals(0, d("45000000").compareTo((BigDecimal) t.get("incentiveAmt")));
+        assertEquals(0, d("35500000").compareTo((BigDecimal) t.get("incentiveAmt")));
         assertEquals(0, d("15800000").compareTo((BigDecimal) t.get("costAmt")));
         assertEquals(0, d("165800000").compareTo((BigDecimal) t.get("marketingAmt")));   // 비용 + 브랜드 → STEP5 마케팅비
     }
 
-    @Test void A_teamCellsNotEqualAmount_keepAmount_splitByRatio() {
-        // 대리점 생리대장려금: 리테일1 12 + 리테일2 25 = 37 / 금액 35 → 금액 유지, 12:25 로 배분
-        var c = HlAdExpenseService.check("202612", m("rows", List.of(
-                m("rowNo", 65, "team", "리테일1,2팀", "customer", "대리점", "category", "비용", "item", "생리대장려금", "amount", 35, "r1", 12, "r2", 25),
-                m("rowNo", 66, "team", "리테일1,2팀", "customer", "대리점", "category", "비용", "item", "판촉인건비", "amount", 6, "r1", 6, "r2", 0))));
-        assertEquals(List.of("A"), codes(c));
-        assertTrue(c.alerts().get(0).text().contains("65행: 대리점 생리대장려금  리테일1 12.0 + 리테일2 25.0 = 37.0 / 금액 35.0"), c.alerts().toString());
-        HlAdExpense e = c.rows().get(0);
-        assertEquals(HlAdExpense.SPLIT, e.getTeamSplit());
-        assertEquals(0, d("35000000").compareTo(e.getAmount()));
-        assertEquals(0, d("11351351").compareTo(e.getRetail1Amt()));                 // 35,000,000 × 12/37
-        assertEquals(0, e.getAmount().compareTo(e.getRetail1Amt().add(e.getRetail2Amt())));   // 두 팀 합 = 금액
-        HlAdExpense one = c.rows().get(1);                                          // 리테일1 100%
-        assertEquals(0, d("6000000").compareTo(one.getRetail1Amt()));
-        assertEquals(0, BigDecimal.ZERO.compareTo(one.getRetail2Amt()));
-
-        Map<String, Object> t = HlAdExpenseService.totals(c.rows());
-        @SuppressWarnings("unchecked") List<Map<String, Object>> teams = (List<Map<String, Object>>) t.get("teams");
-        assertEquals(List.of("리테일1팀", "리테일2팀"), teams.stream().map(x -> x.get("team")).toList());
-    }
-
-    @Test void B_twoTeamsButBlank_unassigned() {
-        var c = HlAdExpenseService.check("202612", m("rows", List.of(
-                m("rowNo", 68, "team", "리테일1,2팀", "customer", "대리점", "category", "비용", "item", "EDI수수료(서원)", "amount", 0.03))));
-        assertEquals(List.of("B"), codes(c));
-        assertTrue(c.alerts().get(0).text().endsWith("금액 0.030"), c.alerts().get(0).text());
-        HlAdExpense e = c.rows().get(0);
-        assertEquals(HlAdExpense.UNASSIGNED, e.getTeamSplit());
-        assertNull(e.getRetail1Amt());
-        assertEquals(0, d("30000").compareTo(e.getAmount()));
+    @Test void jointCustomer_twoLinesByTeam_teamTotals() {
+        var c = HlAdExpenseService.check("202612", List.of(
+                m("rowNo", 2, "team", "리테일1팀", "channel", "대리점", "customer", "대리점", "category", "비용", "item", "생리대장려금", "amount", 12),
+                m("rowNo", 3, "team", "리테일2팀", "channel", "대리점", "customer", "대리점", "category", "비용", "item", "생리대장려금", "amount", 23),
+                m("rowNo", 4, "channel", "홈쇼핑", "category", "비용", "item", "방송비", "amount", 2)));
+        assertTrue(c.ok(), joined(c));                                             // 팀이 다르면 중복 아님
         @SuppressWarnings("unchecked") List<Map<String, Object>> teams = (List<Map<String, Object>>) HlAdExpenseService.totals(c.rows()).get("teams");
-        assertEquals("팀 미배분 (리테일1,2팀)", teams.get(0).get("team"));
+        assertEquals(List.of("리테일1팀", "리테일2팀", "(팀 없음)"), teams.stream().map(x -> x.get("team")).toList());
+        assertEquals(0, d("23000000").compareTo((BigDecimal) teams.get(1).get("costAmt")));
     }
 
-    @Test void C_detailSumNotEqualFileSum_saveDetail() {
-        // 우아한형제들: 광고비 20 인데 파일 비용+ 0 / 장려금은 맞음
-        var c = HlAdExpenseService.check("202611", m(
-                "blocks", List.of(m("row", 380, "customer", "우아한형제들", "incentiveSum", 2, "costSum", 0)),
-                "rows", List.of(
-                        m("rowNo", 382, "blockRow", 380, "customer", "우아한형제들", "category", "장려금", "item", "장려금", "amount", 2),
-                        m("rowNo", 384, "blockRow", 380, "customer", "우아한형제들", "category", "비용", "item", "광고비", "amount", 20))));
-        assertEquals(List.of("C"), codes(c));
-        assertEquals("380행: 우아한형제들 비용  세부 합 20.0 / 합계 줄 0.0", c.alerts().get(0).text());
-        assertEquals(0, d("20000000").compareTo(c.rows().get(1).getAmount()));     // 세부 합으로 저장
+    @Test void errors_required_category_number_ym_brand() {
+        var c = HlAdExpenseService.check("202612", List.of(
+                m("rowNo", 2, "team", "리테일1팀", "channel", "대형마트", "category", "판촉", "item", "x", "amount", 1),
+                m("rowNo", 3, "channel", "대형마트", "category", "장려금", "amount", 1),
+                m("rowNo", 4, "channel", "대형마트", "category", "장려금", "item", "x", "amount", "abc"),
+                m("rowNo", 5, "ym", "202611", "channel", "대형마트", "category", "장려금", "item", "x", "amount", 1),
+                m("rowNo", 6, "team", "리테일1팀", "category", "브랜드", "item", "디자인", "amount", 1),
+                m("rowNo", 7, "category", "장려금", "item", "x", "amount", 1),
+                m("rowNo", 8, "channel", "대형마트", "item", "x", "amount", 1)));
+        String e = joined(c);
+        assertEquals(7, c.errors().size(), e);
+        assertTrue(e.contains("2행: 구분은 장려금 / 비용 / 브랜드 중 하나여야 합니다: 판촉"), e);
+        assertTrue(e.contains("3행: 세부항목이 비어 있습니다"), e);
+        assertTrue(e.contains("4행: 금액이 숫자가 아닙니다: abc"), e);
+        assertTrue(e.contains("5행: 년월 202611 ≠ 고른 년월 202612"), e);
+        assertTrue(e.contains("6행: 브랜드(사업부 공통)는 팀·채널·거래처를 비워야 합니다"), e);
+        assertTrue(e.contains("7행: 채널이 비어 있습니다"), e);
+        assertTrue(e.contains("8행: 구분이 비어 있습니다"), e);
+        assertTrue(c.rows().isEmpty());
     }
 
-    @Test void C_noDetailCustomer_storedAsOneLine_noAlert() {
-        var c = HlAdExpenseService.check("202611", m(
-                "blocks", List.of(m("row", 72, "customer", "신세기", "incentiveSum", 26, "costSum", 0)),
-                "rows", List.of(m("rowNo", 74, "blockRow", 72, "team", "리테일1팀", "customer", "신세기", "category", "장려금",
-                        "item", "(세부 없음 — 장려금 합계)", "amount", 26, "noDetail", true))));
-        assertTrue(c.alerts().isEmpty(), c.alerts().toString());
+    @Test void duplicate_sameKey_reportsFirstRow() {
+        var c = HlAdExpenseService.check("202612", List.of(
+                m("rowNo", 2, "team", "리테일1팀", "channel", "대형마트", "customer", "이마트", "category", "장려금", "item", "진열장려금", "amount", 1),
+                m("rowNo", 3, "team", "리테일1팀", "channel", "대형마트", "customer", "이마트", "category", "비용", "item", "진열장려금", "amount", 1),
+                m("rowNo", 4, "team", "리테일1팀", "channel", "대형마트", "customer", "이마트", "category", "장려금", "item", "진열장려금", "amount", 2),
+                m("rowNo", 5, "channel", "대형마트", "category", "장려금", "item", "공통", "amount", 1),
+                m("rowNo", 6, "channel", "대형마트", "customer", "(채널 공통)", "category", "장려금", "item", "공통", "amount", 1)));
+        assertEquals(2, c.errors().size(), joined(c));
+        assertTrue(c.errors().get(0).startsWith("4행: 리테일1팀 · 대형마트 · 이마트 · 장려금 · 진열장려금 — 2행과 중복"), joined(c));
+        assertTrue(c.errors().get(1).startsWith("6행: (팀 없음) · 대형마트 · (채널 공통)"), joined(c));   // 빈칸 = (채널 공통)
+    }
+
+    @Test void noDetailItem_flagged() {
+        var c = HlAdExpenseService.check("202612", List.of(
+                m("rowNo", 2, "team", "이커머스", "channel", "쿠팡", "customer", "쿠팡", "category", "장려금", "item", "(세부 없음)", "amount", 3)));
+        assertTrue(c.ok(), joined(c));
         assertEquals("Y", c.rows().get(0).getNoDetail());
     }
 
-    @Test void F_rowCustomerDiffers_groupedOnce_saveBlockName() {
-        var c = HlAdExpenseService.check("202610", m("rows", List.of(
-                m("rowNo", 446, "customer", "올리브영 위수탁", "rowCustomer", "카카오", "category", "비용", "item", "광고비,행사비", "amount", 12),
-                m("rowNo", 447, "customer", "올리브영 위수탁", "rowCustomer", "카카오", "category", "비용", "item", "수수료", "amount", 15.6),
-                m("rowNo", 448, "customer", "카카오", "rowCustomer", "카카오", "category", "비용", "item", "수수료", "amount", 1))));
-        assertEquals(List.of("F"), codes(c));
-        assertEquals("446·447행: 거래처 칸 '카카오' / 묶음 이름 '올리브영 위수탁'", c.alerts().get(0).text());
-        assertEquals("올리브영 위수탁", c.rows().get(0).getCustomer());
+    @Test void legacySplitRows_stillCountedByTeam() {
+        // 예전 원본 파일 업로드로 저장된 배분 행도 팀별 합계에 그대로 반영
+        HlAdExpense old = HlAdExpense.builder().ym("202612").salesTeam("리테일1,2팀").channel("대리점").customer("대리점")
+                .category("비용").itemName("x").amount(d("35000000")).retail1Ratio(d("0.4")).teamSplit(HlAdExpense.SPLIT).noDetail(false).build();
+        @SuppressWarnings("unchecked") List<Map<String, Object>> teams = (List<Map<String, Object>>) HlAdExpenseService.totals(List.of(old)).get("teams");
+        assertEquals(List.of("리테일1팀", "리테일2팀"), teams.stream().map(x -> x.get("team")).toList());
+        assertEquals(0, d("14000000").compareTo((BigDecimal) teams.get(0).get("costAmt")));
     }
 
-    @Test void errors_badCategoryItemNumber() {
-        var c = HlAdExpenseService.check("202612", m("brandAmt", "x", "rows", List.of(
-                m("rowNo", 10, "category", "기타", "item", "A", "amount", 1),
-                m("rowNo", 11, "category", "비용", "amount", 1),
-                m("rowNo", 12, "category", "비용", "item", "광고비", "amount", "abc"))));
-        String all = String.join("\n", c.errors());
-        assertTrue(all.contains("10행: 구분은 장려금 또는 비용"), all);
-        assertTrue(all.contains("11행: 세부항목이 비어 있습니다"), all);
-        assertTrue(all.contains("12행: 광고비 금액이 숫자가 아닙니다"), all);
-        assertTrue(all.contains("브랜드 금액이 숫자가 아닙니다"), all);
-    }
-
-    @Test void alertTypes_noteText() {
-        assertEquals("금액 유지, 팀 칸 비율로 배분", HlAdExpenseService.ALERTS.get("A")[1]);
-        assertEquals("팀 미배분", HlAdExpenseService.ALERTS.get("B")[1]);
-        assertEquals("세부 합으로 저장", HlAdExpenseService.ALERTS.get("C")[1]);
-        assertEquals("묶음 이름으로 저장", HlAdExpenseService.ALERTS.get("F")[1]);
+    @Test void edit_clearsLegacySplit() {
+        HlAdExpense old = HlAdExpense.builder().ym("202612").rowNo(9).salesTeam("리테일1,2팀").channel("대리점").customer("대리점")
+                .category("비용").itemName("x").amount(d("35000000")).retail1Ratio(d("0.4")).teamSplit(HlAdExpense.SPLIT).noDetail(false).build();
+        List<String> errs = new ArrayList<>();
+        HlAdExpense n = HlAdExpenseService.toRow("202612", m("team", "리테일1팀", "channel", "대리점", "customer", "대리점", "category", "비용", "item", "x", "amount", 20), "", errs);
+        assertTrue(errs.isEmpty(), errs.toString());
+        old.edit(n);
+        assertEquals("리테일1팀", old.getSalesTeam());
+        assertEquals(0, d("20000000").compareTo(old.getAmount()));
+        assertNull(old.getTeamSplit());
+        assertNull(old.getRetail1Amt());
+        assertEquals(9, old.getRowNo());
     }
 }

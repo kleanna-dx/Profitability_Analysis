@@ -6,11 +6,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * HL 장려금·마케팅비 — 광고판촉비 파일('종합_거래처별')을 그대로 올려 고른 년월만 저장. 금액 = 원 (파일 백만원 × 1,000,000)
+ * HL 장려금·마케팅비 — 업로드 양식(한 줄 = 한 행) 또는 화면 편집. 금액 = 원 (양식·화면 백만원 × 1,000,000)
  * <ul>
- *   <li>CATEGORY: 장려금 / 비용 (거래처 묶음 아래 세부항목) / 브랜드 (사업부 공통 — 거래처 없음, STEP5 마케팅비에 합침)</li>
- *   <li>리테일1·2팀 공동 운영 거래처: RETAIL1_RATIO = 그 줄 리테일1 ÷ (리테일1 + 리테일2), 금액을 비율로 배분</li>
- *   <li>TEAM_SPLIT: null = 한 팀 / SPLIT = 배분 / UNASSIGNED = 두 팀 운영인데 팀 칸이 비어 미배분</li>
+ *   <li>CATEGORY: 장려금 / 비용 / 브랜드 (사업부 공통 — 팀·채널·거래처 없음, STEP5 마케팅비에 합침)</li>
+ *   <li>공동 운영 거래처 = 팀별로 두 줄</li>
+ *   <li>RETAIL1_* · TEAM_SPLIT: 예전 원본 파일 업로드 데이터에만 있음 (SPLIT = 리테일1·2 배분 / UNASSIGNED = 미배분). 화면에서 고치면 지워짐</li>
  * </ul>
  */
 @SQLRestriction("DELETED_YN = 'N'")
@@ -49,5 +49,13 @@ public class HlAdExpense extends BaseAuditEntity {
             this.retail1Amt = this.amount.multiply(retail1Ratio).setScale(0, RoundingMode.HALF_UP);
             this.retail2Amt = this.amount.subtract(this.retail1Amt);   // 두 팀 합 = 금액
         }
+    }
+
+    /** 화면 수정 — 행 번호는 유지, 예전 원본 파일 방식의 팀 배분 값은 지움 */
+    public void edit(HlAdExpense s) {
+        this.salesTeam = s.salesTeam; this.channel = s.channel; this.customer = s.customer; this.category = s.category;
+        this.midClass = s.midClass; this.smallClass = s.smallClass; this.itemName = s.itemName; this.amount = s.amount;
+        this.noDetail = s.noDetail;
+        this.retail1Ratio = null; this.retail1Amt = null; this.retail2Amt = null; this.teamSplit = null;
     }
 }

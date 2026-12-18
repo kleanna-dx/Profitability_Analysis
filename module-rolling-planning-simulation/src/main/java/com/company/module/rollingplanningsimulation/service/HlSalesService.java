@@ -25,7 +25,7 @@ import java.util.*;
  * <ul>
  *   <li>순매출 = BOX 수량 × BOX당 단가 — 서버 계산</li>
  *   <li>판매계획 = 영업팀이 입력. 영업팀은 화면에서 고름. 업로드 파일에 다른 년월·다른 팀 행이 있으면 저장하지 않음</li>
- *   <li>장려금·마케팅비 = 광고판촉비 파일을 그대로 올림 → {@link HlAdExpenseService}</li>
+ *   <li>장려금·마케팅비 = 업로드 양식 + 화면 편집 → {@link HlAdExpenseService}</li>
  *   <li>업로드 = 그 범위(판매계획: 년월·팀 / 장려금·마케팅비: 년월) 데이터를 파일 내용으로 통째 교체 (파일에 없는 행은 소프트 삭제)</li>
  *   <li>생산계획 = 현업이 년월 전체를 입력 (년월 × 생산 호기 × 자재코드 = 월 생산량 EA) 후 확정</li>
  *   <li>마감: 판매계획 = 년월·팀별 / 장려금·마케팅비·생산계획(확정) = 년월 전체. 마감되면 입력·수정·삭제·업로드 불가</li>
@@ -415,7 +415,7 @@ public class HlSalesService {
     }
 
     /**
-     * 요약 — 판매계획: BAG 수량·총매출·판매 장려금(장려금%)·순매출 / STEP2 장려금·마케팅비(광고판촉비 파일, 판매 무관)
+     * 요약 — 판매계획: BAG 수량·총매출·판매 장려금(장려금%)·순매출 / STEP2 장려금·마케팅비(양식 업로드·화면 편집, 판매 무관)
      * 마케팅비 = 파일 비용 + 브랜드(사업부 공통). netAfter = 순매출 − 장려금(판매 무관) − 마케팅비
      */
     static Map<String, Object> summarize(String ym, List<HlSalesPlan> ps, BigDecimal inc, BigDecimal mkt, int expenseRows, List<HlSalesClose> closes) {
